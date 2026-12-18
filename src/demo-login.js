@@ -8,11 +8,12 @@ const hash=async p=>{try{return[...new Uint8Array(await crypto.subtle.digest("SH
 const users=()=>{try{return JSON.parse(st.get(K))||{}}catch(e){return{}}};
 const save=u=>st.set(K,JSON.stringify(u));
 async function seed(){const u=users();if(!u.admin){u.admin={name:"admin",hash:await hash("admin"),admin:true,created:Date.now()};save(u)}}
-let mode="in";const VER=(window.APP_VERSION||"v0.3.1-pre-alpha");
-function chip(me){let c=$("#demo-chip");if(!me){c&&c.remove();return}
-  if(!c){c=document.createElement("div");c.id="demo-chip";c.style.cssText="position:fixed;left:8px;bottom:8px;z-index:30;background:#fff;color:#14291f;border:1px solid #d3e0d3;border-radius:999px;padding:4px 6px 4px 12px;font:12px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 1px 4px #0003";document.body.appendChild(c)}
-  c.innerHTML=`<span>Test: ${ESC(me.name)}${me.admin?" · správca":""}</span><button style="border:0;border-radius:999px;padding:4px 10px;cursor:pointer">Odhlásiť</button>`;
-  c.querySelector("button").onclick=()=>{ses.set(null);chip(null);show();window.render?.()}}
+let mode="in";const VER=(window.APP_VERSION||"v0.4.0-pre-alpha");
+function chip(me){let c=$("#demo-chip");if(!me){c&&c.remove();window.appLogout=null;return}
+  const out=()=>{ses.set(null);chip(null);show();window.render?.()};window.appLogout=out;
+  if(!c){c=document.createElement("div");c.id="demo-chip";document.body.appendChild(c);const sy=document.createElement("style");sy.textContent="#demo-chip{position:fixed;right:12px;bottom:84px;z-index:30;background:var(--card);color:var(--fg);border:2px solid var(--acc);border-radius:999px;padding:5px 5px 5px 14px;font:13px system-ui;display:flex;gap:10px;align-items:center;box-shadow:0 2px 8px #0004}#demo-chip button{border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:var(--acc);color:var(--accfg);font:700 14px system-ui}@media (min-width:900px){#demo-chip{right:auto;left:14px;bottom:14px}}";document.head.appendChild(sy)}
+  c.innerHTML=`<span>${ESC(me.name)}${me.admin?" · správca":""}</span><button>Odhlásiť sa</button>`;
+  c.querySelector("button").onclick=out}
 function show(msg=""){let el=$("#demo-login");if(!el){el=document.createElement("div");el.id="demo-login";document.body.appendChild(el)}
   el.style.cssText="position:fixed;inset:0;z-index:40;background:#eef3ea;color:#14291f;color-scheme:light;overflow:auto;font:16px system-ui,sans-serif";
   const up=mode==="up",F=(a)=>`style="${a}"`,
@@ -32,7 +33,7 @@ function show(msg=""){let el=$("#demo-login");if(!el){el=document.createElement(
      <label style="font-weight:600">Heslo${up?" (aspoň 5 znakov)":""}<input id="d-p" type="password" minlength="${up?5:1}" required autocomplete="${up?"new-password":"current-password"}" ${IN}></label>
      <p id="d-e" role="alert" style="color:#b3261e;margin:0;min-height:1.2em;font-weight:600">${ESC(msg)}</p>
      <button style="padding:14px;border-radius:12px;border:0;background:#1d6847;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form>${loginHelp(up,false)}</div>
-   <footer style="margin-top:28px;text-align:center;font-size:13px;color:#5a6f62;line-height:1.6">Meal Prep Assistant <b>${VER}</b><br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com" style="color:#1d6847">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
+   <footer style="margin-top:28px;text-align:center;font-size:13px;color:#5a6f62;line-height:1.6">Meal Prep Assistant <b>${VER}</b>${window.APP_CODENAME?` „${window.APP_CODENAME}“`:""}<br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com" style="color:#1d6847">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
   el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;show()});
   $("#d-n").focus();
   $("#df").onsubmit=async e=>{e.preventDefault();const n=$("#d-n").value.trim(),p=$("#d-p").value,k=n.toLowerCase(),u=users();

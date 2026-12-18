@@ -369,6 +369,12 @@ Nakupujete v dňoch varenia, preto sa na frekvenciu nákupu nepýtame.|You shop 
 varíte dvakrát týždenne|you cook twice a week|주 2회 요리
 Nahrať fotku|Upload photo|사진 올리기
 Zmazať fotku|Delete photo|사진 삭제
+Do ďalšieho jedla zostáva|Time until the next meal|다음 식사까지
+Do jedla|Until meal|식사까지
+Mešká|Late|지연
+Nezjedené|Not eaten|먹지 않음
+Vynechať|Skip|건너뛰기
+↷ Vynechané (vrátiť)|↷ Skipped (undo)|↷ 건너뜀 (되돌리기)
 Zoznam zmien|Change log|변경 내역
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
