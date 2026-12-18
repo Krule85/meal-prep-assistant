@@ -292,6 +292,24 @@ Toto meno už niekto používa.|This name is already taken.|이미 사용 중인
 Meno musí mať aspoň 2 znaky.|The name needs at least 2 characters.|이름은 2자 이상이어야 합니다.
 Heslo musí mať aspoň 5 znakov.|The password needs at least 5 characters.|비밀번호는 5자 이상이어야 합니다.
 Prvý účet bude správcom. Ďalší členovia rodiny sa pridajú s rodinným kódom.|The first account will be the admin. Other family members join with the family code.|첫 계정이 관리자가 됩니다. 다른 가족은 가족 코드로 가입합니다.
+Vitajte|Welcome|환영합니다
+Prihláste sa svojím menom a heslom.|Sign in with your name and password.|이름과 비밀번호로 로그인하세요.
+Vitajte! Vytvorme vám účet|Welcome! Let's create your account|환영합니다! 계정을 만들어 봐요
+Stačí si vymyslieť meno a heslo, zaberie to minútu.|Just pick a name and a password, it takes a minute.|이름과 비밀번호만 정하면 됩니다. 1분이면 충분해요.
+Vitajte! Vytvorte prvý účet|Welcome! Create the first account|환영합니다! 첫 계정을 만드세요
+Tento účet bude správcom aplikácie.|This account will be the app's admin.|이 계정이 앱 관리자가 됩니다.
+Ako sa prihlásiť|How to sign in|로그인 방법
+Ako si vytvoriť účet|How to create an account|계정 만드는 방법
+Do políčka „Meno“ napíšte svoje meno.|Type your name in the "Name" box.|"이름" 칸에 이름을 입력하세요.
+Do políčka „Heslo“ napíšte svoje heslo.|Type your password in the "Password" box.|"비밀번호" 칸에 비밀번호를 입력하세요.
+Stlačte zelené tlačidlo „Prihlásiť sa“.|Press the green "Sign in" button.|초록색 "로그인" 버튼을 누르세요.
+Do políčka „Meno“ napíšte meno, ktorým sa chcete prihlasovať.|Type the name you want to sign in with in the "Name" box.|"이름" 칸에 로그인에 사용할 이름을 입력하세요.
+Do políčka „Heslo“ vymyslite heslo, aspoň 5 znakov, a zapíšte si ho.|Make up a password in the "Password" box, at least 5 characters, and write it down.|"비밀번호" 칸에 5자 이상의 비밀번호를 정하고 적어 두세요.
+Do políčka „Rodinný kód“ napíšte kód, ktorý ste dostali od rodiny.|Type the code you got from your family in the "Family code" box.|"가족 코드" 칸에 가족에게 받은 코드를 입력하세요.
+Stlačte zelené tlačidlo „Vytvoriť účet“.|Press the green "Create account" button.|초록색 "계정 만들기" 버튼을 누르세요.
+Ešte nemáte účet? Ťuknite hore na „Nový účet“.|No account yet? Tap "New account" at the top.|계정이 없나요? 위의 "새 계정"을 누르세요.
+Už máte účet? Ťuknite hore na „Prihlásiť sa“.|Already have an account? Tap "Sign in" at the top.|이미 계정이 있나요? 위의 "로그인"을 누르세요.
+Zabudli ste heslo? Požiadajte správcu, nastaví vám nové.|Forgot your password? Ask the admin, they will set a new one.|비밀번호를 잊으셨나요? 관리자에게 요청하면 새로 설정해 줍니다.
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.

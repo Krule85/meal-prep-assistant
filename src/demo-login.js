@@ -24,14 +24,14 @@ function show(msg=""){let el=$("#demo-login");if(!el){el=document.createElement(
   <div style="flex:1 1 420px;display:flex;flex-direction:column;justify-content:space-between;padding:28px 24px;box-sizing:border-box;min-height:420px">
    <div style="display:flex;justify-content:flex-end;--bg:#eef3ea;--card:#fff;--fg:#14291f;--ink:#14291f;--line:#d3e0d3;--acc:#1d6847;--accfg:#fff;--soft:#e1f0d6;--mut:#4a5f52">${typeof langSel==="function"?langSel():""}</div>
    <div style="max-width:400px;width:100%;margin:auto;display:flex;flex-direction:column;gap:16px">
-    <div><h1 style="margin:0;font-size:30px;color:#14291f">${up?"Vytvorte si účet":"Vitajte späť"}</h1><p style="margin:6px 0 0;color:#4a5f52">${up?"Pár sekúnd a môžete plánovať.":"Prihláste sa a pokračujte v plánovaní jedál."}</p></div>
+    <div><h1 style="margin:0;font-size:30px;color:#14291f">${LOGIN_T[up?"up":"in"][0]}</h1><p style="margin:6px 0 0;color:#4a5f52;font-size:17px">${LOGIN_T[up?"up":"in"][1]}</p></div>
     <div style="background:#fff3cd;color:#664d03;border:1px solid #ffda6a;border-radius:10px;padding:10px 12px;font-size:13px"><b>TESTOVACIA UKÁŽKA.</b> Nie je to skutočná ochrana, účty sú len v tomto prehliadači. Správca: meno <b>admin</b>, heslo <b>admin</b>.</div>
     <div style="display:flex;gap:10px">${tab("in","Prihlásiť sa")}${tab("up","Nový účet")}</div>
     <form id="df" style="display:flex;flex-direction:column;gap:14px">
      <label style="font-weight:600">Meno<input id="d-n" maxlength="40" required autocomplete="username" ${IN}></label>
      <label style="font-weight:600">Heslo${up?" (aspoň 5 znakov)":""}<input id="d-p" type="password" minlength="${up?5:1}" required autocomplete="${up?"new-password":"current-password"}" ${IN}></label>
      <p id="d-e" role="alert" style="color:#b3261e;margin:0;min-height:1.2em;font-weight:600">${ESC(msg)}</p>
-     <button style="padding:14px;border-radius:12px;border:0;background:#1d6847;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form></div>
+     <button style="padding:14px;border-radius:12px;border:0;background:#1d6847;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form>${loginHelp(up,false)}</div>
    <footer style="margin-top:28px;text-align:center;font-size:13px;color:#5a6f62;line-height:1.6">Meal Prep Assistant <b>${VER}</b><br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com" style="color:#1d6847">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
   el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;show()});
   $("#d-n").focus();
