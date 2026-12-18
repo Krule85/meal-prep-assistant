@@ -338,6 +338,25 @@ Jedlá na chudnutie|Weight-loss meals|다이어트 식사
 Testovacie|Test|테스트
 Táto sekcia je zatiaľ prázdna|This section is empty for now|이 섹션은 아직 비어 있습니다
 Vyladené recepty sem pridáme neskôr. Zatiaľ si môžete pozrieť testovacie jedlá.|We will add polished recipes here later. For now you can look at the test meals.|다듬어진 레시피는 나중에 추가됩니다. 지금은 테스트 식사를 확인해 보세요.
+Ako často varíte|How often do you cook|얼마나 자주 요리하나요
+Každý deň|Every day|매일
+Čerstvé jedlo, varíte denne|Fresh food, you cook daily|신선한 음식, 매일 요리
+Raz týždenne (meal prep)|Once a week (meal prep)|주 1회 (밀프렙)
+Uvaríte naraz na celý týždeň a rozdelíte do krabičiek|Cook everything at once for the whole week and portion it into boxes|일주일치를 한 번에 요리해 용기에 나눠 담기
+Koľko rôznych jedál na týždeň|How many different dishes per week|주당 요리 가짓수
+Menej jedál je menej varenia, ale viac opakovania. Obedy a večere sa opakujú počas týždňa.|Fewer dishes means less cooking but more repetition. Lunches and dinners repeat through the week.|가짓수가 적을수록 요리는 줄지만 반복이 늘어납니다. 점심과 저녁이 한 주 동안 반복됩니다.
+Ktorý deň varíte a nakupujete|Which day you cook and shop|요리하고 장보는 요일
+Pri meal prepe nakupujete raz týždenne, v deň varenia.|With meal prep you shop once a week, on cooking day.|밀프렙은 요리하는 날 주 1회 장을 봅니다.
+Pondelok|Monday|월요일
+Utorok|Tuesday|화요일
+Streda|Wednesday|수요일
+Štvrtok|Thursday|목요일
+Piatok|Friday|금요일
+Sobota|Saturday|토요일
+Nedeľa|Sunday|일요일
+varíte raz týždenne|you cook once a week|주 1회 요리
+z mrazničky|from the freezer|냉동실에서
+V tento deň nakúpite a uvaríte obedy a večere na|On this day you shop and cook lunches and dinners for|이 날 장을 보고 점심과 저녁을 요리합니다 ·
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.

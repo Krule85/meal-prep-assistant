@@ -1325,6 +1325,25 @@ Jedlá na chudnutie|Weight-loss meals|다이어트 식사
 Testovacie|Test|테스트
 Táto sekcia je zatiaľ prázdna|This section is empty for now|이 섹션은 아직 비어 있습니다
 Vyladené recepty sem pridáme neskôr. Zatiaľ si môžete pozrieť testovacie jedlá.|We will add polished recipes here later. For now you can look at the test meals.|다듬어진 레시피는 나중에 추가됩니다. 지금은 테스트 식사를 확인해 보세요.
+Ako často varíte|How often do you cook|얼마나 자주 요리하나요
+Každý deň|Every day|매일
+Čerstvé jedlo, varíte denne|Fresh food, you cook daily|신선한 음식, 매일 요리
+Raz týždenne (meal prep)|Once a week (meal prep)|주 1회 (밀프렙)
+Uvaríte naraz na celý týždeň a rozdelíte do krabičiek|Cook everything at once for the whole week and portion it into boxes|일주일치를 한 번에 요리해 용기에 나눠 담기
+Koľko rôznych jedál na týždeň|How many different dishes per week|주당 요리 가짓수
+Menej jedál je menej varenia, ale viac opakovania. Obedy a večere sa opakujú počas týždňa.|Fewer dishes means less cooking but more repetition. Lunches and dinners repeat through the week.|가짓수가 적을수록 요리는 줄지만 반복이 늘어납니다. 점심과 저녁이 한 주 동안 반복됩니다.
+Ktorý deň varíte a nakupujete|Which day you cook and shop|요리하고 장보는 요일
+Pri meal prepe nakupujete raz týždenne, v deň varenia.|With meal prep you shop once a week, on cooking day.|밀프렙은 요리하는 날 주 1회 장을 봅니다.
+Pondelok|Monday|월요일
+Utorok|Tuesday|화요일
+Streda|Wednesday|수요일
+Štvrtok|Thursday|목요일
+Piatok|Friday|금요일
+Sobota|Saturday|토요일
+Nedeľa|Sunday|일요일
+varíte raz týždenne|you cook once a week|주 1회 요리
+z mrazničky|from the freezer|냉동실에서
+V tento deň nakúpite a uvaríte obedy a večere na|On this day you shop and cook lunches and dinners for|이 날 장을 보고 점심과 저녁을 요리합니다 ·
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
@@ -2407,6 +2426,33 @@ function priceOf(id,date,stores){
     const g=packG(o.pack,id);if(!g)continue;const n=Math.max(1,+o.min||1),pk=g*n,pp=o.price*n,kg=pp/(pk/1000);
     if(kg<best.eurKg)best={eurKg:kg,pack:pk,packPrice:pp,deal:o}}
   return best}
+/* meal prep: one cook+shop day per week; periods start on the chosen cook day */
+function batchPeriods(dates,cd){const out=[];let cur=null;
+  dates.forEach(d=>{const k=addD(d,-((dow(d)-cd+7)%7));if(!cur||cur.k!==k){cur={k,from:d,to:d,dates:[]};out.push(cur)}cur.dates.push(d);cur.to=d});
+  if(out.length>1&&out[0].dates.length<3){const f=out.shift();out[0].dates.unshift(...f.dates);out[0].from=f.from}
+  if(out.length>1&&out[out.length-1].dates.length<3){const l=out.pop(),p=out[out.length-1];p.dates.push(...l.dates);p.to=l.to}
+  return out.map(({from,to,dates})=>({from,to,dates}))}
+const perOf=(dates,pf)=>pf.cookMode==="batch"?batchPeriods(dates,+pf.cookDay||0):periodsOf(dates,pf.shopEvery);
+const mainIng=r=>r.ings.reduce((a,b)=>b[1]>a[1]?b:a)[0];
+function chooseBatch(pf,per,sh,T,pool,R){
+  const K=Math.max(2,Math.min(8,+pf.batchDishes||4)),rem={},last={},bx={};
+  for(const id in S.fridge)if(ING[id])rem[id]=stockG(id);
+  const mu=(r,srv)=>T.reduce((t,x)=>t+(fac(x,"l",r,sh)+fac(x,"d",r,sh))/2,0)*srv;
+  per.forEach((p,pi)=>{
+    if(pi>0)for(const id in rem)if(ING[id].shelf==="f")rem[id]=0;
+    const n=p.dates.length,k=Math.min(K,2*n),srv=2*n/k,ch=[];
+    for(let j=0;j<k;j++){let best=null,bs=Infinity;
+      for(const pass of[0,1]){for(const r of pool.m){
+        if(ch.includes(r))continue;const gap=last[r.id]===undefined?99:(pi-last[r.id])*7;if(!pass&&gap<14)continue;
+        const mult=mu(r,srv);let mc=0,full=0;
+        for(const[id,g]of r.ings){const need=g*mult,pr=priceOf(id,p.from,pf.stores),have=rem[id]||0;full+=need/1000*pr.eurKg;if(need>have)mc+=Math.ceil((need-have)/pr.pack-1e-9)*pr.packPrice}
+        const sc=(.7*mc+.3*full)/(T.length*srv)+score(r,"d",pf,T,{gap})+ch.filter(x=>x.cu===r.cu).length*.3+ch.filter(x=>mainIng(x)===mainIng(r)).length*.8+R()*.5;
+        if(sc<bs){bs=sc;best=r}}if(best)break}
+      if(!best)break;ch.push(best);last[best.id]=pi;
+      const mult=mu(best,srv);for(const[id,g]of best.ings){const need=g*mult,pr=priceOf(id,p.from,pf.stores),have=rem[id]||0;rem[id]=have+(need>have?Math.ceil((need-have)/pr.pack-1e-9)*pr.pack:0)-need}}
+    if(!ch.length)return;let idx=0;
+    p.dates.forEach(d=>{bx[d]={};for(const s of["l","d"]){bx[d][s]=ch[idx%ch.length];idx++}})});
+  return bx}
 function periodsOf(dates,every){const sizes=every<7?[4,3]:[7],out=[];let i=0,k=0;while(i<dates.length){const ds=dates.slice(i,i+sizes[k%sizes.length]);const last=out[out.length-1];if(last&&ds.length<3){last.dates.push(...ds);last.to=ds[ds.length-1]}else out.push({from:ds[0],to:ds[ds.length-1],dates:ds});i+=ds.length;k++}return out}
 
 /* ---------- planner: greedy, cost of extra packs + reuse of opened ones ---------- */
@@ -2419,14 +2465,15 @@ function score(r,slot,pf,T,ctx){
 function generate(pf,dates,seed){
   const R=rng(seed),sh=shares(pf),T=pf.people.map(p=>target(p,pf)),pool={b:[],m:[],s:[]};
   REC.forEach(r=>{if(allowed(r,pf))pool[r.meal].push(r)});
-  const per=periodsOf(dates,pf.shopEvery),pOf={};per.forEach((p,i)=>p.dates.forEach(d=>pOf[d]=i));
+  const per=perOf(dates,pf),pOf={},bx=pf.cookMode==="batch"?chooseBatch(pf,per,sh,T,pool,R):null;per.forEach((p,i)=>p.dates.forEach(d=>pOf[d]=i));
   const rem={},last={},days={};let cur=-1;for(const id in S.fridge)if(ING[id])rem[id]=stockG(id);
   dates.forEach((date,i)=>{
     if(pOf[date]!==cur){if(cur>=0)for(const id in rem)if(ING[id].shelf==="f")rem[id]=0;cur=pOf[date]}
     const from=per[cur].from,e={},prev=days[dates[i-1]];
     for(const slot of SLOTS){if(!(slot in sh))continue;
+      if(bx&&(slot==="l"||slot==="d")){const r=bx[date]&&bx[date][slot];if(r){const mult=T.reduce((t,p)=>t+fac(p,slot,r,sh),0);for(const[id,g]of r.ings){const need=g*mult,pi=priceOf(id,from,pf.stores),have=rem[id]||0;rem[id]=have+(need>have?Math.ceil((need-have)/pi.pack-1e-9)*pi.pack:0)-need}last[r.id]=i;e[slot]=r.id}continue}
       if(slot==="l"&&pf.leftovers&&prev&&prev.d){e.l=prev.d;e.lo=true;continue}
-      const two=slot==="d"&&pf.leftovers&&i<dates.length-1,list=pool[MEALOF[slot]];
+      const two=slot==="d"&&pf.leftovers&&i<dates.length-1&&!bx,list=pool[MEALOF[slot]];
       let best=null,bs=Infinity;
       for(const pass of[0,1]){for(const r of list){
         if(Object.values(e).includes(r.id))continue;
@@ -2462,7 +2509,7 @@ function cookMult(plan,date,s,T,sh){const e=plan.days[date],r=RX[e&&e[s]];if(!r|
 const stockG=id=>+(S.fridge[id]?.g)||0;
 function addStock(id,g){if(!ING[id])return;const v=Math.max(0,Math.round(stockG(id)+g));put("fridge",id,v>0?{g:v}:null)}
 function simulate(plan,pf){
-  const dates=Object.keys(plan.days).sort(),t=today(),T=pf.people.map(p=>target(p,pf)),sh=shares(pf),per=periodsOf(dates,pf.shopEvery).filter(p=>p.to>=t);
+  const dates=Object.keys(plan.days).sort(),t=today(),T=pf.people.map(p=>target(p,pf)),sh=shares(pf),per=perOf(dates,pf).filter(p=>p.to>=t);
   const needs=per.map(()=>({}));
   per.forEach((p,P)=>p.dates.forEach(date=>{if(date<t)return;for(const s of SLOTS){if(S.eaten[date+"_"+s])continue;const m=cookMult(plan,date,s,T,sh);if(!m)continue;
     for(const[ig,g]of (RX[plan.days[date][s]]?.ings||[]))needs[P][ig]=(needs[P][ig]||0)+g*m}}));
@@ -2592,6 +2639,15 @@ function split(r){const k=r.p*4+r.c*4+r.f*9;return`<div class="split" aria-hidde
 const LEG=`<div class="legend"><span style="--c:var(--pro)">Bielkoviny</span><span style="--c:var(--carb)">Sacharidy</span><span style="--c:var(--fat)">Tuky</span></div>`;
 function rtags(r){const t=FIT.has(r.id)?["Fitness"]:[];if(r.custom)t.unshift("Vlastný recept");if(r.vegan)t.push("Vegánske");else if(r.veg)t.push("Vegetariánske");if(!r.al.has("G"))t.push("Bez lepku");if(!r.al.has("M"))t.push("Bez laktózy");if(r.hp)t.push("Veľa bielkovín");if(r.lc)t.push("Málo sacharidov");if(r.spicy)t.push("Pikantné");return t}
 
+function prepCards(pf,plan,dates,wk,T,sh){
+  if(pf.cookMode!=="batch")return"";let h="";
+  for(const p of perOf(dates,pf).filter(p=>p.dates.some(d=>wk.includes(d)))){const m={};
+    p.dates.forEach(d=>{for(const s of["l","d"]){const id=plan.days[d]&&plan.days[d][s];if(!id||!RX[id])continue;const o=Math.round((D(d)-D(p.from))/864e5),x=m[id]||(m[id]={r:RX[id],fr:0,fz:0});if(o>=4)x.fz+=T.length;else x.fr+=T.length}});
+    const L=Object.values(m);if(!L.length)continue;const mins=L.reduce((t,x)=>t+(+x.r.time||0),0);
+    h+=`<section class="card pad stack" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h3>Deň varenia: ${DN[dow(p.from)]} ${dm(p.from)}</h3><span class="tag">${L.length} jedál · asi ${mins} min</span></div>
+    <p class="muted" style="margin:0">V tento deň nakúpite a uvaríte obedy a večere na ${p.dates.length} dní. Rozdeľte do krabičiek: čo sa nezje do 3 dní, patrí do mrazničky.</p>
+    <div>${L.map(x=>`<div class="ing"><span><b>${x.r.name}</b><small>${x.fr?x.fr+" porcií do chladničky":""}${x.fr&&x.fz?" · ":""}${x.fz?x.fz+" porcií do mrazničky":""}</small></span><span class="num">${x.fr+x.fz} ×</span></div>`).join("")}</div></section>`}
+  return h}
 function viewPlan(sim){
   const pf=S.state.profile,plan=S.state.mealplan,v=$("v-plan");
   if(!plan){v.innerHTML=`<div class="card pad stack"><h2>Ešte nemáte jedálniček</h2><p class="muted">Vytvorte ho podľa vašich nastavení. Trvá to pár sekúnd.</p><div><button class="btn" data-a="gen">Vytvoriť jedálniček</button></div></div>`;return}
@@ -2599,23 +2655,30 @@ function viewPlan(sim){
   const rd=dates.filter(x=>x>=today()).length||1,budget=pf.budget*ppl*rd/daysIn(plan.month),over=sim.total>budget;
   const weeks=[];dates.forEach(d=>{const k=addD(d,-((dow(d)+6)%7));let w=weeks.find(x=>x.k===k);if(!w)weeks.push(w={k,d:[]});w.d.push(d)});
   if(UI.week===null||UI.week>=weeks.length){const t=today();UI.week=Math.max(0,weeks.findIndex(w=>w.d.includes(t)))}
-  const P=Math.min(UI.person,T.length-1),t=T[P];
+  const P=Math.min(UI.person,T.length-1),t=T[P],bz=pf.cookMode==="batch"?perOf(dates,pf):null,offs=d=>{const p=bz&&bz.find(x=>x.dates.includes(d));return p?Math.round((D(d)-D(p.from))/864e5):0};
   let h=`<div class="stats"><div class="stat"><small>Obdobie</small><b>${dm(dates[0])}–${dm(dates[dates.length-1])}</b><small>${days} dní · ${ppl} ${ppl===1?"osoba":ppl<5?"osoby":"osôb"}</small></div>
   <div class="stat ${over?"warn":""}"><small>Zostáva nakúpiť</small><b>${eur(sim.total)}</b><small>rozpočet na ${rd} dní ${eur(budget)}</small></div>
-  <div class="stat"><small>Na osobu a deň</small><b>${eur(sim.total/rd/ppl)}</b><small>${pf.leftovers?"varíte raz denne":"varíte dvakrát denne"}</small></div>
+  <div class="stat"><small>Na osobu a deň</small><b>${eur(sim.total/rd/ppl)}</b><small>${pf.cookMode==="batch"?"varíte raz týždenne":pf.leftovers?"varíte raz denne":"varíte dvakrát denne"}</small></div>
   <div class="stat"><small>Nevyužité čerstvé suroviny</small><b>${eur(sim.waste)}</b><small>zvyšky z balení, mäso sa dá zamraziť</small></div></div>`;
   if(over)h+=`<p class="card pad" style="margin-top:12px">Plán je o ${eur(sim.total-budget)} nad rozpočtom. Vytvorte nový jedálniček alebo v preferenciách povoľte viac obchodov či kuchýň.</p>`;
   h+=`<div class="row" style="justify-content:space-between;margin:20px 0 10px"><div class="seg" role="group" aria-label="Týždeň">${weeks.map((w,i)=>`<button class="chip" data-week="${i}" aria-pressed="${i===UI.week}">${dm(w.d[0])}–${dm(w.d[w.d.length-1])}</button>`).join("")}</div>
   ${T.length>1?`<div class="seg" role="group" aria-label="Osoba">${T.map((x,i)=>`<button class="chip" data-person="${i}" aria-pressed="${i===P}">${esc(x.name)}</button>`).join("")}</div>`:""}</div>`;
+  h+=prepCards(pf,plan,dates,weeks[UI.week].d,T,sim.sh);
   h+=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))">`;
   for(const d of weeks[UI.week].d){const e=plan.days[d],n=dayNutrition(e,T,sim.sh)[P],nx=plan.days[addD(d,1)];
     h+=`<article class="card day ${d===today()?"today":""}"><div class="date">${DA[dow(d)]}<b>${+d.slice(8)}</b><small style="color:inherit">${MN[+d.slice(5,7)-1].slice(0,3)}</small></div><div class="meals">`;
     for(const s of SLOTS){if(!(s in sim.sh))continue;const r=RX[e[s]];
-      h+=r?`<button class="meal" data-open="${r.id}" data-date="${d}" data-slot="${s}"><span class="thumb">${dishPic(r)}</span><span class="mn"><span class="sl">${SLN[s]}${S.eaten[d+"_"+s]?' · <span class="ate">✓ zjedené</span>':""}</span>${r.name}${s==="l"&&e.lo?` <span class="tag">zo včera</span>`:""}${s==="d"&&nx&&nx.lo&&nx.l===r.id?` <span class="tag w">aj na zajtra</span>`:""}</span><span class="kc num">${fmt(r.kcal*fac(t,s,r,sim.sh))} kcal</span></button>`
+      h+=r?`<button class="meal" data-open="${r.id}" data-date="${d}" data-slot="${s}"><span class="thumb">${dishPic(r)}</span><span class="mn"><span class="sl">${SLN[s]}${S.eaten[d+"_"+s]?' · <span class="ate">✓ zjedené</span>':""}</span>${r.name}${s==="l"&&e.lo?` <span class="tag">zo včera</span>`:""}${bz&&(s==="l"||s==="d")&&offs(d)>=4?` <span class="tag w">z mrazničky</span>`:""}${s==="d"&&nx&&nx.lo&&nx.l===r.id?` <span class="tag w">aj na zajtra</span>`:""}</span><span class="kc num">${fmt(r.kcal*fac(t,s,r,sim.sh))} kcal</span></button>`
         :`<div class="meal"><span class="sl">${SLN[s]}</span><span class="mn muted">Žiadny recept nevyhovuje filtrom</span></div>`}
     h+=`<div class="bars">${bar("kcal",n.kcal,t.kcal,"var(--acc)")}${bar("B g",n.p,t.p,"var(--pro)")}${bar("S g",n.c,t.c,"var(--carb)")}${bar("T g",n.f,t.f,"var(--fat)")}</div></div></article>`}
   v.innerHTML=h+`</div>`}
 
+/* date when the deals were last checked; update it every time deals are refreshed */
+var DEALS_CHECKED="2026-12-18 17:05";
+function dealsBanner(){
+  const f=d=>d?`${+d.slice(8,10)}. ${+d.slice(5,7)}. ${d.slice(0,4)}`:"?",vo=Object.values(S.offers).filter(o=>validOn(o,today()));
+  const from=vo.map(o=>o.from).filter(Boolean).sort()[0],to=vo.map(o=>o.to).filter(Boolean).sort().slice(-1)[0],tm=DEALS_CHECKED.slice(11);
+  return`<div class="card pad" style="margin-bottom:14px;border-left:6px solid var(--acc)"><b>🏷️ Akcie a ceny</b><div style="margin-top:6px">Akcie naposledy overené: <b>${f(DEALS_CHECKED.slice(0,10))} o ${tm}</b></div><div>${vo.length?`Ceny z akčných ponúk platia: <b>od ${f(from)} do ${f(to)}</b> (${vo.length} akčných cien)`:"Momentálne nie sú žiadne platné akcie, ceny sú orientačné odhady."}</div></div>`}
 function viewNakup(sim){
   const v=$("v-nakup"),pf=S.state.profile;
   if(!sim){v.innerHTML=`<p class="card pad">Nákupný zoznam vznikne z jedálnička.</p>`;return}
@@ -2627,7 +2690,7 @@ function viewNakup(sim){
   const row=x=>{const I=ING[x.id],done=!!checks[key(x.id)];return`<div class="item ${done?"done":""}"><input type="checkbox" data-chk="${x.id}" ${done?"checked":""} aria-label="Kúpené: ${I.name}">${ico(x.id)}<div class="t"><b>${I.name}</b><small>${x.packs} × ${amt(x.id,x.pack/(x.deal?Math.max(1,+x.deal.min||1):1))}${x.deal&&+x.deal.min>1?" (akcia od "+esc(x.deal.min)+" ks)":""} · potrebné ${amt(x.id,x.need)}${x.have>0?" · doma "+amt(x.id,x.have):""}${x.deal?` · ${esc(x.deal.product||"")}${x.deal.card?" · "+esc(x.deal.card):""} · do ${dm(x.deal.to)}`:""}</small></div><span class="cost ${x.deal?"price":""}">${eur(x.cost)}</span></div>`};
   const sorted=a=>a.slice().sort((x,y)=>Object.keys(CAT).indexOf(ING[x.id].cat)-Object.keys(CAT).indexOf(ING[y.id].cat)||ING[x.id].name.localeCompare(ING[y.id].name,"sk"));
   const left=buy.filter(x=>!checks[key(x.id)]).length;
-  let h=`<div class="seg" role="group" aria-label="Nákup">${sim.periods.map((p,i)=>`<button class="chip" data-period="${i}" aria-pressed="${i===UI.period}">${i+1}. nákup · ${dm(p.from)}</button>`).join("")}</div>
+  let h=dealsBanner()+`<div class="seg" role="group" aria-label="Nákup">${sim.periods.map((p,i)=>`<button class="chip" data-period="${i}" aria-pressed="${i===UI.period}">${i+1}. nákup · ${dm(p.from)}</button>`).join("")}</div>
   <div class="stats" style="margin:14px 0"><div class="stat"><small>Na dni</small><b>${dm(P.from)}–${dm(P.to)}</b></div><div class="stat"><small>Cena nákupu</small><b>${eur(P.cost)}</b></div><div class="stat"><small>Zostáva kúpiť</small><b>${left} z ${buy.length}</b></div><div class="stat"><small>Celý mesiac</small><b>${eur(sim.total)}</b></div></div><div class="stack">`;
   for(const st of sim.stores){const a=byStore[st];if(!a)continue;h+=`<div class="card"><div class="ghd"><span class="badge">${esc(st[0])}</span><h3>${esc(st)} · akcie</h3><span class="cost num">${eur(a.reduce((t,x)=>t+x.cost,0))}</span></div><div class="gbody">${sorted(a).map(row).join("")}</div></div>`}
   const rest=byStore[""]||[];
@@ -2969,7 +3032,7 @@ const W={step:0,d:null,err:""};
 const STEPS=["vitaj","ludia","ciel","strava","alergie","chute","nakup","suhrn"];
 const blankPerson=n=>({name:"Osoba "+n,sex:"z",age:"",h:"",w:"",act:1.375,goal:"keep"});
 function openWiz(mode="edit"){const pf=mode==="edit"?S.state.profile:null,n=Object.keys(PR.list).length;W.mode=mode;W.d=pf?structuredClone(pf):{people:[blankPerson(1)],diet:"all",highprot:false,lowcarb:false,allergens:[],dislikes:[],cuisines:[],spicy:true,maxTime:45,breakfast:true,snack:true,olovrant:true,leftovers:true,budget:150,stores:STORES.slice(),maxStores:2,shopEvery:7,month:"this"};
-  if(!W.d.month)W.d.month="this";if(typeof W.d.fitness!=="boolean")W.d.fitness=false;if(typeof W.d.olovrant!=="boolean")W.d.olovrant=olov(W.d);W.name=mode==="edit"&&PR.active?PR.list[PR.active]?.name||"Môj profil":n?"Profil "+(n+1):"Môj profil";W.step=mode==="new"&&!n?0:1;W.err="";$("wiz").hidden=false;renderWiz()}
+  if(!W.d.month)W.d.month="this";if(!W.d.cookMode)W.d.cookMode="daily";if(typeof W.d.batchDishes!=="number")W.d.batchDishes=4;if(typeof W.d.cookDay!=="number")W.d.cookDay=0;if(typeof W.d.fitness!=="boolean")W.d.fitness=false;if(typeof W.d.olovrant!=="boolean")W.d.olovrant=olov(W.d);W.name=mode==="edit"&&PR.active?PR.list[PR.active]?.name||"Môj profil":n?"Profil "+(n+1):"Môj profil";W.step=mode==="new"&&!n?0:1;W.err="";$("wiz").hidden=false;renderWiz()}
 function personOk(p){return p.name.trim()&&+p.age>=14&&+p.age<=100&&+p.h>=120&&+p.h<=220&&+p.w>=35&&+p.w<=250}
 function renderWiz(){
   const d=W.d,st=STEPS[W.step],ch=(g,v,l,on)=>`<button type="button" class="chip" data-w="${g}" data-v="${v}" aria-pressed="${!!on}">${l}</button>`,
@@ -2989,7 +3052,9 @@ function renderWiz(){
   if(st==="chute"){title="Chute a varenie";h=`<h3 style="margin:6px 0 10px">Obľúbené kuchyne</h3><p class="muted" style="margin-top:0">Nevyberiete nič? Budeme striedať všetky.</p><div class="chips">${Object.entries(CUIS).map(([k,l])=>ch("cuisines",k,l,d.cuisines.includes(k))).join("")}</div>
     <h3 style="margin:22px 0 10px">Pikantné jedlá</h3><div class="chips">${ch("spicy","1","Áno, kľudne",d.spicy)}${ch("spicy","0","Radšej nie",!d.spicy)}</div>
     <h3 style="margin:22px 0 10px">Koľko času na varenie</h3><div class="chips">${[[20,"Do 20 min"],[30,"Do 30 min"],[45,"Do 45 min"],[999,"Nezáleží"]].map(([v,l])=>ch("maxTime",v,l,d.maxTime===v)).join("")}</div>
-    <h3 style="margin:22px 0 10px">Jedlá počas dňa</h3><div class="tiles">${tile("breakfast","t","Raňajky","Plánovať aj raňajky",d.breakfast)}${tile("snack","t","Desiata","Malé jedlo dopoludnia",d.snack)}${tile("olovrant","t","Olovrant","Malé jedlo popoludní",d.olovrant)}${tile("leftovers","t","Variť na dva dni","Večera vystačí aj na zajtrajší obed",d.leftovers)}</div>`}
+    <h3 style="margin:22px 0 10px">Jedlá počas dňa</h3><div class="tiles">${tile("breakfast","t","Raňajky","Plánovať aj raňajky",d.breakfast)}${tile("snack","t","Desiata","Malé jedlo dopoludnia",d.snack)}${tile("olovrant","t","Olovrant","Malé jedlo popoludní",d.olovrant)}${d.cookMode==="batch"?"":tile("leftovers","t","Variť na dva dni","Večera vystačí aj na zajtrajší obed",d.leftovers)}</div>
+    <h3 style="margin:22px 0 10px">Ako často varíte</h3><div class="tiles">${tile("cookMode","daily","Každý deň","Čerstvé jedlo, varíte denne",d.cookMode!=="batch")}${tile("cookMode","batch","Raz týždenne (meal prep)","Uvaríte naraz na celý týždeň a rozdelíte do krabičiek",d.cookMode==="batch")}</div>
+    ${d.cookMode==="batch"?`<h3 style="margin:22px 0 10px">Koľko rôznych jedál na týždeň</h3><div class="chips">${[3,4,5,6].map(n=>ch("batchDishes",n,String(n),d.batchDishes===n)).join("")}</div><p class="muted">Menej jedál je menej varenia, ale viac opakovania. Obedy a večere sa opakujú počas týždňa.</p><h3 style="margin:22px 0 10px">Ktorý deň varíte a nakupujete</h3><div class="chips">${[[1,"Pondelok"],[2,"Utorok"],[3,"Streda"],[4,"Štvrtok"],[5,"Piatok"],[6,"Sobota"],[0,"Nedeľa"]].map(([v,l])=>ch("cookDay",v,l,d.cookDay===v)).join("")}</div><p class="muted">Pri meal prepe nakupujete raz týždenne, v deň varenia.</p>`:""}`}
   if(st==="nakup"){title="Rozpočet a nákupy";h=`<label class="lbl">Rozpočet na jedlo na osobu a mesiac: <b id="bval" style="color:var(--fg)">${eur(d.budget)}</b><input id="w-budget" data-wi="budget" type="range" min="60" max="400" step="10" value="${d.budget}" style="padding:0"></label>
     <h3 style="margin:22px 0 10px">Kam chodíte nakupovať</h3><div class="chips">${STORES.map(s=>ch("stores",s,s,d.stores.includes(s))).join("")}</div>
     <h3 style="margin:22px 0 10px">Najviac obchodov na jeden nákup</h3><div class="chips">${[1,2,3].map(n=>ch("maxStores",n,n===1?"1 obchod":n+" obchody",d.maxStores===n)).join("")}</div>
@@ -3111,17 +3176,26 @@ document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;
     put("offers",newId(),{key,product:key,store:$("o-store").value,price,pack:$("o-pack").value.trim(),to:$("o-to").value,from:today()})}});
 
 /* deal search for the current shopping trip */
-let ctl;
-document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
-  if(t.id==="stop")return ctl?.abort();if(t.id!=="find")return;
-  const pf=S.state.profile,P=simulate(S.state.mealplan,pf).periods[UI.period],names=P.items.filter(x=>x.packs).map(x=>ING[x.id].sk||ING[x.id].name).slice(0,20);
-  ctl=new AbortController();t.disabled=true;$("stop").hidden=false;$("findmsg").textContent="Hľadám akcie, môže to trvať aj minútu…";
-  try{const r=await sample.json(`Dnes je ${today()}. Vyhľadaj na webe akciové ceny potravín na Slovensku platné ${P.from} v obchodoch: ${pf.stores.join(", ")}. Suroviny: ${names.join("; ")}. Uveď len ceny, ktoré si naozaj našiel v zdroji. Odpovedz iba JSON poľom: [{"key":"presne jeden názov suroviny z môjho zoznamu","product":"názov výrobku","store":"jeden z obchodov","price":1.23,"pack":"250 g","card":"podmienka alebo prázdne","min":1,"from":"RRRR-MM-DD","to":"RRRR-MM-DD","url":"https://zdroj"}]. Akcie bez dátumu platnosti vynechaj.`,{webSearch:true,signal:ctl.signal,cache:false});
+var ctl,dealBusy=false,DS_KEY="st_dealsync";
+function dsGet(){try{return{on:true,last:0,tried:0,...JSON.parse(localStorage.getItem(DS_KEY)||"{}")}}catch(e){return{on:true,last:0,tried:0}}}
+function dsSet(o){try{localStorage.setItem(DS_KEY,JSON.stringify({...dsGet(),...o}))}catch(e){}}
+function fmsg(s){const m=$("findmsg");if(m)m.textContent=s}
+async function findDeals(auto){
+  if(dealBusy||!sample||!S.state.mealplan||!S.state.profile)return;
+  let pf,P,names;try{pf=S.state.profile;const per=simulate(S.state.mealplan,pf).periods;P=per[UI.period]||per[0];names=P.items.filter(x=>x.packs).map(x=>ING[x.id].sk||ING[x.id].name).slice(0,20)}catch(e){return}
+  if(!names.length)return;
+  const t=$("find");dealBusy=true;dsSet({tried:Date.now()});ctl=new AbortController();if(t)t.disabled=true;if($("stop"))$("stop").hidden=false;fmsg(auto?"Týždenná aktualizácia akcií, hľadám…":"Hľadám akcie, môže to trvať aj minútu…");
+  try{for(const [id,o] of Object.entries(S.offers)){if(o.to&&o.to<today())await put("offers",id,null)}
+    const r=await sample.json(`Dnes je ${today()}. Vyhľadaj na webe akciové ceny potravín na Slovensku platné ${P.from} v obchodoch: ${pf.stores.join(", ")}. Suroviny: ${names.join("; ")}. Uveď len ceny, ktoré si naozaj našiel v zdroji. Odpovedz iba JSON poľom: [{"key":"presne jeden názov suroviny z môjho zoznamu","product":"názov výrobku","store":"jeden z obchodov","price":1.23,"pack":"250 g","card":"podmienka alebo prázdne","min":1,"from":"RRRR-MM-DD","to":"RRRR-MM-DD","url":"https://zdroj"}]. Akcie bez dátumu platnosti vynechaj.`,{webSearch:true,signal:ctl.signal,cache:false});
     const good=(Array.isArray(r)?r:[]).filter(o=>o&&names.includes(o.key)&&pf.stores.includes(o.store)&&o.to&&validOn({...o,price:+o.price},o.to));
     for(const o of good)await put("offers",norm(o.store+"-"+o.key+"-"+o.product).replace(/[^a-z0-9]+/g,"-").slice(0,120),{key:String(o.key),product:String(o.product||o.key),store:o.store,price:+o.price,pack:String(o.pack||""),card:String(o.card||""),min:+o.min||1,from:String(o.from||""),to:String(o.to),url:String(o.url||"")});
-    $("findmsg").textContent=good.length?`Našiel som ${good.length===1?"1 akciu":good.length<5?good.length+" akcie":good.length+" akcií"} a prepočítal ceny. Pred nákupom si ich overte.`:"Nenašiel som platné akcie pre tieto suroviny."}
-  catch(err){$("findmsg").textContent={rate_limited:"Limit Claude je vyčerpaný. Skúste neskôr.",not_granted:"Claude nie je pre túto stránku povolený.",cancelled:"Zastavené."}[err?.code]||"Vyhľadávanie sa nepodarilo. Skúste to znova."}
-  t.disabled=false;$("stop").hidden=true});
+    dsSet({last:Date.now()});
+    fmsg(good.length?`Našiel som ${good.length===1?"1 akciu":good.length<5?good.length+" akcie":good.length+" akcií"} a prepočítal ceny. Pred nákupom si ich overte.`:"Nenašiel som platné akcie pre tieto suroviny.")}
+  catch(err){fmsg({rate_limited:"Limit Claude je vyčerpaný. Skúste neskôr.",not_granted:"Claude nie je pre túto stránku povolený.",cancelled:"Zastavené."}[err?.code]||"Vyhľadávanie sa nepodarilo. Skúste to znova.")}
+  dealBusy=false;const t2=$("find");if(t2)t2.disabled=false;if($("stop"))$("stop").hidden=true}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.id==="stop")return ctl?.abort();if(t.id==="find")findDeals(false)});
+
 
 /* ---------- logo and languages ---------- */
 const WM='<span class="wm" translate="no"><b>Meal Prep</b><i>Assistant</i></span>';
