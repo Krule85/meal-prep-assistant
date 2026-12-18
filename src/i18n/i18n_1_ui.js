@@ -345,6 +345,31 @@ Mriežka|Grid|격자
 Zoznam|List|목록
 Zobrazenie|View|보기
 za porciu|per serving|1인분
+Príklad|Example|예시
+Vlastný recept|My recipe|내 레시피
+Vlastná ingrediencia|My ingredient|내 식재료
+Štítky|Tags|태그
+Štítky:|Tags:|태그:
+Všetky štítky|All tags|모든 태그
+Bez štítkov|No tags|태그 없음
+Nový štítok, napr. Rýchle|New tag, e.g. Quick|새 태그 (예: 빠른 요리)
+Nový štítok|New tag|새 태그
+Pridať štítok|Add tag|태그 추가
+Fotka|Photo|사진
+Pridať fotku|Add photo|사진 추가
+Zmeniť fotku|Change photo|사진 변경
+Odstrániť fotku|Remove photo|사진 삭제
+Bez fotky sa zobrazí pôvodný obrázok.|Without a photo, the original picture is shown.|사진이 없으면 기본 그림이 표시됩니다.
+Fotka je uložená|Photo saved|사진을 저장했습니다
+Fotka je odstránená|Photo removed|사진을 삭제했습니다
+Túto fotku sa nepodarilo načítať. Skúste JPG alebo PNG.|This photo couldn't be loaded. Try a JPG or PNG.|이 사진을 불러오지 못했습니다. JPG나 PNG로 시도해 보세요.
+Fotka sa nezmestí do pamäte prehliadača. Odstráňte niektoré fotky.|The photo doesn't fit in the browser's storage. Remove some photos.|사진이 브라우저 저장 공간에 들어가지 않습니다. 일부 사진을 삭제하세요.
+Upravené|Edited|수정됨
+Obnoviť pôvodný recept|Restore original recipe|원래 레시피로 복원
+Obnoviť pôvodnú ingredienciu|Restore original ingredient|원래 식재료로 복원
+Pôvodný recept je obnovený|Original recipe restored|원래 레시피로 복원했습니다
+Pôvodná ingrediencia je obnovená|Original ingredient restored|원래 식재료로 복원했습니다
+kusy (ks)|pieces (pcs)|개수(개)
 Špajza|Pantry|팬트리
 Špajza je prázdna.|The pantry is empty.|팬트리가 비어 있어요.
 Ostatné chladené|Other chilled|기타 냉장
@@ -603,3 +628,6 @@ I18N.ko.rules.push(
  [/^Nové heslo pre (.+)$/,"$1의 새 비밀번호"],[/^(.+) \(správca\)$/,"$1 (관리자)"],
  [/^(.*\d ks\b.*)$/,m=>u(m,"ko")]);
 })();
+
+I18N.en.rules.push([/^\+ (.+)$/,(m,a)=>"+ "+trT(a)],[/^Odobrať štítok: (.+)$/,(m,a)=>"Remove tag: "+trT(a)]);
+I18N.ko.rules.push([/^\+ (.+)$/,(m,a)=>"+ "+trT(a)],[/^Odobrať štítok: (.+)$/,(m,a)=>"태그 삭제: "+trT(a)]);

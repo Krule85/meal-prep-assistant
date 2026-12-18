@@ -56,6 +56,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .stat.warn b{color:var(--bad)}
 
 .seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}.seg>*{flex:none}
+.sheet .seg,#sheet-in .seg{flex-wrap:wrap;overflow:visible;min-width:0}#sheet-in form,#sheet-in .card{min-width:0}
 .chip{min-height:40px;padding:6px 14px;border-radius:99px;font-weight:500;white-space:nowrap;background:var(--card)}
 .chip[aria-pressed="true"]{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -164,6 +165,15 @@ nav .brand .brandbtn{display:block;width:100%;border-radius:22px}
 select.lang{min-height:40px;padding:6px 10px;font-size:14px;border-radius:99px;width:auto}
 .tag.fit{background:var(--fitbg);color:var(--fitfg)}
 .pic{display:block;width:100%;height:auto;border-radius:14px}
+img.pic{aspect-ratio:1/1;object-fit:cover;background:var(--soft)}
+.ico.ph,.igbig.ph,.fri .e.ph{background-size:cover;background-position:center;background-color:var(--soft)}
+.fri .e.ph{width:34px;height:34px;border-radius:10px;display:block;box-shadow:0 2px 4px #0003}.frrack .fri .e.ph,.pnrack .fri .e.ph{width:26px;height:26px}
+.tag.ut{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--fg);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);display:inline-flex;align-items:center;gap:4px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}.tags .tag{font-size:12px;padding:2px 8px}
+.tgx{border:0;background:none;padding:0 0 0 4px;min-height:0;font-size:12px;color:var(--mut);cursor:pointer}.tgx:hover{color:var(--bad)}
+.tagrow{align-items:center;margin-bottom:12px}.tagrow:empty{display:none}.tagrow .chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.tagrow .chip small{color:inherit;opacity:.7;font-size:12px}.tgl{font-size:13px;font-weight:700;color:var(--mut);margin-right:2px}
+#igtagrow{margin:0}
+.phrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.phprev{width:120px;flex:none}.phprev img,.phprev .pic{width:120px;height:120px;object-fit:cover;border-radius:16px;display:block}.phprev .igbig{width:120px;height:120px;font-size:60px}
 .thumb{width:52px;flex:none}.thumb .pic{border-radius:12px}
 .ico{width:42px;height:42px;border-radius:12px;display:grid;place-content:center;font-size:23px;flex:none;line-height:1}
 .k-zel{background:var(--kzel)}.k-mas{background:var(--kmas)}.k-mli{background:var(--kmli)}.k-pec{background:var(--kpec)}.k-tr{background:var(--ktr)}.k-mr{background:var(--kmr)}
@@ -388,29 +398,58 @@ function recFlags(r){const k=r.kinds;r.meat=k.has("pork")||k.has("beef")||k.has(
   r.vegan=!r.meat&&!r.fish&&!r.animal;r.veg=!r.meat&&!r.fish;r.hp=r.kcal>0&&r.p*4/r.kcal>=.25;r.lc=r.kcal>0&&r.c*4/r.kcal<=.3}
 const RX={},REC=RAW_REC.map(([id,name,meal,cu,time,spicy,ings,steps])=>RX[id]=mkRec(id,name,meal,cu,time,spicy,ings.split(" ").map(x=>{const[i,g]=x.split(":");return[i,+g]}),steps.split("|")));
 /* ---------- own ingredients and recipes (per account, shared by all its profiles) ---------- */
-const LIB={ing:{},rec:{}};
+const LIB={ing:{},rec:{},pic:{}};
+const TAG_EX="Príklad",TAG_OWNR="Vlastný recept",TAG_OWNI="Vlastná ingrediencia";
+const cleanTags=a=>Array.isArray(a)?[...new Set(a.map(t=>String(t).replace(/\s+/g," ").trim().slice(0,30)).filter(Boolean))].slice(0,12):null;
+let ORIG=null;
 function libApply(){
+  if(!ORIG){ORIG={ing:{},emo:{},unit:{},rec:{}};for(const id in ING)if(!ING[id].custom){ORIG.ing[id]={...ING[id]};ORIG.emo[id]=EMO[id];ORIG.unit[id]=UNIT[id]}
+    for(const r of REC)if(!r.custom)ORIG.rec[r.id]={name:r.name,meal:r.meal,cu:r.cu,time:r.time,spicy:r.spicy,ings:r.ings,steps:r.steps}}
   for(const id in ING)if(ING[id].custom){delete ING[id];delete EMO[id];delete UNIT[id]}
+  for(const id in ORIG.ing){for(const k in ING[id])delete ING[id][k];Object.assign(ING[id],ORIG.ing[id],{tags:[TAG_EX],edited:false});EMO[id]=ORIG.emo[id];if(ORIG.unit[id])UNIT[id]=ORIG.unit[id];else delete UNIT[id]}
   for(let i=REC.length-1;i>=0;i--)if(REC[i].custom)REC.splice(i,1);for(const id in RX)if(RX[id].custom)delete RX[id];
-  for(const[k,v]of Object.entries(LIB.ing)){if(!v||!v.name)continue;const id="c_"+k;
-    ING[id]={id,name:esc(String(v.name)),sk:esc(String(v.name)),cat:CAT[v.cat]?v.cat:"tr",kcal:+v.kcal||0,p:+v.p||0,c:+v.c||0,f:+v.f||0,eur:+v.eur||0,pack:Math.max(1,+v.pack||100),al:Array.isArray(v.al)?v.al.filter(a=>AL[a]):[],kind:v.kind||"",shelf:v.shelf==="f"?"f":"p",custom:true,deleted:!!v.deleted,created:v.created||0};
+  for(const[k,v]of Object.entries(LIB.ing)){if(!v||!v.name)continue;
+    if(v.of){const I=ING[v.of];if(!I||!ORIG.ing[v.of])continue;
+      Object.assign(I,{name:esc(String(v.name)),cat:CAT[v.cat]?v.cat:I.cat,kcal:+v.kcal||0,p:+v.p||0,c:+v.c||0,f:+v.f||0,eur:+v.eur||0,pack:Math.max(1,+v.pack||100),al:Array.isArray(v.al)?v.al.filter(a=>AL[a]):[],kind:v.kind||"",shelf:v.shelf==="f"?"f":"p",tags:cleanTags(v.tags)||[TAG_EX],edited:true});
+      if(v.emo)EMO[v.of]=v.emo;if(v.unit==="ml"||v.unit==="ks")UNIT[v.of]=v.unit;else delete UNIT[v.of];continue}
+    const id="c_"+k;
+    ING[id]={id,name:esc(String(v.name)),sk:esc(String(v.name)),cat:CAT[v.cat]?v.cat:"tr",kcal:+v.kcal||0,p:+v.p||0,c:+v.c||0,f:+v.f||0,eur:+v.eur||0,pack:Math.max(1,+v.pack||100),al:Array.isArray(v.al)?v.al.filter(a=>AL[a]):[],kind:v.kind||"",shelf:v.shelf==="f"?"f":"p",custom:true,deleted:!!v.deleted,created:v.created||0,tags:cleanTags(v.tags)||[TAG_OWNI]};
     EMO[id]=v.emo||"🛒";if(v.unit==="ml")UNIT[id]="ml"}
-  for(const[k,v]of Object.entries(LIB.rec)){if(!v||!v.name)continue;const id="u_"+k,man=v.mode==="man";
-    const ings=man?[]:(v.ings||[]).filter(([i,g])=>ING[i]&&+g>0).map(([i,g])=>[i,+g]);
+  for(const id in ORIG.rec){const o=ORIG.rec[id],r=RX[id];for(const k in r)delete r[k];Object.assign(r,mkRec(id,o.name,o.meal,o.cu,o.time,o.spicy,o.ings.filter(([i])=>ING[i]),o.steps),{tags:[TAG_EX]})}
+  const build=(id,v)=>{const man=v.mode==="man",ings=man?[]:(v.ings||[]).filter(([i,g])=>ING[i]&&+g>0).map(([i,g])=>[i,+g]);
     const r=mkRec(id,esc(String(v.name)),["b","s","m"].includes(v.meal)?v.meal:"m",CUIS[v.cu]?v.cu:"intl",Math.max(1,+v.time||20),v.spicy,ings,(v.steps||[]).map(String).filter(Boolean));
     if(man){const m=v.man||{};Object.assign(r,{kcal:+m.kcal||0,p:+m.p||0,c:+m.c||0,f:+m.f||0,cost:+m.cost||0,al:new Set((m.al||[]).filter(a=>AL[a]))});
       r.kinds=new Set(m.diet==="vegan"?[]:m.diet==="veg"?["dairy"]:m.diet==="pesc"?["fish"]:["pork"]);recFlags(r)}
-    Object.assign(r,{custom:true,mode:man?"man":"ing",emo:v.emo||"",noplan:v.plan===false,deleted:!!v.deleted,portions:+v.portions||1,created:v.created||0,src:k});
+    return Object.assign(r,{mode:man?"man":"ing",emo:v.emo||"",noplan:v.plan===false,portions:+v.portions||1,ownText:true})};
+  for(const[k,v]of Object.entries(LIB.rec)){if(!v||!v.name)continue;
+    if(v.of){const r=RX[v.of];if(!r||!ORIG.rec[v.of])continue;const n=build(v.of,v);for(const x in r)delete r[x];Object.assign(r,n,{edited:true,tags:cleanTags(v.tags)||[TAG_EX]});continue}
+    const id="u_"+k,r=build(id,v);
+    Object.assign(r,{custom:true,deleted:!!v.deleted,created:v.created||0,src:k,tags:cleanTags(v.tags)||[TAG_OWNR]});
     RX[id]=r;if(!r.deleted)REC.push(r)}}
+const allTags=list=>{const c={};for(const x of list)for(const t of x.tags||[])c[t]=(c[t]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],LOC))};
+const okPic=d=>typeof d==="string"&&d.length<400000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d);
+const photo=id=>{const d=LIB.pic?.[id]?.d;return okPic(d)?d:""};
+async function putPic(id,d){if(!LIB.pic)LIB.pic={};const prev=LIB.pic[id];if(d)LIB.pic[id]={d};else delete LIB.pic[id];render();
+  if(PM!=="db"){if(!lsSave()){if(prev)LIB.pic[id]=prev;else delete LIB.pic[id];render();toast("Fotka sa nezmestí do pamäte prehliadača. Odstráňte niektoré fotky.");return false}return true}
+  try{const ref=db.doc(ubase()+"/lib/pic/"+id);if(d)await ref.set({d});else await ref.delete();return true}catch(e){say("Zmenu sa nepodarilo uložiť. Skúste to znova.");console.warn(e);return false}}
+async function delLib(kind,k){delete LIB[kind][k];libApply();render();
+  if(PM!=="db")return lsSave();try{await db.doc(ubase()+"/lib/"+kind+"/"+k).delete()}catch(e){say("Zmenu sa nepodarilo uložiť. Skúste to znova.");console.warn(e)}}
+function readPhoto(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(u);let max=900,q=.82,d="";for(let i=0;i<6;i++){const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      d=c.toDataURL("image/jpeg",q);if(d.length<=190000)break;max=Math.round(max*.8);q=Math.max(.6,q-.06)}okPic(d)?res(d):rej(new Error("pic"))};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("pic"))};im.src=u})}
 async function putLib(kind,k,val){LIB[kind][k]=val;libApply();render();
   if(PM!=="db")return lsSave();try{await db.doc(ubase()+"/lib/"+kind+"/"+k).set(val)}catch(e){say("Zmenu sa nepodarilo uložiť. Skúste to znova.");console.warn(e)}}
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function dishPic(r){let top=r.ings.filter(([i])=>!MINOR.has(i)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([i])=>EMO[i]||"🍽️");let P=[[50,40,30],[33,64,24],[67,64,24]];if(r.emo||!top.length){top=[r.emo||"🍽️"];P=[[50,51,46]]}
+function dishPic(r){const ph=photo(r.id);if(ph)return`<img class="pic photo" src="${ph}" alt="${esc(r.name)}">`;let top=r.ings.filter(([i])=>!MINOR.has(i)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([i])=>EMO[i]||"🍽️");let P=[[50,40,30],[33,64,24],[67,64,24]];if(r.emo||!top.length){top=[r.emo||"🍽️"];P=[[50,51,46]]}
   return`<svg class="pic" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(r.name)}"><rect width="100" height="100" fill="var(--soft)"/><circle cx="50" cy="53" r="41" fill="var(--rim)"/><circle cx="50" cy="51" r="40" fill="var(--plate)"/><circle cx="50" cy="51" r="31" fill="none" stroke="var(--rim)" stroke-width="1.2"/>${top.map((e,i)=>`<text x="${P[i][0]}" y="${P[i][1]}" font-size="${P[i][2]}" text-anchor="middle" dominant-baseline="central">${e}</text>`).join("")}</svg>`}
-const ico=id=>`<span class="ico k-${ING[id].cat}" aria-hidden="true">${EMO[id]||"🛒"}</span>`;
+const ico=id=>{const ph=photo(id);return ph?`<span class="ico ph k-${ING[id].cat}" style="background-image:url(${ph})" aria-hidden="true"></span>`:`<span class="ico k-${ING[id].cat}" aria-hidden="true">${EMO[id]||"🛒"}</span>`};
+const utags=(x,skip)=>(x.tags||[]).filter(t=>t!==skip).map(t=>`<span class="tag ut">${esc(t)}</span>`).join("");
+const tagRow=(list,cur,attr)=>{const t=allTags(list);return t.length?`<span class="tgl">Štítky:</span><button class="chip" ${attr}="" aria-pressed="${!cur}">Všetky štítky</button>${t.map(([n,c])=>`<button class="chip" ${attr}="${esc(n)}" aria-pressed="${cur===n}">${esc(n)} <small class="num">${c}</small></button>`).join("")}`:""};
 function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
 const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const eur=n=>{const v=(Math.round(n*100)/100).toFixed(2);return(LANG==="sk"?v.replace(".",","):v)+" €"};
@@ -542,14 +581,14 @@ function dayNutrition(e,T,sh){const out=T.map(()=>({kcal:0,p:0,c:0,f:0}));for(co
 
 /* ---------- storage: saved profiles are private to each viewer (data/users/<id>/p_<pid>/...), deals (offers) are shared ---------- */
 const S={items:{},offers:{},state:{},fridge:{},eaten:{}},PCOLS=["state","fridge","eaten","items"];
-const UI={view:"domov",day:null,fq:"",fcat:"",week:null,person:0,period:0,f:{fit:false,q:"",meal:"m",diet:"",al:[],cu:[],time:999,hp:false,lc:false,mine:true,sort:"cost",own:false},ig:{q:"",cat:"",own:false,sort:"name"},sheet:null,lay:{rec:"grid",ing:"grid"}};
+const UI={view:"domov",day:null,fq:"",fcat:"",week:null,person:0,period:0,f:{fit:false,q:"",meal:"m",diet:"",al:[],cu:[],time:999,hp:false,lc:false,mine:true,sort:"cost",own:false,tag:""},ig:{q:"",cat:"",own:false,sort:"name",tag:""},sheet:null,lay:{rec:"grid",ing:"grid"}};
 try{Object.assign(UI.lay,JSON.parse(localStorage.getItem("st_lay"))||{})}catch(x){}
 const LAYI={grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',rows:'<rect x="4" y="4.5" width="4" height="4" rx="1"/><rect x="4" y="15.5" width="4" height="4" rx="1"/><path d="M11 6.5h9M11 17.5h9M11 12h9M4 12h4"/>'};
 const laySel=k=>`<div class="lays" role="group" aria-label="Zobrazenie">${[["grid","Mriežka"],["rows","Zoznam"]].map(([m,l])=>`<button type="button" class="ghost lay" data-lay="${k}:${m}" aria-pressed="${UI.lay[k]===m}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${LAYI[m]}</svg><span>${l}</span></button>`).join("")}</div>`;
 const PR={list:{},active:null};
 let db=null,uid=null,PM="local",sample=null,ready=false,unsubs=[],LS={profiles:{},active:null,data:{},offers:{},lib:{ing:{},rec:{}}};
 function lsLoad(){try{Object.assign(LS,JSON.parse(localStorage.getItem("nakupy3"))||{})}catch(e){}}
-function lsSave(){if(PM==="db")return;if(PR.active)LS.data[PR.active]={state:S.state,fridge:S.fridge,eaten:S.eaten,items:S.items};LS.profiles=PR.list;LS.active=PR.active;LS.lib=LIB;if(!db)LS.offers=S.offers;try{localStorage.setItem("nakupy3",JSON.stringify(LS))}catch(e){}}
+function lsSave(){if(PM==="db")return true;if(PR.active)LS.data[PR.active]={state:S.state,fridge:S.fridge,eaten:S.eaten,items:S.items};LS.profiles=PR.list;LS.active=PR.active;LS.lib=LIB;if(!db)LS.offers=S.offers;try{localStorage.setItem("nakupy3",JSON.stringify(LS));return true}catch(e){return false}}
 function say(t){$("status").textContent=t;$("status").hidden=!t}
 const ubase=()=>"data/users/"+uid,pbase=pid=>ubase()+"/p_"+pid;
 async function put(col,id,val){const shared=col==="offers";if(!shared&&!PR.active)return;
@@ -658,13 +697,13 @@ function viewNakup(sim){
   v.innerHTML=h}
 
 function recipeList(){
-  const f=UI.f,pf=S.state.profile;let list=REC.filter(r=>(!f.own||r.custom)&&(!f.fit||FIT.has(r.id))&&(!f.meal||r.meal===f.meal)&&(!f.q||norm(r.name).includes(norm(f.q)))&&(!f.diet||dietOk(r,f.diet))&&!f.al.some(a=>r.al.has(a))&&(!f.cu.length||f.cu.includes(r.cu))&&r.time<=f.time&&(!f.hp||r.hp)&&(!f.lc||r.lc)&&(!f.mine||!pf||allowed({...r,noplan:false},pf)));
+  const f=UI.f,pf=S.state.profile;let list=REC.filter(r=>(!f.own||r.custom)&&(!f.tag||(r.tags||[]).includes(f.tag))&&(!f.fit||FIT.has(r.id))&&(!f.meal||r.meal===f.meal)&&(!f.q||norm(r.name).includes(norm(f.q)))&&(!f.diet||dietOk(r,f.diet))&&!f.al.some(a=>r.al.has(a))&&(!f.cu.length||f.cu.includes(r.cu))&&r.time<=f.time&&(!f.hp||r.hp)&&(!f.lc||r.lc)&&(!f.mine||!pf||allowed({...r,noplan:false},pf)));
   const by={cost:r=>r.cost,p:r=>-r.p/r.kcal,kcal:r=>r.kcal,time:r=>r.time}[f.sort];list.sort((a,b)=>by(a)-by(b));return list}
 function viewRecepty(){
   const v=$("v-recepty"),f=UI.f;
   if(!v.dataset.built){v.dataset.built=1;
     const c=(g,val,l)=>`<button class="chip" data-f="${g}" data-v="${val}">${l}</button>`,fi=p=>`<svg class="mi" viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;color:var(--acc)">${p}</svg>`;
-    v.innerHTML=`<div class="seg" role="group" aria-label="Sekcia receptov" style="margin-bottom:12px"><button class="chip" data-fit="0">Všetky</button><button class="chip" data-fit="1">💪 Fitness a kulturistika</button><button class="chip" data-own="1">⭐ Moje recepty</button></div><div id="fitintro" class="card pad" style="margin-bottom:14px" hidden><h3>Fitness a kulturistika</h3><p class="muted" style="margin:6px 0 0">Jedlá s veľa bielkovinami, odmeranými prílohami a menej tukom. Hodia sa na budovanie svalov aj na chudnutie. Nájdete tu aj shaky a desiaty pred tréningom a po ňom. V jedálničku sa porcie prepočítajú podľa cieľa každého človeka.</p></div><div class="card pad filters"><div class="row"><input id="fq" class="grow" type="search" placeholder="Hľadať recept" aria-label="Hľadať recept" style="flex:1 1 200px"><select id="fsort" aria-label="Zoradiť"><option value="cost">Najlacnejšie</option><option value="p">Najviac bielkovín</option><option value="kcal">Najmenej kalórií</option><option value="time">Najrýchlejšie</option></select><span id="rlay"></span></div><details id="fdet"><summary>Filtre <span id="fcount" class="tag"></span></summary><div class="filters" style="margin-top:12px">
+    v.innerHTML=`<div class="seg" role="group" aria-label="Sekcia receptov" style="margin-bottom:12px"><button class="chip" data-fit="0">Všetky</button><button class="chip" data-fit="1">💪 Fitness a kulturistika</button><button class="chip" data-own="1">⭐ Moje recepty</button></div><div class="chips tagrow" id="rtagrow"></div><div id="fitintro" class="card pad" style="margin-bottom:14px" hidden><h3>Fitness a kulturistika</h3><p class="muted" style="margin:6px 0 0">Jedlá s veľa bielkovinami, odmeranými prílohami a menej tukom. Hodia sa na budovanie svalov aj na chudnutie. Nájdete tu aj shaky a desiaty pred tréningom a po ňom. V jedálničku sa porcie prepočítajú podľa cieľa každého človeka.</p></div><div class="card pad filters"><div class="row"><input id="fq" class="grow" type="search" placeholder="Hľadať recept" aria-label="Hľadať recept" style="flex:1 1 200px"><select id="fsort" aria-label="Zoradiť"><option value="cost">Najlacnejšie</option><option value="p">Najviac bielkovín</option><option value="kcal">Najmenej kalórií</option><option value="time">Najrýchlejšie</option></select><span id="rlay"></span></div><details id="fdet"><summary>Filtre <span id="fcount" class="tag"></span></summary><div class="filters" style="margin-top:12px">
     <div><label>${fi('<path d="M6 3v7a2 2 0 0 0 2 2v9M8 3v6M10 3v7a2 2 0 0 1-2 2M18 21V3c-2.2 1.2-3.5 4-3.5 8.5H18"/>')}Jedlo</label><div class="chips">${c("meal","b","Raňajky")}${c("meal","s","Desiata a olovrant")}${c("meal","m","Obed a večera")}</div></div>
     <div><label>${fi('<path d="M5 20c-.5-9 5.5-15 15-15 .5 9.5-5.5 15.5-15 15z"/><path d="M5 20l8-8"/>')}Strava</label><div class="chips">${c("diet","veg","Vegetariánske")}${c("diet","vegan","Vegánske")}${c("diet","pesc","Bez mäsa, s rybami")}${c("hp","1","Veľa bielkovín")}${c("lc","1","Málo sacharidov")}</div></div>
     <div><label>${fi('<path d="M12 3l7 3v5c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V6z"/><path d="M9 12l2 2 4-4"/>')}Bez alergénu</label><div class="chips">${Object.entries(AL).map(([k,l])=>c("al",k,"Bez: "+l.toLowerCase())).join("")}</div></div>
@@ -673,9 +712,9 @@ function viewRecepty(){
     <div class="row">${c("mine","1","Len recepty podľa môjho profilu")}</div></div></details></div><p id="rcount" class="muted"></p>${LEG}<div id="rlist" class="grid" style="margin-top:12px"></div>`}
   v.querySelectorAll("[data-f]").forEach(b=>{const g=b.dataset.f,x=b.dataset.v,on=Array.isArray(f[g])?f[g].includes(x):typeof f[g]==="boolean"?f[g]:String(f[g])===x;b.setAttribute("aria-pressed",on)});
   v.querySelectorAll("[data-fit]").forEach(b=>b.setAttribute("aria-pressed",String(!f.own&&f.fit===(b.dataset.fit==="1"))));v.querySelector("[data-own]").setAttribute("aria-pressed",String(f.own));$("fitintro").hidden=!f.fit;$("fcount").textContent=(f.meal?1:0)+(f.diet?1:0)+f.al.length+f.cu.length+(f.time<999?1:0)+(f.hp?1:0)+(f.lc?1:0)+(f.mine?1:0)+" aktívne";
-  $("rlay").innerHTML=laySel("rec");const rows=UI.lay.rec==="rows";$("rlist").className=rows?"rowlist":"grid";
+  $("rtagrow").innerHTML=tagRow(REC,f.tag,"data-rtag");$("rlay").innerHTML=laySel("rec");const rows=UI.lay.rec==="rows";$("rlist").className=rows?"rowlist":"grid";
   const list=recipeList(),n=list.length;$("rcount").textContent=n+(n===1?" recept":n>1&&n<5?" recepty":" receptov");
-  $("rlist").innerHTML=list.map(r=>rows?`<button class="card rrow" data-open="${r.id}"><span class="rth">${dishPic(r)}</span><span class="rt"><span class="eyebrow">${{b:"Raňajky",m:"Hlavné jedlo",s:"Desiata a olovrant"}[r.meal]} · ${r.time} min</span><b>${r.name}</b><span class="num rm">${fmt(r.kcal)} kcal · B ${fmt(r.p)} g · S ${fmt(r.c)} g · T ${fmt(r.f)} g</span></span><span class="rr num"><b>${eur(r.cost)}</b><small>za porciu</small></span></button>`:`<button class="card rc" data-open="${r.id}">${dishPic(r)}<span class="eyebrow">${{b:"Raňajky",m:"Hlavné jedlo",s:"Desiata a olovrant"}[r.meal]} · ${CUIS[r.cu]} · ${r.time} min</span><h3>${r.name}</h3>${split(r)}<span class="num"><b>${fmt(r.kcal)} kcal</b> · B ${fmt(r.p)} g · S ${fmt(r.c)} g · T ${fmt(r.f)} g</span><span class="row" style="gap:6px">${rtags(r).map(t=>`<span class="tag${t==="Fitness"?" fit":""}">${t}</span>`).join("")}</span><span class="muted">${eur(r.cost)} za porciu</span></button>`).join("")||(f.own?`<div class="card pad stack"><p style="margin:0">Zatiaľ nemáte vlastný recept. Zložte ho z ingrediencií alebo zadajte hodnoty ručne.</p><div><button class="btn" data-a="newrec">+ Nový recept</button></div></div>`:`<p class="card pad">Žiadny recept nevyhovuje filtrom.</p>`)}
+  $("rlist").innerHTML=list.map(r=>rows?`<button class="card rrow" data-open="${r.id}"><span class="rth">${dishPic(r)}</span><span class="rt"><span class="eyebrow">${{b:"Raňajky",m:"Hlavné jedlo",s:"Desiata a olovrant"}[r.meal]} · ${r.time} min</span><b>${r.name}</b>${utags(r,TAG_EX)?`<span class="tags">${utags(r,TAG_EX)}</span>`:""}<span class="num rm">${fmt(r.kcal)} kcal · B ${fmt(r.p)} g · S ${fmt(r.c)} g · T ${fmt(r.f)} g</span></span><span class="rr num"><b>${eur(r.cost)}</b><small>za porciu</small></span></button>`:`<button class="card rc" data-open="${r.id}">${dishPic(r)}<span class="eyebrow">${{b:"Raňajky",m:"Hlavné jedlo",s:"Desiata a olovrant"}[r.meal]} · ${CUIS[r.cu]} · ${r.time} min</span><h3>${r.name}</h3>${utags(r,TAG_EX)?`<span class="tags">${utags(r,TAG_EX)}</span>`:""}${split(r)}<span class="num"><b>${fmt(r.kcal)} kcal</b> · B ${fmt(r.p)} g · S ${fmt(r.c)} g · T ${fmt(r.f)} g</span><span class="row" style="gap:6px">${rtags(r).map(t=>`<span class="tag${t==="Fitness"?" fit":""}">${t}</span>`).join("")}</span><span class="muted">${eur(r.cost)} za porciu</span></button>`).join("")||(f.own?`<div class="card pad stack"><p style="margin:0">Zatiaľ nemáte vlastný recept. Zložte ho z ingrediencií alebo zadajte hodnoty ručne.</p><div><button class="btn" data-a="newrec">+ Nový recept</button></div></div>`:`<p class="card pad">Žiadny recept nevyhovuje filtrom.</p>`)}
 
 function donut(t){const k=[t.p*4,t.c*4,t.f*9],sum=k.reduce((a,b)=>a+b),C=2*Math.PI*42;let o=0;
   return`<svg viewBox="0 0 120 120" width="130" height="130" role="img" aria-label="Rozdelenie makroživín">${k.map((v,i)=>{const len=v/sum*C,s=`<circle cx="60" cy="60" r="42" fill="none" stroke="var(${["--pro","--carb","--fat"][i]})" stroke-width="16" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-o}" transform="rotate(-90 60 60)"/>`;o+=len;return s}).join("")}<text x="60" y="58" text-anchor="middle" font-size="20" font-weight="800" fill="var(--fg)">${fmt(t.kcal)}</text><text x="60" y="76" text-anchor="middle" font-size="11" fill="var(--mut)">kcal/deň</text></svg>`}
@@ -754,12 +793,12 @@ function renderMore(){const ex=Object.keys(VIEWS).filter(k=>!MAINV.includes(k));
 const nIng=n=>n+(n===1?" ingrediencia":n>1&&n<5?" ingrediencie":" ingrediencií");
 const per100=I=>UNIT[I.id]==="ml"?"100 ml":"100 g";
 function viewIng(){const v=$("v-ingrediencie"),f=UI.ig;
-  if(!v.dataset.built){v.dataset.built=1;v.innerHTML=`<div class="card pad stack"><div class="row"><input id="igq" type="search" placeholder="Hľadať ingredienciu" aria-label="Hľadať ingredienciu" style="flex:1 1 200px"><select id="igsort" aria-label="Zoradiť"><option value="name">Podľa názvu</option><option value="p">Najviac bielkovín</option><option value="kcal">Najmenej kalórií</option><option value="kcalh">Najviac kalórií</option></select><span id="iglay"></span><button class="btn" data-a="newing">+ Nová ingrediencia</button></div><div class="chips" id="igcats"></div></div>
+  if(!v.dataset.built){v.dataset.built=1;v.innerHTML=`<div class="card pad stack"><div class="row"><input id="igq" type="search" placeholder="Hľadať ingredienciu" aria-label="Hľadať ingredienciu" style="flex:1 1 200px"><select id="igsort" aria-label="Zoradiť"><option value="name">Podľa názvu</option><option value="p">Najviac bielkovín</option><option value="kcal">Najmenej kalórií</option><option value="kcalh">Najviac kalórií</option></select><span id="iglay"></span><button class="btn" data-a="newing">+ Nová ingrediencia</button></div><div class="chips" id="igcats"></div><div class="chips tagrow" id="igtagrow"></div></div>
     <p class="muted" style="margin:14px 0 10px"><span id="igcount"></span> · <span>hodnoty na 100 g alebo 100 ml</span></p><div id="iglist" class="iggrid"></div>`}
   const own=Object.values(ING).some(I=>I.custom&&!I.deleted);
   $("igcats").innerHTML=`<button class="chip" data-igcat="" aria-pressed="${!f.cat&&!f.own}">Všetky</button>${Object.entries(CAT).map(([k,l])=>`<button class="chip" data-igcat="${k}" aria-pressed="${f.cat===k}">${l}</button>`).join("")}${own?`<button class="chip" data-igcat="own" aria-pressed="${f.own}">⭐ Moje</button>`:""}`;
-  const q=norm(f.q),ord=Object.keys(CAT);
-  let list=Object.values(ING).filter(I=>!I.deleted&&(!q||norm(I.name).includes(q)||norm(I.sk).includes(q))&&(!f.cat||I.cat===f.cat)&&(!f.own||I.custom));
+  $("igtagrow").innerHTML=tagRow(Object.values(ING).filter(I=>!I.deleted),f.tag,"data-igtag");const q=norm(f.q),ord=Object.keys(CAT);
+  let list=Object.values(ING).filter(I=>!I.deleted&&(!q||norm(I.name).includes(q)||norm(I.sk).includes(q))&&(!f.cat||I.cat===f.cat)&&(!f.own||I.custom)&&(!f.tag||(I.tags||[]).includes(f.tag)));
   const by={name:(a,b)=>ord.indexOf(a.cat)-ord.indexOf(b.cat)||a.name.localeCompare(b.name,LOC),p:(a,b)=>b.p-a.p,kcal:(a,b)=>a.kcal-b.kcal,kcalh:(a,b)=>b.kcal-a.kcal}[f.sort];list.sort(by);
   $("igcount").textContent=nIng(list.length);$("iglay").innerHTML=laySel("ing");const rows=UI.lay.ing==="rows";$("iglist").className=rows?"card igrows":"iggrid";
   if(rows){$("iglist").innerHTML=list.length?`<div class="igr igh" aria-hidden="true"><span></span><span>Názov</span><span>kcal</span><span>B</span><span>S</span><span>T</span></div>`+list.map(I=>`<button class="igr" data-ing="${I.id}">${ico(I.id)}<span class="t"><b>${I.name}</b><small>${CAT[I.cat]}${I.custom?" · ⭐":""}</small></span><span class="num nv"><b>${fmt(I.kcal)}</b></span><span class="num nv">${fmt(I.p,1)}</span><span class="num nv">${fmt(I.c,1)}</span><span class="num nv">${fmt(I.f,1)}</span></button>`).join(""):`<p class="pad" style="margin:0">Nič nevyhovuje hľadaniu.</p>`;return}
@@ -767,8 +806,8 @@ function viewIng(){const v=$("v-ingrediencie"),f=UI.ig;
 function renderIngSheet(){const I=ING[UI.sheet.id];if(!I)return closeSheet();const sh=UI.sheet;
   const uses=REC.filter(r=>r.ings.some(([i])=>i===I.id)),pr=I.eur*I.pack/1000,st=stockG(I.id);
   $("sheet-in").innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="eyebrow">${CAT[I.cat]}</span><button class="ghost" data-a="close">Zavrieť</button></div>
-  <div class="row" style="flex-wrap:nowrap;gap:16px;margin:10px 0 14px"><span class="igbig k-${I.cat}" aria-hidden="true">${EMO[I.id]||"🛒"}</span><div style="min-width:0"><h2 id="sh-t" style="margin:0 0 8px">${I.name}</h2><div class="row" style="gap:6px">${I.custom?`<span class="tag">⭐ Vlastná ingrediencia</span>`:""}<span class="tag">${I.shelf==="f"?"Čerstvé":"Trvanlivé"}</span>${I.al.map(a=>`<span class="tag w">${AL[a]}</span>`).join("")}</div></div></div>
-  ${I.custom?`<div class="row" style="margin-bottom:12px">${sh.del?`<span class="err">Zmazať túto ingredienciu?</span><button class="ghost" data-a="delig">Áno, zmazať</button><button class="link" data-a="delno">Nie</button>`:`<button class="ghost" data-a="editing">Upraviť</button><button class="link" data-a="delask" style="color:var(--bad)">Zmazať</button>`}</div>`:""}
+  <div class="row" style="flex-wrap:nowrap;gap:16px;margin:10px 0 14px">${photo(I.id)?`<span class="igbig ph k-${I.cat}" style="background-image:url(${photo(I.id)})" aria-hidden="true"></span>`:`<span class="igbig k-${I.cat}" aria-hidden="true">${EMO[I.id]||"🛒"}</span>`}<div style="min-width:0"><h2 id="sh-t" style="margin:0 0 8px">${I.name}</h2><div class="row" style="gap:6px">${utags(I)}${I.edited?`<span class="tag">Upravené</span>`:""}<span class="tag">${I.shelf==="f"?"Čerstvé":"Trvanlivé"}</span>${I.al.map(a=>`<span class="tag w">${AL[a]}</span>`).join("")}</div></div></div>
+  <div class="row" style="margin-bottom:12px">${sh.del?`<span class="err">Zmazať túto ingredienciu?</span><button class="ghost" data-a="delig">Áno, zmazať</button><button class="link" data-a="delno">Nie</button>`:`<button class="ghost" data-a="editing">Upraviť</button><button class="ghost" data-photo="${I.id}">${photo(I.id)?"Zmeniť fotku":"Pridať fotku"}</button>${photo(I.id)?`<button class="link" data-photodel="${I.id}">Odstrániť fotku</button>`:""}${I.custom?`<button class="link" data-a="delask" style="color:var(--bad)">Zmazať</button>`:""}${I.edited?`<button class="link" data-a="resetig">Obnoviť pôvodnú ingredienciu</button>`:""}`}</div>
   <div class="stack"><div class="card pad"><h3>Nutričné hodnoty na ${per100(I)}</h3>
   <div class="ntab num"><span>Energia</span><b>${fmt(I.kcal)} kcal · ${fmt(I.kcal*4.184)} kJ</b><span>Bielkoviny</span><b>${fmt(I.p,1)} g</b><span>Sacharidy</span><b>${fmt(I.c,1)} g</b><span>Tuky</span><b>${fmt(I.f,1)} g</b></div>
   ${I.p+I.c+I.f>0?`<div style="margin:12px 0 6px">${split(I)}</div>${LEG}`:""}</div>
@@ -780,34 +819,48 @@ const emoGrid=(target,cur)=>`<div class="emogrid" data-for="${target}" role="gro
 const alChips=(attr,sel)=>`<div class="chips">${Object.entries(AL).map(([k,l])=>`<button type="button" class="chip" data-tg="1" ${attr}="${k}" aria-pressed="${sel.includes(k)}">${l}</button>`).join("")}</div>`;
 const numF=(id,label,val,unit,extra="")=>`<label class="lbl">${label}<span class="numf"><input id="${id}" type="number" inputmode="decimal" min="0" step="any" value="${val??""}" ${extra}><small>${unit}</small></span></label>`;
 const KINDS=[["","Rastlinné, bez živočíšnych zložiek"],["dairy","Mlieko a mliečne výrobky"],["egg","Vajcia"],["honey","Med"],["poultry","Hydina"],["pork","Bravčové"],["beef","Hovädzie"],["meat","Iné mäso"],["fish","Ryby"],["sea","Morské plody"]];
-function renderIngForm(){const k=UI.sheet.k,v=k?LIB.ing[k]||{}:{},unit=v.unit||"g";
-  $("sheet-in").innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="sh-t">${k?"Upraviť ingredienciu":"Nová ingrediencia"}</h2><button class="ghost" data-a="close">Zavrieť</button></div>
+function photoBox(prev){return`<div class="card pad stack"><h3>Fotka</h3><div class="phrow"><div id="f-photo" class="phprev">${prev}</div><div class="stack" style="gap:8px"><div class="row"><button type="button" class="ghost" data-photo="form" id="f-phadd"></button><button type="button" class="link" data-photodel="form" id="f-phdel"></button></div><small class="muted">Bez fotky sa zobrazí pôvodný obrázok.</small></div></div></div>`}
+function photoDraw(){const sh=UI.sheet,d=sh.photo===undefined?sh.photo0:sh.photo,box=$("f-photo");if(!box)return;
+  box.innerHTML=d?`<img src="${d}" alt="">`:sh.defPic;$("f-phadd").textContent=d?"Zmeniť fotku":"Pridať fotku";$("f-phdel").hidden=!d;$("f-phdel").textContent="Odstrániť fotku"}
+function tagBox(){return`<div class="card pad stack"><h3>Štítky</h3><div id="tg-box" class="chips"></div><div class="row"><input id="tg-in" maxlength="30" placeholder="Nový štítok, napr. Rýchle" aria-label="Nový štítok" style="flex:1 1 180px"><button type="button" class="ghost" data-a="tgadd">Pridať štítok</button></div><div id="tg-sug" class="chips"></div></div>`}
+function tagDraw(){const sh=UI.sheet,s=sh.tags,box=$("tg-box");if(!box)return;
+  box.innerHTML=s.map((t,i)=>`<span class="tag ut">${esc(t)}<button type="button" class="tgx" data-tgdel="${i}" aria-label="Odobrať štítok: ${esc(t)}">✕</button></span>`).join("")||`<span class="muted">Bez štítkov</span>`;
+  const pool=sh.kind==="recf"?REC:Object.values(ING).filter(I=>!I.deleted);
+  $("tg-sug").innerHTML=allTags(pool).map(([t])=>t).concat([TAG_EX,sh.kind==="recf"?TAG_OWNR:TAG_OWNI]).filter((t,i,a)=>a.indexOf(t)===i&&!s.includes(t)).slice(0,14).map(t=>`<button type="button" class="chip" data-tgsug="${esc(t)}">+ ${esc(t)}</button>`).join("")}
+function tagAdd(){const i=$("tg-in"),t=cleanTags([i.value])?.[0];i.value="";if(t&&!UI.sheet.tags.includes(t)&&UI.sheet.tags.length<12)UI.sheet.tags.push(t);tagDraw();i.focus()}
+function renderIngForm(){const sh=UI.sheet,id=sh.id,I=id&&ING[id],k=I?.custom?id.slice(2):null;
+  const v=k?LIB.ing[k]||{}:I?{name:I.name,cat:I.cat,kind:I.kind,emo:EMO[id],kcal:I.kcal,p:I.p,c:I.c,f:I.f,unit:UNIT[id]||"g",pack:I.pack,eur:I.eur,shelf:I.shelf,al:I.al}:{},unit=v.unit||"g";
+  if(!sh.tags)sh.tags=[...(I?I.tags||[]:[TAG_OWNI])];sh.photo0=I?photo(id):"";sh.defPic=`<span class="igbig k-${v.cat||"tr"}" aria-hidden="true">${v.emo||EMO[id]||"🥕"}</span>`;
+  $("sheet-in").innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="sh-t">${I?"Upraviť ingredienciu":"Nová ingrediencia"}</h2><button class="ghost" data-a="close">Zavrieť</button></div>
   <form id="ingform" class="stack" novalidate><div class="card pad stack"><label class="lbl">Názov<input id="if-name" maxlength="60" required value="${esc(v.name||"")}" placeholder="Napr. Domáci syr"></label>
   <div class="fields"><label class="lbl">Kategória<select id="if-cat">${Object.entries(CAT).map(([c,l])=>`<option value="${c}" ${(v.cat||"tr")===c?"selected":""}>${l}</option>`).join("")}</select></label>
   <label class="lbl">Druh<select id="if-kind">${KINDS.map(([c,l])=>`<option value="${c}" ${(v.kind||"")===c?"selected":""}>${l}</option>`).join("")}</select></label></div>
   <div><label>Obrázok</label>${emoGrid("if-emo",v.emo||"🥕")}</div></div>
   <div class="card pad stack"><h3>Nutričné hodnoty na 100 g alebo 100 ml</h3><div class="fields">${numF("if-kcal","Energia",v.kcal,"kcal")}${numF("if-p","Bielkoviny",v.p,"g")}${numF("if-c","Sacharidy",v.c,"g")}${numF("if-f","Tuky",v.f,"g")}</div>
   <small class="muted">Ak energiu nevyplníte, dopočíta sa z bielkovín, sacharidov a tukov.</small></div>
-  <div class="card pad stack"><h3>Balenie a cena</h3><div class="fields"><label class="lbl">Jednotka<select id="if-unit"><option value="g" ${unit==="g"?"selected":""}>gramy (g)</option><option value="ml" ${unit==="ml"?"selected":""}>mililitre (ml)</option></select></label>
+  <div class="card pad stack"><h3>Balenie a cena</h3><div class="fields"><label class="lbl">Jednotka<select id="if-unit"><option value="g" ${unit==="g"?"selected":""}>gramy (g)</option><option value="ml" ${unit==="ml"?"selected":""}>mililitre (ml)</option>${unit==="ks"?`<option value="ks" selected>kusy (ks)</option>`:""}</select></label>
   ${numF("if-pack","Veľkosť balenia",v.pack||"","g / ml")}${numF("if-price","Cena balenia",v.eur&&v.pack?Math.round(v.eur*v.pack/10)/100:"","€")}
   <label class="lbl">Trvanlivosť<select id="if-shelf"><option value="f" ${v.shelf==="f"?"selected":""}>Čerstvé, kazí sa</option><option value="p" ${v.shelf!=="f"?"selected":""}>Trvanlivé</option></select></label></div></div>
-  <div class="card pad stack"><h3>Alergény</h3>${alChips("data-ial",v.al||[])}</div>
-  <p class="err" id="if-err" role="alert" style="margin:0"></p><div class="row"><button class="btn">${k?"Uložiť zmeny":"Pridať ingredienciu"}</button><button type="button" class="ghost" data-a="close">Zrušiť</button></div></form>`;
-  setTimeout(()=>$("if-name")?.focus(),50)}
+  <div class="card pad stack"><h3>Alergény</h3>${alChips("data-ial",v.al||[])}</div>${photoBox("")}${tagBox()}
+  <p class="err" id="if-err" role="alert" style="margin:0"></p><div class="row"><button class="btn">${I?"Uložiť zmeny":"Pridať ingredienciu"}</button><button type="button" class="ghost" data-a="close">Zrušiť</button></div></form>`;
+  photoDraw();tagDraw();setTimeout(()=>$("if-name")?.focus(),50)}
 function saveIng(){const g=id=>$(id).value.trim(),n=id=>Math.max(0,+String(g(id)).replace(",",".")||0),err=t=>{$("if-err").textContent=t};
   const name=g("if-name").slice(0,60);if(!name)return err("Zadajte názov ingrediencie.");
   const p=n("if-p"),c=n("if-c"),f=n("if-f");let kcal=n("if-kcal");if(!kcal)kcal=Math.round(p*4+c*4+f*9);
   if(p+c+f>100.5)return err("Bielkoviny, sacharidy a tuky spolu nemôžu mať viac ako 100 g na 100 g.");if(kcal>900)return err("Energia nemôže byť viac ako 900 kcal na 100 g.");
   const pack=n("if-pack")||100,price=n("if-price");
-  const k=UI.sheet.k||newId(),old=LIB.ing[k]||{};
-  putLib("ing",k,{...old,name,cat:g("if-cat"),kind:g("if-kind"),emo:g("if-emo")||"🛒",kcal,p,c,f,unit:g("if-unit"),pack,eur:price?Math.round(price/pack*1000*100)/100:0,shelf:g("if-shelf"),al:[...document.querySelectorAll('[data-ial][aria-pressed="true"]')].map(b=>b.dataset.ial),created:old.created||Date.now(),deleted:false});
-  if(UI.stash)restoreStash("c_"+k);else openSheet({kind:"ing",id:"c_"+k});toast(UI.sheet&&old.name?"Ingrediencia je uložená":"Ingrediencia je pridaná")}
+  const sh=UI.sheet,I=sh.id&&ING[sh.id],base=I&&!I.custom,k=base?"x_"+sh.id:I?sh.id.slice(2):newId(),old=LIB.ing[k]||{},nid=base?sh.id:"c_"+k;
+  if(sh.photo!==undefined)putPic(nid,sh.photo);
+  putLib("ing",k,{...old,...(base?{of:sh.id}:{}),tags:[...sh.tags],name,cat:g("if-cat"),kind:g("if-kind"),emo:g("if-emo")||"🛒",kcal,p,c,f,unit:g("if-unit"),pack,eur:price?Math.round(price/pack*1000*100)/100:0,shelf:g("if-shelf"),al:[...document.querySelectorAll('[data-ial][aria-pressed="true"]')].map(b=>b.dataset.ial),created:old.created||Date.now(),deleted:false});
+  if(UI.stash)restoreStash(nid);else openSheet({kind:"ing",id:nid});toast(I?"Ingrediencia je uložená":"Ingrediencia je pridaná")}
 function delIng(id){const k=id.slice(2),u=REC.find(r=>r.custom&&r.ings.some(([i])=>i===id));
   if(u){UI.sheet.del=false;render();return toast("Ingredienciu používa recept „"+u.name+"“. Najprv ju z neho odstráňte.")}
   putLib("ing",k,{...LIB.ing[k],deleted:true});closeSheet();toast("Ingrediencia je zmazaná")}
 function rfRow(id,g){return`<div class="rfrow" data-id="${id}">${ico(id)}<span class="t">${ING[id].name}</span><span class="numf"><input class="rfg" type="number" inputmode="decimal" min="0" step="any" value="${Math.round(g*10)/10}" aria-label="Množstvo: ${esc(ING[id].name)}"><small>${UNIT[id]==="ml"?"ml":"g"}</small></span><button type="button" class="link" data-rfdel="" aria-label="Odobrať: ${esc(ING[id].name)}">✕</button></div>`}
-function renderRecForm(){const k=UI.sheet.k,v=k?LIB.rec[k]||{}:{},man=v.mode==="man",m=v.man||{},por=+v.portions||1;
-  $("sheet-in").innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="sh-t">${k?"Upraviť recept":"Nový recept"}</h2><button class="ghost" data-a="close">Zavrieť</button></div>
+function renderRecForm(){const sh=UI.sheet,rid=sh.rid,r=rid&&RX[rid],k=r?.custom?r.src:null;
+  const v=k?LIB.rec[k]||{}:r?(LIB.rec["x_"+rid]||{name:r.name,meal:r.meal,cu:r.cu,time:r.time,portions:1,spicy:r.spicy,plan:true,steps:r.steps,mode:r.ings.length?"ing":"man",ings:r.ings,emo:r.emo,man:{kcal:r.kcal,p:r.p,c:r.c,f:r.f,cost:r.cost,al:[...r.al]}}):{},man=v.mode==="man",m=v.man||{},por=+v.portions||1;
+  if(!sh.tags)sh.tags=[...(r?r.tags||[]:[TAG_OWNR])];sh.photo0=r?photo(rid):"";sh.defPic=r?dishPic({...r,id:""}):`<span class="igbig" aria-hidden="true">🍲</span>`;
+  $("sheet-in").innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="sh-t">${r?"Upraviť recept":"Nový recept"}</h2><button class="ghost" data-a="close">Zavrieť</button></div>
   <form id="recform" class="stack" novalidate><div class="card pad stack"><label class="lbl">Názov receptu<input id="rf-name" maxlength="80" required value="${esc(v.name||"")}" placeholder="Napr. Babkina kapustnica"></label>
   <div class="fields"><label class="lbl">Jedlo<select id="rf-meal">${[["b","Raňajky"],["s","Desiata a olovrant"],["m","Obed a večera"]].map(([c,l])=>`<option value="${c}" ${(v.meal||"m")===c?"selected":""}>${l}</option>`).join("")}</select></label>
   <label class="lbl">Kuchyňa<select id="rf-cu">${Object.entries(CUIS).map(([c,l])=>`<option value="${c}" ${(v.cu||"sk")===c?"selected":""}>${l}</option>`).join("")}</select></label>
@@ -821,9 +874,9 @@ function renderRecForm(){const k=UI.sheet.k,v=k?LIB.rec[k]||{}:{},man=v.mode==="
   <div id="rf-manbox" class="stack" ${man?"":"hidden"}><p class="muted" style="margin:0">Hodnoty na 1 porciu. Takýto recept sa nepridáva do nákupu.</p><div class="fields">${numF("rf-kcal","Energia",m.kcal,"kcal")}${numF("rf-p","Bielkoviny",m.p,"g")}${numF("rf-c","Sacharidy",m.c,"g")}${numF("rf-f","Tuky",m.f,"g")}${numF("rf-cost","Cena porcie",m.cost,"€")}
   <label class="lbl">Strava<select id="rf-diet">${[["all","Obsahuje mäso"],["pesc","Bez mäsa, s rybami"],["veg","Vegetariánske"],["vegan","Vegánske"]].map(([c,l])=>`<option value="${c}" ${(m.diet||"all")===c?"selected":""}>${l}</option>`).join("")}</select></label></div>
   <div><label>Alergény</label>${alChips("data-ral",m.al||[])}</div><div><label>Obrázok</label>${emoGrid("rf-emo",v.emo||"🍲")}</div></div></div>
-  <div class="card pad stack"><label class="lbl">Postup <small class="muted">každý krok na nový riadok</small><textarea id="rf-steps" rows="5">${esc((v.steps||[]).join("\n"))}</textarea></label></div>
-  <p class="err" id="rf-err" role="alert" style="margin:0"></p><div class="row"><button class="btn">${k?"Uložiť zmeny":"Pridať recept"}</button><button type="button" class="ghost" data-a="close">Zrušiť</button></div></form>`;
-  rfSum();setTimeout(()=>$("rf-name")?.focus(),50)}
+  <div class="card pad stack"><label class="lbl">Postup <small class="muted">každý krok na nový riadok</small><textarea id="rf-steps" rows="5">${esc((v.steps||[]).join("\n"))}</textarea></label></div>${photoBox("")}${tagBox()}
+  <p class="err" id="rf-err" role="alert" style="margin:0"></p><div class="row"><button class="btn">${r?"Uložiť zmeny":"Pridať recept"}</button><button type="button" class="ghost" data-a="close">Zrušiť</button></div></form>`;
+  rfSum();photoDraw();tagDraw();setTimeout(()=>$("rf-name")?.focus(),50)}
 function rfSearch(){const q=norm($("rf-q").value),box=$("rf-res");if(!q){box.innerHTML="";return}
   const have=new Set([...document.querySelectorAll(".rfrow")].map(r=>r.dataset.id));
   const list=Object.values(ING).filter(I=>!I.deleted&&!have.has(I.id)&&(norm(I.name).includes(q)||norm(I.sk).includes(q))).sort((a,b)=>norm(a.name).indexOf(q)-norm(b.name).indexOf(q)||a.name.length-b.name.length).slice(0,8);
@@ -841,8 +894,10 @@ function saveRec(){const g=id=>$(id).value.trim(),n=id=>Math.max(0,+String(g(id)
   if(man){const m={kcal:n("rf-kcal"),p:n("rf-p"),c:n("rf-c"),f:n("rf-f"),cost:n("rf-cost"),diet:g("rf-diet"),al:[...document.querySelectorAll('[data-ral][aria-pressed="true"]')].map(b=>b.dataset.ral)};
     if(!m.kcal)m.kcal=Math.round(m.p*4+m.c*4+m.f*9);if(!m.kcal)return err("Zadajte energiu alebo bielkoviny, sacharidy a tuky na porciu.");doc.man=m;doc.emo=g("rf-emo")||"🍲";doc.ings=[]}
   else{const rows=rfRows();if(!rows.length)return err("Pridajte aspoň jednu ingredienciu s množstvom.");doc.ings=rows.map(([i,x])=>[i,Math.round(x/por*10)/10]);doc.emo=""}
-  const k=UI.sheet.k||newId(),old=LIB.rec[k]||{};doc.created=old.created||Date.now();doc.deleted=false;
-  putLib("rec",k,doc);openSheet({rid:"u_"+k});toast(old.name?"Recept je uložený":"Recept je pridaný")}
+  const sh=UI.sheet,r=sh.rid&&RX[sh.rid],base=r&&!r.custom,k=base?"x_"+sh.rid:r?r.src:newId(),old=LIB.rec[k]||{},nid=base?sh.rid:"u_"+k;
+  doc.created=old.created||Date.now();doc.deleted=false;doc.tags=[...sh.tags];if(base)doc.of=sh.rid;
+  if(sh.photo!==undefined)putPic(nid,sh.photo);
+  putLib("rec",k,doc);openSheet({rid:nid});toast(r?"Recept je uložený":"Recept je pridaný")}
 function delRec(rid){const r=RX[rid];if(!r)return;putLib("rec",r.src,{...LIB.rec[r.src],deleted:true});closeSheet();toast("Recept je zmazaný")}
 function viewNastavenia(sim){const v=$("v-nastavenia"),pf=S.state.profile,plan=S.state.mealplan,tm=THEME||"system";
   const own=[Object.values(ING).filter(I=>I.custom&&!I.deleted).length,REC.filter(r=>r.custom).length];
@@ -872,7 +927,7 @@ function storeArt(have){
     if(isCold(I))k=I.cat==="mr"?"fz":ml?"door":I.cat==="mli"?"dairy":I.cat==="mas"?"meat":I.cat==="zel"||I.cat==="kor"?"veg":I.cat==="ovo"?"fruit":"cold";
     else k=I.cat==="kor"?"spice":ml?"bottle":I.cat==="pec"?"bread":I.cat==="ore"?"nuts":I.cat==="zel"?"pveg":I.cat==="ovo"?"pfruit":"dry";
     z[k].push(I)}
-  const it=I=>`<button type="button" class="fri" data-ing="${I.id}" title="${esc(I.name)} · ${amt(I.id,stockG(I.id))}" aria-label="${esc(I.name)}, ${amt(I.id,stockG(I.id))}"><span class="e" aria-hidden="true">${EMO[I.id]||"🛒"}</span><small>${amt(I.id,stockG(I.id))}</small></button>`;
+  const it=I=>`<button type="button" class="fri" data-ing="${I.id}" title="${esc(I.name)} · ${amt(I.id,stockG(I.id))}" aria-label="${esc(I.name)}, ${amt(I.id,stockG(I.id))}">${photo(I.id)?`<span class="e ph" style="background-image:url(${photo(I.id)})" aria-hidden="true"></span>`:`<span class="e" aria-hidden="true">${EMO[I.id]||"🛒"}</span>`}<small>${amt(I.id,stockG(I.id))}</small></button>`;
   const more=n=>n>0?`<button type="button" class="frmore" data-frmore="1">+${n}</button>`:"";
   const row=(a,max)=>a.slice(0,max).map(it).join("")+more(a.length-max);
   const shelf=(cls,lab,a,max)=>`<div class="${cls}"><span class="frlab">${lab}</span>${row(a,max)}</div>`;
@@ -937,12 +992,12 @@ function renderSheet(sim){const K=UI.sheet.kind;if(K==="profiles")return renderP
     who=`<div class="card pad"><h3>Porcie</h3>${T.map(t=>{const f=fac(t,slot,r,sh);return`<div class="ing"><span>${esc(t.name)} · ${fmt(f,1)} porcie</span><span class="num">${fmt(r.kcal*f)} kcal · B ${fmt(r.p*f)} g · S ${fmt(r.c*f)} g · T ${fmt(r.f*f)} g</span></div>`}).join("")}
     ${two?`<p class="tag w" style="margin-top:10px">Uvarte aj na zajtrajší obed. Množstvá nižšie to už zahŕňajú.</p>`:""}${lo?`<p class="tag" style="margin-top:10px">Zvyšok zo včerajšej večere, netreba variť.</p>`:""}</div>`}
   let h=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="eyebrow">${date?SLN[slot]+" · "+DN[dow(date)]+" "+dm(date):CUIS[r.cu]}</span><button class="ghost" data-a="close" aria-label="Zavrieť">Zavrieť</button></div>
-  <h2 id="sh-t" style="margin:6px 0 10px">${r.name}</h2><div class="hero-pic">${dishPic(r)}</div><div class="row" style="gap:6px;margin-bottom:12px"><span class="tag">${r.time} min</span><span class="tag">${CUIS[r.cu]}</span>${rtags(r).map(t=>`<span class="tag${t==="Fitness"?" fit":""}">${t}</span>`).join("")}</div>
-  ${r.custom?`<div class="row" style="margin-bottom:12px">${UI.sheet.del?`<span class="err">Zmazať tento recept?</span><button class="ghost" data-a="delrec">Áno, zmazať</button><button class="link" data-a="delno">Nie</button>`:`<button class="ghost" data-a="editrec">Upraviť recept</button><button class="link" data-a="delask" style="color:var(--bad)">Zmazať recept</button>`}${r.noplan?`<span class="tag">Nie je v automatickom jedálničku</span>`:""}</div>`:""}
+  <h2 id="sh-t" style="margin:6px 0 10px">${r.name}</h2><div class="hero-pic">${dishPic(r)}</div><div class="row" style="gap:6px;margin-bottom:12px">${utags(r)}${r.edited?`<span class="tag">Upravené</span>`:""}<span class="tag">${r.time} min</span><span class="tag">${CUIS[r.cu]}</span>${rtags(r).map(t=>`<span class="tag${t==="Fitness"?" fit":""}">${t}</span>`).join("")}</div>
+  <div class="row" style="margin-bottom:12px">${UI.sheet.del?`<span class="err">Zmazať tento recept?</span><button class="ghost" data-a="delrec">Áno, zmazať</button><button class="link" data-a="delno">Nie</button>`:`<button class="ghost" data-a="editrec">Upraviť recept</button><button class="ghost" data-photo="${r.id}">${photo(r.id)?"Zmeniť fotku":"Pridať fotku"}</button>${photo(r.id)?`<button class="link" data-photodel="${r.id}">Odstrániť fotku</button>`:""}${r.custom?`<button class="link" data-a="delask" style="color:var(--bad)">Zmazať recept</button>`:""}${r.edited?`<button class="link" data-a="resetrec">Obnoviť pôvodný recept</button>`:""}`}${r.noplan?`<span class="tag">Nie je v automatickom jedálničku</span>`:""}</div>
   <div class="stack"><div class="card pad"><div class="row" style="justify-content:space-between"><b class="num">1 porcia: ${fmt(r.kcal)} kcal</b><span class="muted">${eur(r.cost)} za porciu</span></div><div style="margin:10px 0">${split(r)}</div><span class="num">Bielkoviny ${fmt(r.p)} g · Sacharidy ${fmt(r.c)} g · Tuky ${fmt(r.f)} g</span>${LEG}
   <small style="margin-top:8px">Alergény: ${r.al.size?[...r.al].map(a=>AL[a]).join(", "):"žiadne z hlavných 11"}</small></div>${who}
   ${r.ings.length?"":`<p class="card pad muted" style="margin:0">Nutričné hodnoty receptu sú zadané ručne, preto sa jeho suroviny nepridávajú do nákupu ani neodpisujú z chladničky.</p>`}<div class="card pad" ${r.ings.length?"":"hidden"}><h3>Suroviny ${inPlan?"pre celú domácnosť":"na 1 porciu"}</h3>${r.ings.map(([i,g])=>`<div class="ing"><span class="row" style="gap:10px;flex-wrap:nowrap">${ico(i)}<span>${ING[i].name}${stockG(i)?`<small>doma ${amt(i,stockG(i))}</small>`:""}</span></span><span class="num">${amt(i,g*mult)}</span></div>`).join("")}<small style="margin-top:8px">Soľ, korenie a voda sa predpokladajú doma. Chlieb, ktorý nezjete do 3 dní, zamrazte.</small></div>
-  ${r.steps.length?`<div class="card pad"><h3>Postup</h3><ol class="steps">${r.steps.map(s=>`<li>${r.custom?esc(s):s}</li>`).join("")}</ol></div>`:""}`;
+  ${r.steps.length?`<div class="card pad"><h3>Postup</h3><ol class="steps">${r.steps.map(s=>`<li>${r.custom||r.ownText?esc(s):s}</li>`).join("")}</ol></div>`:""}`;
   if(inPlan){h+=alt?`<div class="card pad"><h3>Vymeniť za</h3>${alternatives(date,slot).map(a=>`<div class="ing"><span><b>${a.name}</b><small>${fmt(a.kcal)} kcal · B ${fmt(a.p)} g · ${eur(a.cost)}/porcia</small></span><button class="btn" data-swap="${a.id}">Vybrať</button></div>`).join("")||"<p class='muted'>Žiadna iná možnosť podľa vašich filtrov.</p>"}</div>`:`<div class="row"><button class="eat" data-eat="${slot}" data-eatdate="${date}" aria-pressed="${!!S.eaten[date+"_"+slot]}">${S.eaten[date+"_"+slot]?"✓ Zjedené":"Označiť ako zjedené"}</button><button class="ghost" data-a="alt">Vymeniť jedlo</button></div>`}
   $("sheet-in").innerHTML=h+`</div>`}
 function openSheet(o){UI.sheet=o;$("sheet").hidden=false;document.body.style.overflow="hidden";render();$("sheet-in").scrollTop=0}
@@ -1031,13 +1086,22 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");
   if(t.dataset.setc){const pf=S.state.profile;if(!pf)return;const k=t.dataset.setc,v=t.dataset.v;let nv=k==="stores"?(pf.stores.includes(v)?pf.stores.filter(x=>x!==v):[...pf.stores,v]):+v;
     if(k==="stores"&&!nv.length)return toast("Vyberte aspoň jeden obchod.");put("state","profile",{...pf,[k]:nv});return}
   if(a==="newing"){if(UI.sheet?.kind==="recf"){const f=document.createDocumentFragment(),si=$("sheet-in");while(si.firstChild)f.appendChild(si.firstChild);UI.stash={sheet:UI.sheet,f}}return openSheet({kind:"ingf"})}
-  if(a==="editing")return openSheet({kind:"ingf",k:UI.sheet.id.slice(2)});
+  if(a==="editing")return openSheet({kind:"ingf",id:UI.sheet.id});
+  if(a==="resetig"){const id=UI.sheet.id;delLib("ing","x_"+id);toast("Pôvodná ingrediencia je obnovená");return}
+  if(a==="resetrec"){const id=UI.sheet.rid;delLib("rec","x_"+id);toast("Pôvodný recept je obnovený");return}
+  if(a==="tgadd")return tagAdd();
+  if(t.dataset.tgdel!==undefined){UI.sheet.tags.splice(+t.dataset.tgdel,1);return tagDraw()}
+  if(t.dataset.tgsug!==undefined){if(!UI.sheet.tags.includes(t.dataset.tgsug)&&UI.sheet.tags.length<12)UI.sheet.tags.push(t.dataset.tgsug);return tagDraw()}
+  if(t.dataset.photo){PHT=t.dataset.photo;const i=$("photoin");i.value="";i.click();return}
+  if(t.dataset.photodel){const id=t.dataset.photodel;if(id==="form"){UI.sheet.photo=null;return photoDraw()}putPic(id,null).then(ok=>ok&&toast("Fotka je odstránená"));return}
   if(a==="newrec")return openSheet({kind:"recf"});
-  if(a==="editrec")return openSheet({kind:"recf",k:RX[UI.sheet.rid].src});
+  if(a==="editrec")return openSheet({kind:"recf",rid:UI.sheet.rid});
   if(a==="delask"){UI.sheet.del=true;return render()}if(a==="delno"){UI.sheet.del=false;return render()}
   if(a==="delig")return delIng(UI.sheet.id);
   if(a==="delrec")return delRec(UI.sheet.rid);
   if(t.dataset.lay){const[k,m]=t.dataset.lay.split(":");UI.lay[k]=m;try{localStorage.setItem("st_lay",JSON.stringify(UI.lay))}catch(x){}return k==="rec"?viewRecepty():viewIng()}
+  if(t.dataset.rtag!==undefined){UI.f.tag=t.dataset.rtag;return viewRecepty()}
+  if(t.dataset.igtag!==undefined){UI.ig.tag=t.dataset.igtag;return viewIng()}
   if(t.dataset.igcat!==undefined){UI.ig.cat=t.dataset.igcat==="own"?"":t.dataset.igcat;UI.ig.own=t.dataset.igcat==="own";return viewIng()}
   if(t.dataset.emo){const g=t.closest(".emogrid");g.querySelectorAll("[data-emo]").forEach(b=>b.setAttribute("aria-pressed",b===t));$(g.dataset.for).value=t.dataset.emo;return}
   if(t.dataset.tg){t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")!=="true");return}
@@ -1076,7 +1140,11 @@ document.addEventListener("change",e=>{const t=e.target;
   if(t.dataset.set){const pf=S.state.profile;if(!pf)return;let v=t.value;if(t.dataset.set==="budget"){v=Math.max(20,Math.min(2000,+v||pf.budget))}put("state","profile",{...pf,[t.dataset.set]:v});toast("Nastavenie je uložené")}
   if(t.dataset.chk)buyToggle(t.dataset.chk,t.checked);
   if(t.dataset.ex){const v=S.items[t.dataset.ex];if(v)put("items",t.dataset.ex,{...v,done:t.checked})}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&UI.sheet)closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&UI.sheet)closeSheet();if(e.key==="Enter"&&e.target.id==="tg-in"){e.preventDefault();tagAdd()}});
+let PHT="";document.body.insertAdjacentHTML("beforeend",`<input type="file" id="photoin" accept="image/*" hidden>`);
+$("photoin").addEventListener("change",async e=>{const f=e.target.files?.[0],target=PHT;if(!f||!target)return;
+  try{const d=await readPhoto(f);if(target==="form"){if(UI.sheet)UI.sheet.photo=d;photoDraw()}else if(await putPic(target,d))toast("Fotka je uložená")}
+  catch(x){toast("Túto fotku sa nepodarilo načítať. Skúste JPG alebo PNG.")}});
 document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;
   if(f.id==="ingform")return saveIng();if(f.id==="recform")return saveRec();
   if(f.dataset.ren){const pid=f.dataset.ren,v=$("ren-"+pid).value.trim().slice(0,40);UI.sheet.edit=null;if(v&&PR.list[pid])setProfileDoc(pid,{...PR.list[pid],name:v});else render();return}
@@ -1151,7 +1219,7 @@ function trNode(n){if(n.nodeType===3){const p=n.parentNode?.tagName;if(p==="SCRI
   if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE"||n.getAttribute("translate")==="no")return;trAttr(n);for(const c of n.childNodes)trNode(c)}
 
 /* ---------- boot ---------- */
-applyLang();$("mbrand").innerHTML=`<button type="button" class="brandbtn" data-go="domov" aria-label="Meal Prep Assistant – Dashboard">${logoMark(40)+WM}</button>`;
+applyLang();libApply();$("mbrand").innerHTML=`<button type="button" class="brandbtn" data-go="domov" aria-label="Meal Prep Assistant – Dashboard">${logoMark(40)+WM}</button>`;
 render();
 (async()=>{
   const use=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
@@ -1161,12 +1229,13 @@ render();
   uid=u?await u.id():null;const can=u?await u.can("data.write"):null;
   PM=db&&uid&&can!==false?"db":"local";
   if(db)db.collection("offers").onSnapshot(q=>{S.offers=Object.fromEntries(q.docs.map(x=>[x.id,x.data()]));if(ready)render()},()=>{});else S.offers=LS.offers||{};
-  if(PM==="local"){Object.assign(LIB,{ing:{},rec:{}},LS.lib||{});libApply();PR.list=LS.profiles||{};say("");if(db)say("Profily sa ukladajú len v tomto prehliadači. Do účtu ich uložíte, keď sa prihlásite alebo dostanete prístup na úpravy.");
+  if(PM==="local"){Object.assign(LIB,{ing:{},rec:{},pic:{}},LS.lib||{});LIB.pic=LIB.pic||{};libApply();PR.list=LS.profiles||{};say("");if(db)say("Profily sa ukladajú len v tomto prehliadači. Do účtu ich uložíte, keď sa prihlásite alebo dostanete prístup na úpravy.");
     attach(LS.active&&PR.list[LS.active]?LS.active:Object.keys(PR.list).sort(byCreated)[0]||null);return}
   let first=true;const timer=setTimeout(()=>say("Profily sa zatiaľ nedajú načítať. Skontrolujte pripojenie."),10000);
   const libSeen=new Set;let libDone;const libReady=Promise.race([new Promise(r=>libDone=r),new Promise(r=>setTimeout(r,6000))]);
   for(const kind of["ing","rec"])db.collection(ubase()+"/lib/"+kind).onSnapshot(q=>{LIB[kind]=Object.fromEntries(q.docs.map(x=>[x.id,x.data()]));libApply();
     if(!q.metadata.fromCache){libSeen.add(kind);if(libSeen.size===2)libDone()}if(ready)render()},()=>{libSeen.add(kind);if(libSeen.size===2)libDone()});
+  db.collection(ubase()+"/lib/pic").onSnapshot(q=>{LIB.pic=Object.fromEntries(q.docs.map(x=>[x.id,x.data()]));if(ready)render()},()=>{});
   db.collection(ubase()).onSnapshot(q=>{const list={};let meta={};
       for(const x of q.docs){if(x.id==="meta")meta=x.data();else if(x.id.startsWith("p_"))list[x.id.slice(2)]=x.data()}
       PR.list=list;
