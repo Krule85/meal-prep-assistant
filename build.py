@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Builds the app from src/.
+
+dist/index.html  - the whole app in one file (Claude artifact, or open it in a browser: data stays in that browser)
+web/index.html   - the self-hosted version for PHP hosting (Websupport): upload the web/ folder
+dist/Stravovanie-web.zip - the web/ folder plus NAVOD.md, ready to upload
+"""
+import glob, json, os, re, zipfile
+root = os.path.dirname(os.path.abspath(__file__))
+P = lambda *a: os.path.join(root, *a)
+rd = lambda f: open(P(f), encoding="utf-8").read()
+
+i18n = sorted(glob.glob(P("src", "i18n", "i18n_*.js")))
+app = rd("src/app.html").replace("/*DATA*/", rd("src/data.js") + "\n" + "\n".join(open(f, encoding="utf-8").read() for f in i18n))
+os.makedirs(P("dist"), exist_ok=True)
+open(P("dist", "index.html"), "w", encoding="utf-8").write(app)
+
+s = re.sub(r'<meta name="claude:[^>]*>\n?', "", app)
+h = s.index("</style>") + len("</style>"); i = s.index("<script>")
+head = '''<!doctype html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1d6847"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+'''
+web = head + s[:h] + "\n</head><body>\n" + s[h:i] + "<script>\n" + rd("web/hosted.js") + "</script>\n" + s[i:] + "\n</body></html>\n"
+open(P("web", "index.html"), "w", encoding="utf-8").write(web)
+json.dump({"name": "Meal Prep Assistant", "short_name": "Meal Prep", "start_url": ".", "display": "standalone", "background_color": "#f3f4ef", "theme_color": "#1d6847",
+           "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]},
+          open(P("web", "manifest.webmanifest"), "w", encoding="utf-8"), ensure_ascii=False)
+
+with zipfile.ZipFile(P("dist", "Stravovanie-web.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+    for f in sorted(os.listdir(P("web"))):
+        z.write(P("web", f), "stravovanie/web/" + f)
+    z.write(P("NAVOD.md"), "stravovanie/NAVOD.md")
+print("dist/index.html", len(app), "| web/index.html", len(web))

@@ -1,0 +1,7 @@
+*.png
+!web/icon.png
+*.sqlite
+*.log
+node_modules/
+.DS_Store
+config.local.php

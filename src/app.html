@@ -1,0 +1,1172 @@
+<title>Meal Prep Assistant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Slovak family meal planner: a step-by-step wizard collects people, goals, diet, allergies, tastes and budget, then builds a monthly menu with calorie and macronutrient targets and a pack-aware, deal-aware shopping list. Includes an illustrated recipe book with a fitness and bodybuilding section, a fridge stock tracker and a food diary for ticking off eaten meals.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: app shell with sidebar (desktop) or bottom tabs (phone); plan reads like a planner page, macros as three colour-coded bars (protein tomato, carbs grain, fat blue) */
+:root{--bg:#f3f4ef;--card:#fff;--fg:#17211b;--mut:#5d6a61;--line:#e1e5dc;--acc:#1d6847;--accfg:#fff;--soft:#e3ede6;--warm:#fff3cf;--warmfg:#5a4300;--pro:#d0523a;--carb:#cf9614;--fat:#4a76b2;--bad:#b3361e;--shadow:0 1px 2px #10281a14,0 8px 24px #10281a0d;--fd:'Bricolage Grotesque',system-ui,sans-serif;--fb:Figtree,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1512;--card:#18211c;--fg:#e9f1eb;--mut:#9fb1a5;--line:#29372f;--acc:#6dcb97;--accfg:#05200f;--soft:#1f3328;--warm:#3a3117;--warmfg:#f2d98a;--pro:#ef7a5f;--carb:#e8b53b;--fat:#7aa3dc;--bad:#ff8d75;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1512;--card:#18211c;--fg:#e9f1eb;--mut:#9fb1a5;--line:#29372f;--acc:#6dcb97;--accfg:#05200f;--soft:#1f3328;--warm:#3a3117;--warmfg:#f2d98a;--pro:#ef7a5f;--carb:#e8b53b;--fat:#7aa3dc;--bad:#ff8d75;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:17px/1.5 var(--fb)}
+h1,h2,h3{font-family:var(--fd);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:32px;font-weight:800}h2{font-size:23px;font-weight:800}h3{font-size:18px;font-weight:600}
+a{color:var(--acc)}
+button,input,select{font:inherit;color:var(--fg);border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:46px;padding:9px 14px;min-width:0}
+button{cursor:pointer;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.ghost{background:none;border-color:var(--line)}
+.link{background:none;border:0;color:var(--acc);padding:6px 0;min-height:0}
+.muted,small{color:var(--mut)}small{font-size:14px;display:block}
+.num{font-variant-numeric:tabular-nums}
+
+#main{padding-block:0 110px;min-width:0}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{padding-block:22px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700}
+#status{margin:0 0 12px}
+
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav .brand{display:none}
+nav button{flex:1 1 0;max-width:140px;border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;padding:6px 2px}
+nav button[aria-current="page"]{background:var(--soft);color:var(--acc)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:900px){
+  #app{display:grid;grid-template-columns:232px 1fr}
+  nav{position:sticky;top:0;height:100vh;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--line);padding:24px 14px;gap:6px}
+  nav .brand{display:block;font-family:var(--fd);font-weight:800;font-size:25px;padding:0 6px 22px}
+  nav .brand .lockup{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;aspect-ratio:1;width:100%;background:var(--soft);border-radius:22px;padding:14px;font-size:30px}
+  nav .brand .wm{align-items:center;gap:7px}
+  nav .brand .wm i{font-size:.5em;margin-right:-.26em}
+  nav .brand small{font-family:var(--fb);font-weight:500}
+  nav button{flex:none;max-width:none;flex-direction:row;gap:12px;font-size:16px;padding:10px 12px;justify-content:flex-start}
+  #main{padding-bottom:40px}
+}
+
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.pad{padding:16px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.stat{background:var(--card);padding:14px 16px}
+.stat b{display:block;font-family:var(--fd);font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat.warn b{color:var(--bad)}
+
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}.seg>*{flex:none}
+.chip{min-height:40px;padding:6px 14px;border-radius:99px;font-weight:500;white-space:nowrap;background:var(--card)}
+.chip[aria-pressed="true"]{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--acc);white-space:nowrap}
+.tag.w{background:var(--warm);color:var(--warmfg)}
+
+/* plan */
+.day{display:grid;grid-template-columns:64px 1fr;overflow:hidden}
+.date{background:var(--soft);color:var(--acc);text-align:center;padding:14px 4px;font-weight:700}
+.date b{display:block;font-family:var(--fd);font-size:30px;line-height:1}
+.day.today .date{background:var(--acc);color:var(--accfg)}
+.meals{padding:4px 14px 12px;min-width:0}
+.meal{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 0;font-weight:400}
+.meal:hover .mn{color:var(--acc)}
+.meal .sl{width:72px;flex:none;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.meal .mn{flex:1;min-width:0;font-weight:600}
+.meal .kc{flex:none;color:var(--mut);font-size:14px}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.bar small{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 6px;font-size:12px}
+.bl{display:inline-flex;align-items:center;gap:4px;font-weight:600;min-width:0}
+.mi{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.track{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:3px}
+.track i{display:block;height:100%;border-radius:9px}
+.over small>span:last-child{color:var(--bad);font-weight:700}
+.over small span:last-child{color:var(--bad);font-weight:700}
+
+/* shopping */
+.item{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item .t{flex:1;min-width:0}
+.item.done .t b{text-decoration:line-through;color:var(--mut)}
+.cost{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+.price{background:var(--warm);color:var(--warmfg);padding:2px 9px;border-radius:8px}
+input[type=checkbox]{appearance:none;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--mut);flex:none;display:grid;place-content:center;cursor:pointer;background:var(--card)}
+input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+input[type=checkbox]:checked::after{content:"✓";color:var(--accfg);font-weight:700;font-size:16px}
+.ghd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ghd h3{flex:1}
+.gbody{padding:0 16px}
+.badge{width:36px;height:36px;border-radius:10px;background:var(--soft);color:var(--acc);display:grid;place-content:center;font-weight:800;flex:none}
+details summary{cursor:pointer;font-weight:700;padding:14px 16px;list-style-position:inside}
+form{display:flex;flex-wrap:wrap;gap:8px}form .grow{flex:1 1 180px}
+
+/* recipes */
+.rc{display:flex;flex-direction:column;gap:8px;text-align:left;font-weight:400;padding:16px;height:100%}
+.rc h3{font-size:18px}
+.split{display:flex;height:8px;border-radius:9px;overflow:hidden;background:var(--line)}
+.split i:nth-child(1){background:var(--pro)}.split i:nth-child(2){background:var(--carb)}.split i:nth-child(3){background:var(--fat)}
+.legend{display:flex;gap:12px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--c)}
+.filters{display:flex;flex-direction:column;gap:12px}
+.filters label{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--mut)}
+
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:20;background:#0b150f99;display:flex;align-items:flex-end;justify-content:center}
+#sheet .in{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+@media (min-width:760px){#sheet{align-items:center}#sheet .in{border-radius:22px}}
+ol.steps{padding-left:22px;margin:0}ol.steps li{margin-bottom:8px}
+.ing{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+
+/* wizard */
+#wiz{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto}
+#wiz .wrap{max-width:720px;padding-block:calc(env(safe-area-inset-top,0px) + 20px) 130px}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 22px}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.wfoot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wfoot .row{max-width:720px;margin:0 auto;justify-content:space-between;flex-wrap:nowrap}
+.wfoot .btn{min-width:150px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tile{text-align:left;padding:14px 16px;border-width:2px;font-weight:400;display:flex;flex-direction:column;gap:2px}
+.tile b{font-weight:700}
+.tile[aria-pressed="true"]{border-color:var(--acc);background:var(--soft)}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fields input,.lbl input,.lbl select{width:100%}
+.fields label,.lbl{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+.err{color:var(--bad);font-weight:600}
+.hero-list{display:grid;gap:12px;margin:22px 0}
+.hero-list div{display:flex;gap:14px;align-items:flex-start}
+.hero-list .badge{width:44px;height:44px;font-size:20px}
+@media (max-width:480px){.stat b{font-size:21px}.day{grid-template-columns:50px 1fr}.meal{flex-wrap:wrap;gap:2px 10px}.meal .sl{width:100%}.meal .mn{flex:1 1 0}.fields{grid-template-columns:1fr 1fr}.bars{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--plate:#fbfaf6;--rim:#e6e0d2;--csk:#f5e2c6;--cit:#f2d5cd;--cmed:#d5e7ef;--casia:#f5dcbd;--cmex:#f3d0b4;--cintl:#dfeacf;--kzel:#e0f0d6;--kmas:#f6dad3;--kmli:#e2ebf6;--kpec:#f3e4cb;--ktr:#ece6d8;--kmr:#d8ebf3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--plate:#ece9e1;--rim:#c8c0ae;--csk:#4a3a26;--cit:#4b2e29;--cmed:#223f4c;--casia:#4a3922;--cmex:#4b2f21;--cintl:#2d3f26;--kzel:#25391d;--kmas:#46282a;--kmli:#24334b;--kpec:#41331d;--ktr:#3a3428;--kmr:#1f3a45}}
+:root[data-theme="dark"]{--plate:#ece9e1;--rim:#c8c0ae;--csk:#4a3a26;--cit:#4b2e29;--cmed:#223f4c;--casia:#4a3922;--cmex:#4b2f21;--cintl:#2d3f26;--kzel:#25391d;--kmas:#46282a;--kmli:#24334b;--kpec:#41331d;--ktr:#3a3428;--kmr:#1f3a45}
+:root{--fitbg:#fde1d8;--fitfg:#97301a;--kcal:#e0782a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--kcal:#f39a5a}}
+:root[data-theme="dark"]{--kcal:#f39a5a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fitbg:#4b2620;--fitfg:#ffb6a3}}
+:root[data-theme="dark"]{--fitbg:#4b2620;--fitfg:#ffb6a3}
+#fdet summary{padding:6px 0 0}
+.av{width:42px;height:42px;border-radius:50%;background:var(--acc);color:var(--accfg);display:grid;place-content:center;font-weight:800;font-size:18px;flex:none}
+.pbtn{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:99px;max-width:220px}.pbtn .av{width:34px;height:34px;font-size:15px}.pbtn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logo{display:block;flex:none}
+.lockup{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:800;letter-spacing:-.01em;color:var(--fg)}
+.lockup.big{font-size:30px;gap:14px;margin:6px 0 22px}
+.mbrand{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:800;font-size:22px;margin-bottom:14px}
+.brandbtn{all:unset;cursor:pointer;display:flex;align-items:center;gap:inherit;border-radius:14px}
+nav .brand .brandbtn{display:block;width:100%;border-radius:22px}
+.brandbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.brandbtn:hover .lockup,.brandbtn:hover .wm b{opacity:.88}
+.wm{display:flex;flex-direction:column;gap:5px;line-height:.95;min-width:0}
+.wm b{font-weight:800;letter-spacing:-.025em;white-space:nowrap}
+.wm i{font-style:normal;font-family:var(--fb);font-weight:700;font-size:.5em;letter-spacing:.26em;text-transform:uppercase;color:var(--acc);line-height:1;white-space:nowrap}
+.lockup.big .wm i{font-size:.42em}
+@media (min-width:900px){.mbrand{display:none}}
+select.lang{min-height:40px;padding:6px 10px;font-size:14px;border-radius:99px;width:auto}
+.tag.fit{background:var(--fitbg);color:var(--fitfg)}
+.pic{display:block;width:100%;height:auto;border-radius:14px}
+.thumb{width:52px;flex:none}.thumb .pic{border-radius:12px}
+.ico{width:42px;height:42px;border-radius:12px;display:grid;place-content:center;font-size:23px;flex:none;line-height:1}
+.k-zel{background:var(--kzel)}.k-mas{background:var(--kmas)}.k-mli{background:var(--kmli)}.k-pec{background:var(--kpec)}.k-tr{background:var(--ktr)}.k-mr{background:var(--kmr)}
+.rc .pic{margin:-16px -16px 4px;width:calc(100% + 32px);border-radius:18px 18px 0 0;aspect-ratio:4/3}
+.meal .mn .sl{display:block;width:auto}.ing{align-items:center}
+.ate{color:var(--acc);font-weight:800}
+.dn{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;padding:12px}
+.dn .pic{border-radius:14px}
+.dn.done{background:var(--soft)}
+.eat{min-width:132px}.eat[aria-pressed="true"]{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.daynav button{min-width:52px;font-size:22px;padding:0}
+.daynav b{font-family:var(--fd);font-size:20px;text-align:center}
+.qty{display:flex;align-items:center;gap:4px}.qty button{width:42px;padding:0;min-height:42px}
+.qty span{min-width:70px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+:root{--frs:#e9edf0;--frs2:#d3dade;--frin:#fbfcfb;--frin2:#eaf0ee;--frglow:#fff6d6;--frgl:#bcd6e2;--frfz:#e4f1f7;--frdr:#d9ecef;--frsh:#9aa7ae}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--frs:#3a4146;--frs2:#2b3135;--frin:#e9eeea;--frin2:#d4ddd8;--frglow:#fff3c4;--frgl:#8fb6c8;--frfz:#d3e6ee;--frdr:#c2dce2;--frsh:#7c8a91}}
+:root[data-theme="dark"]{--frs:#3a4146;--frs2:#2b3135;--frin:#e9eeea;--frin2:#d4ddd8;--frglow:#fff3c4;--frgl:#8fb6c8;--frfz:#d3e6ee;--frdr:#c2dce2;--frsh:#7c8a91}
+.frwrap{display:flex;justify-content:center;padding:26px 0 30px;margin-bottom:0}
+.fridge{display:grid;grid-template-columns:minmax(0,1fr) clamp(78px,24%,150px);gap:0;width:min(100%,600px);align-items:stretch}
+.frbody{background:linear-gradient(180deg,var(--frs),var(--frs2));border-radius:26px 8px 8px 26px;padding:12px;box-shadow:0 18px 40px #0f1f1726,inset 0 0 0 1px #ffffff40;position:relative}
+.frbody::after{content:"";position:absolute;left:16%;right:16%;bottom:-10px;height:10px;background:var(--frsh);border-radius:0 0 8px 8px;opacity:.7}
+.frin{background:radial-gradient(120% 60% at 50% 0%,var(--frglow),transparent 60%),linear-gradient(180deg,var(--frin),var(--frin2));border-radius:16px 4px 4px 16px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:0;min-height:470px;box-shadow:inset 0 6px 18px #00000018;color:#1b2620;overflow:hidden}
+.frlamp{height:6px;width:38%;margin:0 auto 8px;border-radius:6px;background:#fff;box-shadow:0 0 18px 8px var(--frglow)}
+.frz,.frsh,.frdrw{position:relative;display:flex;flex-wrap:wrap;align-content:flex-end;gap:4px 6px;padding:20px 4px 8px;min-height:84px;flex:1 0 auto}
+.frz{background:linear-gradient(180deg,#ffffffb0,var(--frfz));border-radius:10px;border:2px solid #ffffffcc;margin-bottom:10px;box-shadow:inset 0 -3px 0 #a9c9d8}
+.frsh{border-bottom:5px solid var(--frgl);box-shadow:0 4px 6px -4px #2a4b5a55;margin-bottom:8px}
+.frdrs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.frdrw{background:linear-gradient(180deg,#ffffff70,var(--frdr));border:2px solid #ffffffc0;border-radius:6px 6px 14px 14px;align-content:flex-end;min-height:96px;padding-top:28px}
+.frdrw::before{content:"";position:absolute;left:30%;right:30%;top:6px;height:4px;border-radius:4px;background:#ffffffd0}
+.frlab{position:absolute;left:6px;top:4px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4c5c55;opacity:.75;pointer-events:none}
+.frdrw .frlab{top:12px}
+.fri{display:inline-flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;padding:2px 2px 0;min-height:0;min-width:0;border-radius:10px;cursor:pointer;color:inherit;font-weight:600;line-height:1}
+.fri .e{font-size:30px;line-height:1.1;filter:drop-shadow(0 2px 2px #00000030);transition:transform .15s}
+.fri small{font-size:10px;color:#3e4a44;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fri:hover .e,.fri:focus-visible .e{transform:translateY(-3px) scale(1.08)}.fri:focus-visible{outline:2px solid var(--acc)}
+.frmore{align-self:center;font-size:12px;font-weight:700;color:#3e4a44;background:#ffffffb0;border-radius:99px;padding:4px 8px;border:0;min-height:0}
+.frempty{margin:auto;text-align:center;color:#56635c;font-weight:600;padding:20px}
+.frdoor{background:linear-gradient(90deg,var(--frs2),var(--frs));border-radius:8px 22px 22px 8px;padding:12px 10px;transform-origin:left center;transform:perspective(520px) rotateY(-32deg);box-shadow:10px 16px 30px #0f1f1730;display:flex;flex-direction:column;gap:10px;animation:frop .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes frop{from{transform:perspective(520px) rotateY(-4deg)}to{transform:perspective(520px) rotateY(-32deg)}}
+@media (prefers-reduced-motion:reduce){.frdoor{animation:none}}
+.frdin{flex:1;background:linear-gradient(180deg,var(--frin),var(--frin2));border-radius:6px 14px 14px 6px;padding:8px 6px;display:flex;flex-direction:column;justify-content:space-around;gap:6px;box-shadow:inset 0 4px 12px #00000014;color:#1b2620}
+.frrack{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:2px 4px;min-height:54px;border-bottom:7px solid var(--frgl);border-radius:0 0 6px 6px;padding:0 2px 2px;position:relative}
+.frrack .fri .e{font-size:24px}
+.frhand{width:6px;height:70px;border-radius:6px;background:var(--frsh);margin:0 auto 0 -2px;display:none}
+.frcap{display:flex;justify-content:center;gap:8px 18px;flex-wrap:wrap;margin:0 0 18px;color:var(--mut);font-size:14px}
+@media (max-width:520px){.fridge{grid-template-columns:minmax(0,1fr) 74px}.frbody{padding:8px;border-radius:20px 6px 6px 20px}.frin{padding:8px;min-height:420px}.fri .e{font-size:25px}.frrack .fri .e{font-size:20px}.frdoor{padding:8px 6px}.frrack{min-height:46px}.frlab{font-size:9px}}
+:root{--pw1:#c08a50;--pw2:#9b6835;--pwin:#f4e6cc;--pwin2:#ead6b3;--pwsh:#b47c42;--pwtx:#5b3f22}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pw1:#8a5f35;--pw2:#6a4524;--pwin:#e9d7b6;--pwin2:#dcc49c;--pwsh:#9c6a37;--pwtx:#4e361d}}
+:root[data-theme="dark"]{--pw1:#8a5f35;--pw2:#6a4524;--pwin:#e9d7b6;--pwin2:#dcc49c;--pwsh:#9c6a37;--pwtx:#4e361d}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:8px 28px;align-items:start}
+.stbox{min-width:0}.sth{display:flex;align-items:center;gap:10px;margin:4px 0 0}
+.pantry{display:grid;grid-template-columns:clamp(54px,15%,92px) minmax(0,1fr) clamp(54px,15%,92px);width:min(100%,600px);align-items:stretch}
+.pnbody{background:linear-gradient(180deg,var(--pw1),var(--pw2));border-radius:12px 12px 6px 6px;padding:12px;box-shadow:0 18px 40px #2a180826,inset 0 2px 0 #ffffff30;position:relative}
+.pnbody::before{content:"";position:absolute;left:-6px;right:-6px;top:-10px;height:14px;border-radius:6px;background:var(--pw2);box-shadow:inset 0 2px 0 #ffffff25}
+.pnin{background:radial-gradient(100% 50% at 50% 0%,#fff8e6,transparent 60%),repeating-linear-gradient(90deg,var(--pwin) 0 52px,var(--pwin2) 52px 54px);border-radius:6px;padding:8px 10px 10px;display:flex;flex-direction:column;min-height:470px;box-shadow:inset 0 6px 18px #00000022;color:#2b1d0f;overflow:hidden}
+.pnsh,.pnbk{position:relative;display:flex;flex-wrap:wrap;align-content:flex-end;gap:4px 6px;padding:20px 4px 8px;min-height:84px;flex:1 0 auto}
+.pnsh{border-bottom:10px solid var(--pwsh);box-shadow:0 6px 6px -4px #3b220c66;margin-bottom:10px;border-radius:0 0 3px 3px}
+.pnbks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto}
+.pnbk{background:repeating-linear-gradient(45deg,#d9ad70 0 5px,#c99858 5px 10px);border-radius:8px 8px 16px 16px;border-top:5px solid #b98447;padding-top:24px;min-height:96px;box-shadow:inset 0 -6px 10px #7a4a1a33}
+.pantry .frlab,.pnlab{color:var(--pwtx);opacity:.85}
+.pnbk .frlab{color:#4a2f14;background:#f5e5c8d0;border-radius:6px;padding:1px 5px;top:6px}
+.pantry .fri small{color:#3b2814}.pnbk .fri small{background:#f5e5c8d0;border-radius:4px;padding:0 3px}
+.pndoor{background:linear-gradient(90deg,var(--pw2),var(--pw1));padding:10px 7px;display:flex;flex-direction:column;box-shadow:10px 16px 30px #2a180830}
+.pndoor.pl{border-radius:14px 6px 6px 14px;transform-origin:right center;transform:perspective(520px) rotateY(32deg);animation:pnopl .9s cubic-bezier(.2,.8,.2,1) both}
+.pndoor.pr{border-radius:6px 14px 14px 6px;transform-origin:left center;transform:perspective(520px) rotateY(-32deg);animation:pnopr .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pnopl{from{transform:perspective(520px) rotateY(4deg)}to{transform:perspective(520px) rotateY(32deg)}}
+@keyframes pnopr{from{transform:perspective(520px) rotateY(-4deg)}to{transform:perspective(520px) rotateY(-32deg)}}
+@media (prefers-reduced-motion:reduce){.pndoor{animation:none!important}}
+.pndin{flex:1;background:linear-gradient(180deg,var(--pwin),var(--pwin2));border-radius:6px;padding:6px 4px;display:flex;flex-direction:column;justify-content:space-around;gap:6px;box-shadow:inset 0 3px 10px #00000020;color:#2b1d0f;position:relative}
+.pnlab{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:center;line-height:1.15}
+.pnrack{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:2px 4px;min-height:54px;border-bottom:6px solid var(--pwsh);border-radius:0 0 4px 4px;padding:0 2px 2px}
+.pnrack .fri .e{font-size:22px}
+.pnempty{color:#6b5232}
+@media (max-width:520px){.pantry{grid-template-columns:44px minmax(0,1fr) 44px}.pnbody{padding:8px}.pnin{padding:8px 6px;min-height:420px}.pndoor{padding:8px 4px}.pnrack .fri .e{font-size:18px}.pnrack{min-height:44px}.pnlab{font-size:7px;letter-spacing:0;overflow-wrap:anywhere}.pnbks{gap:5px}}
+.tiles2{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.addt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;font-weight:500;font-size:13px;text-align:center;line-height:1.2;min-height:96px}
+.hero-pic{max-width:420px;margin:0 auto 14px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-weight:600;max-width:calc(100% - 32px)}
+@media (min-width:900px){#toast{bottom:24px}}
+@media (max-width:480px){.fc{display:none}.qty button{width:36px;min-height:38px}.qty span{min-width:56px;font-size:15px}.dn{grid-template-columns:84px 1fr}.eat{min-width:0;width:100%}nav button{font-size:11px}}
+
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.dash>*{grid-column:1/-1;min-width:0}
+@media (min-width:1000px){.dash .d-next{grid-column:span 7}.dash .d-today{grid-column:span 5}}
+.d-next{display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}.nxpic{padding:0;display:block}.nxpic .pic{border-radius:0;aspect-ratio:16/10;object-fit:cover}
+@media (min-width:640px){.d-next{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}.nxpic{padding:18px 0 18px 18px}.nxpic .pic{aspect-ratio:1;border-radius:16px}}
+.d-today{display:flex;flex-direction:column;gap:14px}.d-today .bars{grid-template-columns:repeat(3,1fr);margin:0}.big{font-family:var(--fd);font-size:30px;line-height:1}
+.tl{display:flex;flex-direction:column;border-top:1px solid var(--line)}.tli{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tick{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid var(--line);background:none;color:var(--accfg);font-size:16px;flex:none}
+.tli.on .tick{background:var(--acc);border-color:var(--acc)}.tln{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:0;min-width:0;color:var(--fg);font-weight:600}
+.tln small{color:var(--mut);font-weight:500}.tli.on .tln span{color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.kpi{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;text-align:left;color:var(--fg);font-weight:500}
+.kpi b.num{font-family:var(--fd);font-size:26px;line-height:1.1}.kpi.warn b.num{color:var(--bad)}.kpit{font-family:var(--fd);font-size:17px;line-height:1.25}
+.kpi:hover,.wd:hover{border-color:var(--acc)}
+.week7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;border:1px solid transparent;background:none;color:var(--fg);font-weight:600;min-height:0}
+.wd.today{background:var(--soft);color:var(--acc)}.wd.off{opacity:.45}.wd small{font-size:12px}
+.ring{display:block;flex:none}
+.tools{display:flex;align-items:center;gap:8px}
+.iconbtn{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;display:grid;place-content:center;color:var(--fg)}.iconbtn svg{width:20px;height:20px}
+.langm{position:relative}.langm>summary{list-style:none;display:flex;align-items:center;gap:7px;min-height:42px;padding:4px 12px 4px 10px;border:1px solid var(--line);border-radius:99px;cursor:pointer;font-weight:700;font-size:14px;color:var(--fg);background:var(--card)}
+.langm>summary::-webkit-details-marker{display:none}.langm>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.langm .gl{width:19px;height:19px;color:var(--acc)}.langm .cr{width:12px;height:12px;color:var(--mut)}
+.flag{display:inline-block;width:24px;height:16px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #0000002e;flex:none;line-height:0}.flag svg{width:100%;height:100%;display:block}
+.langm .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:50;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px #0003;padding:6px;min-width:220px;display:flex;flex-direction:column}
+.langm .mh{display:flex;align-items:center;gap:8px;padding:8px 10px 10px;font-size:13px;font-weight:700;color:var(--mut);border-bottom:1px solid var(--line);margin-bottom:4px}
+.langm .mh svg{width:16px;height:16px;color:var(--acc)}
+.langm .menu button{display:flex;align-items:center;gap:12px;border:0;background:none;padding:10px;border-radius:10px;font-size:16px;color:var(--fg);text-align:left;min-height:44px}
+.langm .menu button:hover{background:var(--soft)}.langm .menu button[aria-checked="true"]{background:var(--soft);color:var(--acc)}.langm .menu button[aria-checked="true"]::after{content:"✓";margin-left:auto}
+.langm .menu .flag{width:30px;height:20px}
+.langm.left .menu{right:auto;left:0}
+
+nav .sh{display:none}
+@media (max-width:899px){nav .nx{display:none}nav .lg{display:none}nav .sh{display:inline}}
+@media (min-width:900px){nav .more{display:none}}
+.morelist{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.morelist button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;font-size:16px}
+.morelist svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--acc)}.morelist [aria-current]{border-color:var(--acc);background:var(--soft)}
+.lays{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}.lay{border:0;min-height:36px;padding:0 10px;gap:6px;display:inline-flex;align-items:center;border-radius:9px;font-size:14px}.lay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.lay[aria-pressed="true"]{background:var(--acc);color:var(--accfg)}
+.rowlist{display:flex;flex-direction:column;gap:8px}.rrow{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;font-weight:400;padding:8px 14px 8px 8px;color:var(--fg)}.rrow:hover,.igr:hover{border-color:var(--acc)}.rth .pic{width:76px;height:76px;border-radius:12px;display:block}.rt{display:flex;flex-direction:column;gap:3px;min-width:0}.rt b{font-size:16px;line-height:1.25}.rm{font-size:13px;color:var(--mut)}.rr{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.rr small{font-size:12px;color:var(--mut)}
+.igrows{padding:4px 0;overflow:hidden}.igr{display:grid;grid-template-columns:auto minmax(0,1fr) 58px 50px 50px 50px;gap:10px;align-items:center;width:100%;text-align:left;font-weight:400;color:var(--fg);background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 16px;min-height:0}.igr:last-child{border-bottom:0}.igr:hover{background:var(--soft,rgba(127,127,127,.08))}.igr .t{min-width:0}.igr .t b{display:block;line-height:1.25}.igr .t small{font-size:12px}.igr .nv{text-align:right;font-size:14px}.igh{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding-block:10px 6px}.igh span:not(:nth-child(2)){text-align:right}.igh span:first-child{width:42px}
+@media (max-width:520px){.lay span{display:none}.lay{padding:0 9px}.rrow{grid-template-columns:60px minmax(0,1fr);gap:10px}.rth .pic{width:60px;height:60px}.rr{grid-column:2;flex-direction:row;gap:6px;align-items:baseline}.igr{grid-template-columns:auto minmax(0,1fr) 44px 36px 36px 36px;gap:6px;padding-inline:12px}.igr .nv{font-size:12.5px}.igr .t small{display:none}}
+.iggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.igc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"i t k" "i m m";gap:2px 12px;align-items:center;text-align:left;padding:12px 14px;font-weight:500;color:var(--fg)}
+.igc .ico{grid-area:i}.igc .t{grid-area:t;min-width:0}.igc .t b{display:block;line-height:1.25}.igc .t small{font-size:13px}.igc .kc{grid-area:k;text-align:right;line-height:1.1}.igc .kc b{font-family:var(--fd);font-size:18px}.igc .kc small{font-size:12px}
+.igc .mac{grid-area:m;font-size:13px;color:var(--mut)}.igc:hover{border-color:var(--acc)}
+:root{--kovo:#fbe3d9;--kore:#efe3cf;--kkor:#dcefd9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--kovo:#4a2c25;--kore:#3d3222;--kkor:#21391f}}
+:root[data-theme="dark"]{--kovo:#4a2c25;--kore:#3d3222;--kkor:#21391f}
+.k-ovo{background:var(--kovo)}.k-ore{background:var(--kore)}.k-kor{background:var(--kkor)}
+.igbig{width:88px;height:88px;border-radius:24px;display:grid;place-content:center;font-size:50px;flex:none;line-height:1}
+.ntab{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin-top:10px}.ntab span{color:var(--mut)}.ntab>*{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.uses{display:flex;align-items:center;gap:12px;text-align:left;padding:6px 12px 6px 6px}.uses .thumb{width:44px}
+.emogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;max-height:150px;overflow:auto;padding:2px;margin-top:6px}
+.emogrid button{min-height:42px;padding:0;font-size:22px;border-color:transparent;background:none;line-height:1}.emogrid button[aria-pressed="true"]{border-color:var(--acc);background:var(--soft)}
+.numf{display:flex;align-items:center;gap:6px}.numf input{flex:1;min-width:0}.numf small{font-weight:500;white-space:nowrap}
+.check{display:flex;align-items:center;gap:10px;font-weight:500}
+textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:100%;resize:vertical}
+.rfsearch{position:relative}.rfsearch input{width:100%}.rfres{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.rfres button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:var(--soft);padding:6px 10px;font-weight:500}.rfres button span{flex:1;min-width:0}.rfres .ico{width:34px;height:34px;font-size:19px}
+.rfrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.rfrow .t{flex:1;min-width:0;font-weight:600}.rfrow .numf{width:130px;flex:none}.rfrow .ico{width:36px;height:36px;font-size:20px}
+.rfsum{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 14px}.rfsum span{font-size:15px}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
+.setgrid label{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--mut);margin-bottom:8px}
+.setgrid .lbl{text-transform:none;letter-spacing:0;font-size:14px}.setacct>.card{margin:0}
+.langchip{display:inline-flex;align-items:center;gap:8px}
+@media (max-width:480px){.fields{grid-template-columns:1fr 1fr}.rfrow .numf{width:104px}}
+:root[data-accent="blue"]{--acc:#1f5fbf;--accfg:#fff;--soft:#e3ebf7;--bg:#f2f4f8;--card:#fff;--line:#dde3ec}
+@media (prefers-color-scheme:dark){:root[data-accent="blue"]:not([data-theme="light"]){--acc:#7fb0f5;--accfg:#061a33;--soft:#1c2a40;--bg:#0f131a;--card:#171e29;--line:#273244}}
+:root[data-accent="blue"][data-theme="dark"]{--acc:#7fb0f5;--accfg:#061a33;--soft:#1c2a40;--bg:#0f131a;--card:#171e29;--line:#273244}
+:root[data-accent="violet"]{--acc:#6a3fb5;--accfg:#fff;--soft:#ece5f7;--bg:#f5f3f8;--card:#fff;--line:#e5dfee}
+@media (prefers-color-scheme:dark){:root[data-accent="violet"]:not([data-theme="light"]){--acc:#b99cf0;--accfg:#1d0d3a;--soft:#2a2140;--bg:#13111a;--card:#1c1926;--line:#302a40}}
+:root[data-accent="violet"][data-theme="dark"]{--acc:#b99cf0;--accfg:#1d0d3a;--soft:#2a2140;--bg:#13111a;--card:#1c1926;--line:#302a40}
+:root[data-accent="rose"]{--acc:#b8325f;--accfg:#fff;--soft:#f8e3ea;--bg:#f8f3f4;--card:#fff;--line:#eedfe3}
+@media (prefers-color-scheme:dark){:root[data-accent="rose"]:not([data-theme="light"]){--acc:#f08fae;--accfg:#3a0617;--soft:#3a1f29;--bg:#1a1013;--card:#24171c;--line:#3d2830}}
+:root[data-accent="rose"][data-theme="dark"]{--acc:#f08fae;--accfg:#3a0617;--soft:#3a1f29;--bg:#1a1013;--card:#24171c;--line:#3d2830}
+:root[data-accent="orange"]{--acc:#b4541a;--accfg:#fff;--soft:#f9e8dc;--bg:#f8f4f0;--card:#fff;--line:#ede2d8}
+@media (prefers-color-scheme:dark){:root[data-accent="orange"]:not([data-theme="light"]){--acc:#f2a46b;--accfg:#3a1a04;--soft:#3a2819;--bg:#19130f;--card:#241c16;--line:#3d3027}}
+:root[data-accent="orange"][data-theme="dark"]{--acc:#f2a46b;--accfg:#3a1a04;--soft:#3a2819;--bg:#19130f;--card:#241c16;--line:#3d3027}
+:root[data-accent="teal"]{--acc:#0f7470;--accfg:#fff;--soft:#dcefee;--bg:#f1f6f5;--card:#fff;--line:#d9e6e4}
+@media (prefers-color-scheme:dark){:root[data-accent="teal"]:not([data-theme="light"]){--acc:#5fd0c8;--accfg:#032a27;--soft:#173331;--bg:#0e1514;--card:#152020;--line:#243634}}
+:root[data-accent="teal"][data-theme="dark"]{--acc:#5fd0c8;--accfg:#032a27;--soft:#173331;--bg:#0e1514;--card:#152020;--line:#243634}
+:root[data-accent="slate"]{--acc:#3d4a5c;--accfg:#fff;--soft:#e6e9ee;--bg:#f3f4f6;--card:#fff;--line:#dfe2e7}
+@media (prefers-color-scheme:dark){:root[data-accent="slate"]:not([data-theme="light"]){--acc:#a9b6c9;--accfg:#111823;--soft:#232a35;--bg:#121418;--card:#1a1d23;--line:#2c3139}}
+:root[data-accent="slate"][data-theme="dark"]{--acc:#a9b6c9;--accfg:#111823;--soft:#232a35;--bg:#121418;--card:#1a1d23;--line:#2c3139}
+.sw{display:inline-block;width:20px;height:20px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px #ffffff55,0 0 0 1px #0002}
+.langm .menu .sw{width:24px;height:24px}.colchip{display:inline-flex;align-items:center;gap:8px}
+.tools{gap:6px}.tools .iconbtn{width:34px;height:34px;min-height:34px}.tools .iconbtn svg{width:17px;height:17px}
+.tools .langm>summary{min-height:34px;padding:2px 9px 2px 8px;gap:5px;font-size:13px}.tools .langm .gl{width:16px;height:16px}.tools .langm .cr{width:10px;height:10px}.tools .langm>summary .flag{width:20px;height:13px}.tools .langm>summary .sw{width:16px;height:16px}
+.greet{display:flex;align-items:center;gap:12px}.gico{width:40px;height:40px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:480px){.gico{width:32px;height:32px}}
+</style>
+
+<div id="app">
+<nav id="nav" aria-label="Hlavné menu"></nav>
+<div id="main">
+  <div class="wrap">
+    <div class="top"><div><div class="mbrand" id="mbrand"></div><div class="eyebrow" id="ve"></div><h1 id="vt">Stravovanie</h1></div><div id="vtop" class="row"></div></div>
+    <p id="status" class="muted" role="status">Načítavam…</p>
+    <div id="demo" class="card pad row" style="justify-content:space-between;margin-bottom:14px" hidden><span style="flex:1 1 220px"><b>Ukážkový profil.</b> <span class="muted">Jana a Peter s jedálničkom na mesiac. Všetko si môžete vyskúšať, nič sa nepokazí.</span></span><button class="btn" data-a="newprof">Vytvoriť vlastný profil</button></div>
+    <section id="v-domov" hidden></section>
+    <section id="v-dennik" hidden></section>
+    <section id="v-plan" hidden></section>
+    <section id="v-nakup" hidden></section>
+    <section id="v-chladnicka" hidden></section>
+    <section id="v-recepty" hidden></section>
+    <section id="v-ingrediencie" hidden></section>
+    <section id="v-ciele" hidden></section>
+    <section id="v-nastavenia" hidden></section>
+  </div>
+</div>
+</div>
+<div id="wiz" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="sh-t" id="sheet-in"></div></div>
+
+<script>
+/*DATA*/
+/* ---------- reference data ---------- */
+const STORES=["Lidl","Kaufland","Tesco","Billa","COOP Jednota","Biedronka"];
+const CAT={zel:"Zelenina",ovo:"Ovocie",mas:"Mäso a ryby",mli:"Mliečne a chladené",pec:"Pečivo",tr:"Trvanlivé a konzervy",ore:"Orechy a semienka",kor:"Koreniny a bylinky",mr:"Mrazené"};
+const AL={G:"Lepok",M:"Mlieko a laktóza",E:"Vajcia",O:"Orechy",A:"Arašidy",F:"Ryby",K:"Kôrovce",S:"Sója",Z:"Zeler",H:"Horčica",Se:"Sezam"};
+const DIETS={all:["Jem všetko","Mäso, ryby aj bezmäsité jedlá"],flex:["Flexitarián","Prevažne bez mäsa, mäso občas"],pesc:["Pescetarián","Bez mäsa, ale s rybami"],veg:["Vegetarián","Bez mäsa a rýb"],vegan:["Vegán","Bez živočíšnych produktov"]};
+const GOALS={lose:["Schudnúť","Mierny deficit, viac bielkovín"],keep:["Udržať váhu","Vyvážená strava"],muscle:["Nabrať svaly","Mierny prebytok, veľa bielkovín"],gain:["Pribrať","Viac energie"]};
+const ACTS=[[1.2,"Takmer bez pohybu","sedavá práca"],[1.375,"Ľahký pohyb","1–3× týždenne"],[1.55,"Stredný pohyb","3–5× týždenne"],[1.725,"Veľa pohybu","6–7× týždenne"],[1.9,"Náročná práca alebo šport","denne"]];
+const CUIS={sk:"Slovenská",it:"Talianska",med:"Stredomorská",asia:"Ázijská",mex:"Mexická",intl:"Medzinárodná"};
+const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby a morské plody",[],["fish","sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
+const SLOTS=["b","s","l","o","d"],SLN={b:"Raňajky",s:"Desiata",l:"Obed",o:"Olovrant",d:"Večera"},MEALOF={b:"b",s:"s",l:"m",o:"s",d:"m"};
+const olov=pf=>pf.olovrant??(pf.snack!==false);
+const UNIT={mli:"ml",olo:"ml",olr:"ml",soj:"ml",kok:"ml",vaj:"ks",pmi:"ml",kef:"ml",cms:"ml",sml:"ml",smv:"ml",ovn:"ml",mnp:"ml",sjn:"ml",dzu:"ml",ocj:"ml",bal:"ml",osl:"ml"},PIECE={vaj:55};
+const ING={};for(const l of RAW_ING.split("\n")){const[id,name,cat,kcal,p,c,f,eur,pack,al,kind,shelf]=l.split("|");ING[id]={id,name,cat,kcal:+kcal,p:+p,c:+c,f:+f,eur:+eur,pack:+pack,al:al?al.split(" "):[],kind,shelf}}
+function mkRec(id,name,meal,cu,time,spicy,ings,steps){
+  const r={id,name,meal,cu,time,spicy:!!spicy,ings,steps,kcal:0,p:0,c:0,f:0,cost:0,al:new Set,kinds:new Set};
+  for(const[i,g]of r.ings){const I=ING[i];r.kcal+=I.kcal*g/100;r.p+=I.p*g/100;r.c+=I.c*g/100;r.f+=I.f*g/100;r.cost+=I.eur*g/1000;I.al.forEach(a=>r.al.add(a));if(I.kind)r.kinds.add(I.kind)}
+  recFlags(r);return r}
+function recFlags(r){const k=r.kinds;r.meat=k.has("pork")||k.has("beef")||k.has("poultry")||k.has("meat");r.fish=k.has("fish")||k.has("sea");r.animal=k.has("dairy")||k.has("egg")||k.has("honey");
+  r.vegan=!r.meat&&!r.fish&&!r.animal;r.veg=!r.meat&&!r.fish;r.hp=r.kcal>0&&r.p*4/r.kcal>=.25;r.lc=r.kcal>0&&r.c*4/r.kcal<=.3}
+const RX={},REC=RAW_REC.map(([id,name,meal,cu,time,spicy,ings,steps])=>RX[id]=mkRec(id,name,meal,cu,time,spicy,ings.split(" ").map(x=>{const[i,g]=x.split(":");return[i,+g]}),steps.split("|")));
+/* ---------- own ingredients and recipes (per account, shared by all its profiles) ---------- */
+const LIB={ing:{},rec:{}};
+function libApply(){
+  for(const id in ING)if(ING[id].custom){delete ING[id];delete EMO[id];delete UNIT[id]}
+  for(let i=REC.length-1;i>=0;i--)if(REC[i].custom)REC.splice(i,1);for(const id in RX)if(RX[id].custom)delete RX[id];
+  for(const[k,v]of Object.entries(LIB.ing)){if(!v||!v.name)continue;const id="c_"+k;
+    ING[id]={id,name:esc(String(v.name)),sk:esc(String(v.name)),cat:CAT[v.cat]?v.cat:"tr",kcal:+v.kcal||0,p:+v.p||0,c:+v.c||0,f:+v.f||0,eur:+v.eur||0,pack:Math.max(1,+v.pack||100),al:Array.isArray(v.al)?v.al.filter(a=>AL[a]):[],kind:v.kind||"",shelf:v.shelf==="f"?"f":"p",custom:true,deleted:!!v.deleted,created:v.created||0};
+    EMO[id]=v.emo||"🛒";if(v.unit==="ml")UNIT[id]="ml"}
+  for(const[k,v]of Object.entries(LIB.rec)){if(!v||!v.name)continue;const id="u_"+k,man=v.mode==="man";
+    const ings=man?[]:(v.ings||[]).filter(([i,g])=>ING[i]&&+g>0).map(([i,g])=>[i,+g]);
+    const r=mkRec(id,esc(String(v.name)),["b","s","m"].includes(v.meal)?v.meal:"m",CUIS[v.cu]?v.cu:"intl",Math.max(1,+v.time||20),v.spicy,ings,(v.steps||[]).map(String).filter(Boolean));
+    if(man){const m=v.man||{};Object.assign(r,{kcal:+m.kcal||0,p:+m.p||0,c:+m.c||0,f:+m.f||0,cost:+m.cost||0,al:new Set((m.al||[]).filter(a=>AL[a]))});
+      r.kinds=new Set(m.diet==="vegan"?[]:m.diet==="veg"?["dairy"]:m.diet==="pesc"?["fish"]:["pork"]);recFlags(r)}
+    Object.assign(r,{custom:true,mode:man?"man":"ing",emo:v.emo||"",noplan:v.plan===false,deleted:!!v.deleted,portions:+v.portions||1,created:v.created||0,src:k});
+    RX[id]=r;if(!r.deleted)REC.push(r)}}
+async function putLib(kind,k,val){LIB[kind][k]=val;libApply();render();
+  if(PM!=="db")return lsSave();try{await db.doc(ubase()+"/lib/"+kind+"/"+k).set(val)}catch(e){say("Zmenu sa nepodarilo uložiť. Skúste to znova.");console.warn(e)}}
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function dishPic(r){let top=r.ings.filter(([i])=>!MINOR.has(i)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([i])=>EMO[i]||"🍽️");let P=[[50,40,30],[33,64,24],[67,64,24]];if(r.emo||!top.length){top=[r.emo||"🍽️"];P=[[50,51,46]]}
+  return`<svg class="pic" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(r.name)}"><rect width="100" height="100" fill="var(--soft)"/><circle cx="50" cy="53" r="41" fill="var(--rim)"/><circle cx="50" cy="51" r="40" fill="var(--plate)"/><circle cx="50" cy="51" r="31" fill="none" stroke="var(--rim)" stroke-width="1.2"/>${top.map((e,i)=>`<text x="${P[i][0]}" y="${P[i][1]}" font-size="${P[i][2]}" text-anchor="middle" dominant-baseline="central">${e}</text>`).join("")}</svg>`}
+const ico=id=>`<span class="ico k-${ING[id].cat}" aria-hidden="true">${EMO[id]||"🛒"}</span>`;
+function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const eur=n=>{const v=(Math.round(n*100)/100).toFixed(2);return(LANG==="sk"?v.replace(".",","):v)+" €"};
+const fmt=(n,d=0)=>Number(n).toLocaleString(LOC,{maximumFractionDigits:d,minimumFractionDigits:d});
+const today=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Bratislava"});
+const D=iso=>new Date(iso+"T12:00:00Z");
+const addD=(iso,n)=>{const d=D(iso);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const dow=iso=>D(iso).getUTCDay();
+const DN=["nedeľa","pondelok","utorok","streda","štvrtok","piatok","sobota"],DA=["Ne","Po","Ut","St","Št","Pi","So"];
+const MN=["január","február","marec","apríl","máj","jún","júl","august","september","október","november","december"];
+const dm=iso=>+iso.slice(8)+". "+ +iso.slice(5,7)+".";
+const ym=iso=>iso.slice(0,7);
+const monthName=m=>MN[+m.slice(5)-1]+" "+m.slice(0,4);
+const nextMonth=m=>{let[y,mo]=m.split("-").map(Number);mo++;if(mo>12){mo=1;y++}return y+"-"+String(mo).padStart(2,"0")};
+const daysIn=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate();
+function monthDates(m){const t=today(),start=m===ym(t)?t:m+"-01",out=[];for(let d=start;ym(d)===m;d=addD(d,1))out.push(d);return out}
+function matches(item,key){const a=norm(item),b=norm(key);return a&&b&&(a===b||a.startsWith(b+" "))}
+function amt(id,g){const u=UNIT[id];if(u==="ks")return Math.max(1,Math.round(g/PIECE[id]))+" ks";const L=u==="ml";if(g>=1000)return fmt(g/1000,1)+(L?" l":" kg");return(g<30?Math.max(1,Math.round(g)):Math.round(g/10)*10)+(L?" ml":" g")}
+function packG(str,id){const m=norm(str).replace(",",".").match(/([\d.]+)\s*(kg|g|ml|l|ks)\b/);if(!m)return null;const n=+m[1];if(m[2]==="ks")return PIECE[id]?n*PIECE[id]:null;return n*({kg:1000,l:1000}[m[2]]||1)}
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- nutrition ---------- */
+function target(p,pf){
+  const w=+p.w,h=+p.h,a=+p.age,bmr=10*w+6.25*h-5*a+(p.sex==="m"?5:-161),tdee=bmr*(+p.act||1.375);
+  const adj={lose:-Math.min(500,tdee*.2),keep:0,muscle:250,gain:400}[p.goal]||0;
+  const kcal=Math.max(p.sex==="m"?1500:1200,Math.round((tdee+adj)/10)*10);
+  let pg=w*({lose:1.4,keep:1.1,muscle:1.8,gain:1.3}[p.goal]||1.1)+(pf.highprot?.3*w:0);pg=Math.min(pg,kcal*.3/4);
+  const fg=kcal*(pf.lowcarb?.4:.28)/9,cg=Math.max(0,(kcal-pg*4-fg*9)/4);
+  return{name:p.name,kcal,p:Math.round(pg),c:Math.round(cg),f:Math.round(fg),bmr:Math.round(bmr),tdee:Math.round(tdee)}}
+function shares(pf){const w={b:.22,s:.1,l:.33,o:.1,d:.25},on=SLOTS.filter(s=>s==="l"||s==="d"||(s==="b"&&pf.breakfast)||(s==="s"&&pf.snack)||(s==="o"&&olov(pf))),t=on.reduce((a,s)=>a+w[s],0),o={};on.forEach(s=>o[s]=w[s]/t);return o}
+const fac=(T,slot,r,sh)=>Math.min(2.2,Math.max(.5,T.kcal*(sh[slot]||0)/r.kcal));
+
+/* ---------- filters ---------- */
+function dislikeHit(r,keys){for(const k of keys||[]){const d=DISLIKE[k];if(!d)continue;if(r.ings.some(([i])=>d[1].includes(i)))return true;if(d[2]&&d[2].some(x=>r.kinds.has(x)))return true}return false}
+function dietOk(r,diet){if(diet==="pesc")return!r.meat;if(diet==="veg")return r.veg;if(diet==="vegan")return r.vegan;return true}
+function allowed(r,pf){return!r.noplan&&!r.deleted&&!(pf.allergens||[]).some(a=>r.al.has(a))&&dietOk(r,pf.diet)&&!dislikeHit(r,pf.dislikes)&&(r.meal!=="m"||r.time<=pf.maxTime)&&(pf.spicy||!r.spicy)}
+
+/* ---------- prices ---------- */
+function validOn(o,d){return Number(o.price)>0&&(!o.from||o.from<=d)&&(!o.to||o.to>=d)}
+function priceOf(id,date,stores){
+  const I=ING[id];let best={eurKg:I.eur,pack:I.pack,packPrice:I.eur*I.pack/1000,deal:null};
+  for(const o of Object.values(S.offers)){if(!stores.includes(o.store)||!validOn(o,date)||!matches(I.sk||I.name,o.key))continue;
+    const g=packG(o.pack,id);if(!g)continue;const n=Math.max(1,+o.min||1),pk=g*n,pp=o.price*n,kg=pp/(pk/1000);
+    if(kg<best.eurKg)best={eurKg:kg,pack:pk,packPrice:pp,deal:o}}
+  return best}
+function periodsOf(dates,every){const sizes=every<7?[4,3]:[7],out=[];let i=0,k=0;while(i<dates.length){const ds=dates.slice(i,i+sizes[k%sizes.length]);const last=out[out.length-1];if(last&&ds.length<3){last.dates.push(...ds);last.to=ds[ds.length-1]}else out.push({from:ds[0],to:ds[ds.length-1],dates:ds});i+=ds.length;k++}return out}
+
+/* ---------- planner: greedy, cost of extra packs + reuse of opened ones ---------- */
+function score(r,slot,pf,T,ctx){
+  let sc=0;if(pf.cuisines?.length&&!pf.cuisines.includes(r.cu))sc+=.45;
+  const tp=T.reduce((a,t)=>a+t.p*4/t.kcal,0)/T.length,rp=r.p*4/r.kcal;if(rp<tp)sc+=(tp-rp)*10;
+  if(pf.lowcarb){const rc=r.c*4/r.kcal;if(rc>.3)sc+=(rc-.3)*6}
+  if(pf.diet==="flex"&&r.meat)sc+=.6;if(pf.fitness&&!FIT.has(r.id))sc+=1.7;
+  if(ctx.gap<8)sc+=(8-ctx.gap)*.08;return sc}
+function generate(pf,dates,seed){
+  const R=rng(seed),sh=shares(pf),T=pf.people.map(p=>target(p,pf)),pool={b:[],m:[],s:[]};
+  REC.forEach(r=>{if(allowed(r,pf))pool[r.meal].push(r)});
+  const per=periodsOf(dates,pf.shopEvery),pOf={};per.forEach((p,i)=>p.dates.forEach(d=>pOf[d]=i));
+  const rem={},last={},days={};let cur=-1;for(const id in S.fridge)if(ING[id])rem[id]=stockG(id);
+  dates.forEach((date,i)=>{
+    if(pOf[date]!==cur){if(cur>=0)for(const id in rem)if(ING[id].shelf==="f")rem[id]=0;cur=pOf[date]}
+    const from=per[cur].from,e={},prev=days[dates[i-1]];
+    for(const slot of SLOTS){if(!(slot in sh))continue;
+      if(slot==="l"&&pf.leftovers&&prev&&prev.d){e.l=prev.d;e.lo=true;continue}
+      const two=slot==="d"&&pf.leftovers&&i<dates.length-1,list=pool[MEALOF[slot]];
+      let best=null,bs=Infinity;
+      for(const pass of[0,1]){for(const r of list){
+        if(Object.values(e).includes(r.id))continue;
+        const gap=last[r.id]===undefined?99:i-last[r.id];if(!pass&&gap<(r.meal==="m"?4:2))continue;
+        const mult=T.reduce((t,p)=>t+fac(p,slot,r,sh)+(two?fac(p,"l",r,sh):0),0);
+        let mc=0,full=0;for(const[id,g]of r.ings){const need=g*mult,pi=priceOf(id,from,pf.stores),have=rem[id]||0;full+=need/1000*pi.eurKg;if(need>have)mc+=Math.ceil((need-have)/pi.pack-1e-9)*pi.packPrice}
+        const sc=(.7*mc+.3*full)/(T.length*(two?2:1))+score(r,slot,pf,T,{gap})+R()*.5;
+        if(sc<bs){bs=sc;best=r}}if(best)break}
+      if(!best)continue;
+      const mult=T.reduce((t,p)=>t+fac(p,slot,best,sh)+(two?fac(p,"l",best,sh):0),0);
+      for(const[id,g]of best.ings){const need=g*mult,pi=priceOf(id,from,pf.stores),have=rem[id]||0;rem[id]=have+(need>have?Math.ceil((need-have)/pi.pack-1e-9)*pi.pack:0)-need}
+      last[best.id]=i;e[slot]=best.id}
+    days[date]=e});
+  return days}
+function fillSlots(plan,pf){const sh=shares(pf),t=today(),R=rng((plan.seed||1)+7),pool={},last={};let changed=false;
+  Object.keys(plan.days).sort().forEach((date,i)=>{const e=plan.days[date];
+    for(const s of SLOTS){if(!(s in sh))continue;if(e[s]&&RX[e[s]]){last[e[s]]=i;continue}if(s==="l"||s==="d"||date<t)continue;
+      const list=pool[s]||(pool[s]=REC.filter(r=>r.meal===MEALOF[s]&&allowed(r,pf)));let best=null,bs=Infinity;
+      for(const r of list){if(Object.values(e).includes(r.id))continue;const gap=last[r.id]===undefined?99:i-last[r.id],sc=r.cost+(gap<2?5:0)+R()*.6;if(sc<bs){bs=sc;best=r}}
+      if(best){e[s]=best.id;last[best.id]=i;changed=true}}});
+  return changed}
+let FILLED="";
+function alternatives(date,slot){
+  const pf=S.state.profile,T=pf.people.map(p=>target(p,pf)),plan=S.state.mealplan,dates=Object.keys(plan.days).sort(),i=dates.indexOf(date),e=plan.days[date];
+  const meal=MEALOF[slot];
+  return REC.filter(r=>r.meal===meal&&allowed(r,pf)&&r.id!==e[slot]).map(r=>{
+    let gap=99;for(let j=Math.max(0,i-7);j<Math.min(dates.length,i+8);j++){if(j===i)continue;const x=plan.days[dates[j]];if(x&&Object.values(x).includes(r.id))gap=Math.min(gap,Math.abs(i-j))}
+    return[r,r.cost+score(r,slot,pf,T,{gap})]}).sort((a,b)=>a[1]-b[1]).slice(0,6).map(x=>x[0])}
+
+/* ---------- shopping: needs per trip, whole packs, pantry carries over, fresh leftovers counted as waste ---------- */
+function cookMult(plan,date,s,T,sh){const e=plan.days[date],r=RX[e&&e[s]];if(!r||(s==="l"&&e.lo))return 0;
+  let m=T.reduce((t,p)=>t+fac(p,s,r,sh),0);const nx=plan.days[addD(date,1)];if(s==="d"&&nx&&nx.lo&&nx.l===r.id)m+=T.reduce((t,p)=>t+fac(p,"l",r,sh),0);return m}
+const stockG=id=>+(S.fridge[id]?.g)||0;
+function addStock(id,g){if(!ING[id])return;const v=Math.max(0,Math.round(stockG(id)+g));put("fridge",id,v>0?{g:v}:null)}
+function simulate(plan,pf){
+  const dates=Object.keys(plan.days).sort(),t=today(),T=pf.people.map(p=>target(p,pf)),sh=shares(pf),per=periodsOf(dates,pf.shopEvery).filter(p=>p.to>=t);
+  const needs=per.map(()=>({}));
+  per.forEach((p,P)=>p.dates.forEach(date=>{if(date<t)return;for(const s of SLOTS){if(S.eaten[date+"_"+s])continue;const m=cookMult(plan,date,s,T,sh);if(!m)continue;
+    for(const[ig,g]of (RX[plan.days[date][s]]?.ings||[]))needs[P][ig]=(needs[P][ig]||0)+g*m}}));
+  const froms=new Set(per.map(p=>p.from)),bought={};
+  for(const[k,v]of Object.entries(S.state.checks||{})){const[f,id]=k.split("|");if(froms.has(f))bought[id]=(bought[id]||0)+(+v||0)}
+  const run=stores=>{const rem={},sav={};let total=0,waste=0;for(const id in ING)rem[id]=Math.max(0,stockG(id)-(bought[id]||0));
+    const out=per.map((p,P)=>{const items=[];let cost=0,w=0;
+      for(const id of Object.keys(needs[P])){const need=needs[P][id],pi=priceOf(id,p.from,stores),I=ING[id],fresh=I.shelf==="f",have=fresh&&P>0?0:rem[id];
+        const packs=Math.max(0,Math.ceil((need-have)/pi.pack-1e-9)),left=have+packs*pi.pack-need;
+        if(fresh){if(P===0)rem[id]=0;w+=Math.min(left,packs*pi.pack)/1000*pi.eurKg}else rem[id]=left;
+        const c=packs*pi.packPrice;cost+=c;if(pi.deal&&packs)sav[pi.deal.store]=(sav[pi.deal.store]||0)+packs*(pi.pack/1000*I.eur-pi.packPrice);
+        items.push({id,need,packs,pack:pi.pack,packPrice:pi.packPrice,cost:c,deal:packs?pi.deal:null,have:Math.min(have,need)})}
+      total+=cost;waste+=w;return{...p,items,cost,waste:w}});
+    return{periods:out,total,waste,sav}};
+  const a=run(pf.stores),keep=Object.entries(a.sav).filter(x=>x[1]>=1).sort((x,y)=>y[1]-x[1]).slice(0,pf.maxStores||2).map(x=>x[0]);
+  const b=run(keep);b.stores=keep;b.dates=dates;b.T=T;b.sh=sh;return b}
+function buyToggle(id,on){const sim=simulate(S.state.mealplan,S.state.profile),P=sim.periods[UI.period];if(!P)return;
+  const x=P.items.find(i=>i.id===id),k=P.from+"|"+id,c={...(S.state.checks||{})};
+  if(on){const g=x?x.packs*x.pack:0;c[k]=g;addStock(id,g);toast(ING[id].name+" je doma v zásobách")}else{addStock(id,-(+c[k]||0));delete c[k]}
+  put("state","checks",c)}
+function eatToggle(date,s){const k=date+"_"+s,plan=S.state.mealplan,pf=S.state.profile;
+  if(S.eaten[k]){const u=S.eaten[k].used||{};for(const id in u)addStock(id,+u[id]||0);put("eaten",k,null);return}
+  const T=pf.people.map(p=>target(p,pf)),m=cookMult(plan,date,s,T,shares(pf)),r=RX[plan.days[date][s]],used={};if(!r)return;
+  if(m)for(const[id,g]of r.ings){const take=Math.min(stockG(id),g*m);if(take>0){used[id]=Math.round(take);addStock(id,-take)}}
+  put("eaten",k,{at:Date.now(),r:r.id,used});
+  toast(!m?"Zjedené, bol to zvyšok zo včera":Object.keys(used).length?"Zjedené. Suroviny sme odpísali zo zásob.":"Zjedené. V zásobách nebolo čo odpísať.")}
+function dayNutrition(e,T,sh){const out=T.map(()=>({kcal:0,p:0,c:0,f:0}));for(const s of SLOTS){const r=RX[e[s]];if(!r)continue;T.forEach((t,k)=>{const f=fac(t,s,r,sh);out[k].kcal+=r.kcal*f;out[k].p+=r.p*f;out[k].c+=r.c*f;out[k].f+=r.f*f})}return out}
+
+/* ---------- storage: saved profiles are private to each viewer (data/users/<id>/p_<pid>/...), deals (offers) are shared ---------- */
+const S={items:{},offers:{},state:{},fridge:{},eaten:{}},PCOLS=["state","fridge","eaten","items"];
+const UI={view:"domov",day:null,fq:"",fcat:"",week:null,person:0,period:0,f:{fit:false,q:"",meal:"m",diet:"",al:[],cu:[],time:999,hp:false,lc:false,mine:true,sort:"cost",own:false},ig:{q:"",cat:"",own:false,sort:"name"},sheet:null,lay:{rec:"grid",ing:"grid"}};
+try{Object.assign(UI.lay,JSON.parse(localStorage.getItem("st_lay"))||{})}catch(x){}
+const LAYI={grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',rows:'<rect x="4" y="4.5" width="4" height="4" rx="1"/><rect x="4" y="15.5" width="4" height="4" rx="1"/><path d="M11 6.5h9M11 17.5h9M11 12h9M4 12h4"/>'};
+const laySel=k=>`<div class="lays" role="group" aria-label="Zobrazenie">${[["grid","Mriežka"],["rows","Zoznam"]].map(([m,l])=>`<button type="button" class="ghost lay" data-lay="${k}:${m}" aria-pressed="${UI.lay[k]===m}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${LAYI[m]}</svg><span>${l}</span></button>`).join("")}</div>`;
+const PR={list:{},active:null};
+let db=null,uid=null,PM="local",sample=null,ready=false,unsubs=[],LS={profiles:{},active:null,data:{},offers:{},lib:{ing:{},rec:{}}};
+function lsLoad(){try{Object.assign(LS,JSON.parse(localStorage.getItem("nakupy3"))||{})}catch(e){}}
+function lsSave(){if(PM==="db")return;if(PR.active)LS.data[PR.active]={state:S.state,fridge:S.fridge,eaten:S.eaten,items:S.items};LS.profiles=PR.list;LS.active=PR.active;LS.lib=LIB;if(!db)LS.offers=S.offers;try{localStorage.setItem("nakupy3",JSON.stringify(LS))}catch(e){}}
+function say(t){$("status").textContent=t;$("status").hidden=!t}
+const ubase=()=>"data/users/"+uid,pbase=pid=>ubase()+"/p_"+pid;
+async function put(col,id,val){const shared=col==="offers";if(!shared&&!PR.active)return;
+  if(val===null)delete S[col][id];else S[col][id]=val;render();
+  if(shared?!db:PM!=="db"){lsSave();return}
+  try{const ref=db.doc((shared?"offers":pbase(PR.active)+"/"+col)+"/"+id);val===null?await ref.delete():await ref.set(val)}
+  catch(e){say(shared?"Akciu sa nepodarilo uložiť.":"Zmenu sa nepodarilo uložiť. Skúste to znova.");console.warn(e)}}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const byCreated=(a,b)=>(PR.list[a].created||0)-(PR.list[b].created||0);
+async function saveMeta(){if(PM!=="db")return lsSave();try{await db.doc(ubase()+"/meta").set({active:PR.active})}catch(e){console.warn(e)}}
+async function setProfileDoc(pid,v){PR.list[pid]=v;render();if(PM!=="db")return lsSave();try{await db.doc(pbase(pid)).set(v)}catch(e){say("Profil sa nepodarilo uložiť.");console.warn(e)}}
+function attach(pid){
+  unsubs.forEach(u=>u());unsubs=[];PR.active=pid||null;for(const c of PCOLS)S[c]={};UI.week=null;UI.period=0;UI.day=null;UI.person=0;
+  if(!pid||PM!=="db"){const d=pid&&LS.data[pid]||{};for(const c of PCOLS)S[c]=d[c]||{};ready=true;lsSave();render();return}
+  ready=false;say("Načítavam profil…");render();
+  const seen=new Set,timer=setTimeout(()=>say("Údaje sa zatiaľ nedajú načítať. Skontrolujte pripojenie."),10000);
+  for(const c of PCOLS)unsubs.push(db.collection(pbase(pid)+"/"+c).onSnapshot(q=>{if(PR.active!==pid)return;
+    S[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));if(!q.metadata.fromCache)seen.add(c);
+    if(seen.size===PCOLS.length&&!ready){ready=true;clearTimeout(timer);say("")}if(ready)render()},
+    ()=>{clearTimeout(timer);say("Údaje profilu sa nepodarilo načítať.")}))}
+async function createProfile(name,sum,extra={}){const pid=newId();await setProfileDoc(pid,{name,sum,created:Date.now(),...extra});attach(pid);await saveMeta();return pid}
+const DEMO_FRIDGE=[["vaj",550],["mli",1000],["ryz",1000],["zem",2000],["cib",1000],["mas",250],["ces",500],["muk",1000],["jab",1000]];
+async function startDemo(){if(W.saving)return;const ex=Object.keys(PR.list).find(k=>PR.list[k].demo);if(ex){$("wiz").hidden=true;W.d=null;await switchProfile(ex);UI.view="plan";return render()}
+  const d={people:[{name:"Jana",sex:"z",age:38,h:168,w:68,act:1.375,goal:"keep"},{name:"Peter",sex:"m",age:40,h:182,w:88,act:1.55,goal:"muscle"}],
+    diet:"all",highprot:false,lowcarb:false,fitness:false,allergens:[],dislikes:[],cuisines:[],spicy:true,maxTime:45,breakfast:true,snack:true,olovrant:true,leftovers:true,
+    budget:150,stores:STORES.slice(),maxStores:2,shopEvery:7,month:"this"};
+  closeSheet();$("wiz").hidden=true;W.d=null;W.saving=true;
+  await createProfile("Ukážka",sumOf(d),{demo:true});
+  for(const[id,g]of DEMO_FRIDGE)put("fridge",id,{g});
+  await put("state","profile",d);const m=ym(today());makePlan(monthDates(m).length<7?nextMonth(m):m);
+  W.saving=false;UI.view="plan";UI.week=null;render();toast("Ukážkový profil je hotový")}
+async function switchProfile(pid){if(!PR.list[pid])return;closeSheet();if(pid!==PR.active){attach(pid);await saveMeta()}UI.view="domov";render();toast("Profil: "+PR.list[pid].name)}
+async function deleteProfile(pid){const name=PR.list[pid]?.name||"";
+  if(PM==="db"&&db.deleteTree){try{await db.deleteTree(pbase(pid))}catch(e){console.warn(e)}}else if(PM==="db"){for(const c of PCOLS){try{const q=await db.collection(pbase(pid)+"/"+c).get();for(const d of q.docs)await db.doc(pbase(pid)+"/"+c+"/"+d.id).delete()}catch(e){console.warn(e)}}
+    try{await db.doc(pbase(pid)).delete()}catch(e){console.warn(e)}}
+  delete PR.list[pid];delete LS.data[pid];
+  if(PR.active===pid){attach(Object.keys(PR.list).sort(byCreated)[0]||null);await saveMeta()}else lsSave();
+  if(!PR.active)closeSheet();else if(UI.sheet)UI.sheet.del=null;render();toast("Profil „"+name+"“ je zmazaný")}
+const sumOf=d=>d.people.map(p=>p.name).join(", ")+" · "+DIETS[d.diet][0]+(d.fitness?" · fitness":"");
+
+/* ---------- views ---------- */
+const ICONS={domov:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',dennik:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',chladnicka:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9 6.5v1.5M9 13v3"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',nakup:'<path d="M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01"/>',recepty:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',ciele:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+const VIEWS={domov:"Dashboard",chladnicka:"Zásoby",nakup:"Nákup",plan:"Jedálniček",dennik:"Denný tracker",recepty:"Recepty",ingrediencie:"Ingrediencie",ciele:"Profil",nastavenia:"Nastavenia"};
+const MAINV=["domov","chladnicka","nakup","plan","dennik"];
+Object.assign(ICONS,{ingrediencie:'<path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15zM5 19l8-8"/>',nastavenia:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'});
+function nav(){$("nav").innerHTML=`<div class="brand"><button type="button" class="brandbtn" data-go="domov" aria-label="Meal Prep Assistant – Dashboard"><span class="lockup">${logoMark(84)}${WM}</span></button></div>`+Object.entries(VIEWS).map(([k,v])=>`<button data-go="${k}" class="${MAINV.includes(k)?"":"nx"}" ${UI.view===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${k==="dennik"?`<span class="lg">${v}</span><span class="sh">Tracker</span>`:v}</button>`).join("")
+  +`<button class="more" data-a="more" ${MAINV.includes(UI.view)?"":'aria-current="page"'}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.more}</svg>Viac</button>`}
+const MACI={kcal:['<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.3 3 2.5 3 0-3-1-5 0-8z"/>',"Kalórie"," kcal","var(--kcal)"],"B g":['<path d="M8.5 4.2c2.4-1.6 5.6-1.2 7.3.9 2.7.4 4.6 3 3.9 5.7-.4 1.6.5 3.4-.4 5.4-1.3 2.8-4.5 4-7.2 3.1-2.3 1.7-5.7.9-7-1.6C3.6 16.4 3 13.3 4.3 10.9c.1-3 1.8-5.6 4.2-6.7z"/><circle cx="11.5" cy="12" r="3.3" fill="currentColor" stroke="none"/>',"Bielkoviny"," g"],"S g":['<path d="M6 20.5V11.6A4 4 0 0 1 8 4h8a4 4 0 0 1 2 7.6v8.9z"/><path d="M9.5 11.5h.01M14.5 11.5h.01M12 15.5h.01"/>',"Sacharidy"," g"],"T g":['<path d="M12 2.5c-2.5 0-4 3-4.8 6.5C6.4 12.5 5 14.4 5 16.5a7 7 0 0 0 14 0c0-2.1-1.4-4-2.2-7.5C16 5.5 14.5 2.5 12 2.5z"/><circle cx="12" cy="16.2" r="2.9" fill="currentColor" stroke="none"/>',"Tuky"," g"]};
+function bar(label,v,t,color){const pc=t?v/t*100:0,m=MACI[label];const lb=m?`<span class="bl"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true" style="color:${m[3]||color}">${m[0]}</svg><span>${m[1]}</span></span>`:`<span>${label}</span>`;return`<div class="bar ${pc>115?"over":""}"><small>${lb}<span class="num">${fmt(v)}/${fmt(t)}${m?m[2]:""}</span></small><div class="track"><i style="width:${Math.min(100,pc)}%;background:${m&&m[3]||color}"></i></div></div>`}
+function split(r){const k=r.p*4+r.c*4+r.f*9;return`<div class="split" aria-hidden="true"><i style="width:${r.p*4/k*100}%"></i><i style="width:${r.c*4/k*100}%"></i><i style="width:${r.f*9/k*100}%"></i></div>`}
+const LEG=`<div class="legend"><span style="--c:var(--pro)">Bielkoviny</span><span style="--c:var(--carb)">Sacharidy</span><span style="--c:var(--fat)">Tuky</span></div>`;
+function rtags(r){const t=FIT.has(r.id)?["Fitness"]:[];if(r.custom)t.unshift("Vlastný recept");if(r.vegan)t.push("Vegánske");else if(r.veg)t.push("Vegetariánske");if(!r.al.has("G"))t.push("Bez lepku");if(!r.al.has("M"))t.push("Bez laktózy");if(r.hp)t.push("Veľa bielkovín");if(r.lc)t.push("Málo sacharidov");if(r.spicy)t.push("Pikantné");return t}
+
+function viewPlan(sim){
+  const pf=S.state.profile,plan=S.state.mealplan,v=$("v-plan");
+  if(!plan){v.innerHTML=`<div class="card pad stack"><h2>Ešte nemáte jedálniček</h2><p class="muted">Vytvorte ho podľa vašich nastavení. Trvá to pár sekúnd.</p><div><button class="btn" data-a="gen">Vytvoriť jedálniček</button></div></div>`;return}
+  const dates=sim.dates,T=sim.T,days=dates.length,ppl=pf.people.length;
+  const rd=dates.filter(x=>x>=today()).length||1,budget=pf.budget*ppl*rd/daysIn(plan.month),over=sim.total>budget;
+  const weeks=[];dates.forEach(d=>{const k=addD(d,-((dow(d)+6)%7));let w=weeks.find(x=>x.k===k);if(!w)weeks.push(w={k,d:[]});w.d.push(d)});
+  if(UI.week===null||UI.week>=weeks.length){const t=today();UI.week=Math.max(0,weeks.findIndex(w=>w.d.includes(t)))}
+  const P=Math.min(UI.person,T.length-1),t=T[P];
+  let h=`<div class="stats"><div class="stat"><small>Obdobie</small><b>${dm(dates[0])}–${dm(dates[dates.length-1])}</b><small>${days} dní · ${ppl} ${ppl===1?"osoba":ppl<5?"osoby":"osôb"}</small></div>
+  <div class="stat ${over?"warn":""}"><small>Zostáva nakúpiť</small><b>${eur(sim.total)}</b><small>rozpočet na ${rd} dní ${eur(budget)}</small></div>
+  <div class="stat"><small>Na osobu a deň</small><b>${eur(sim.total/rd/ppl)}</b><small>${pf.leftovers?"varíte raz denne":"varíte dvakrát denne"}</small></div>
+  <div class="stat"><small>Nevyužité čerstvé suroviny</small><b>${eur(sim.waste)}</b><small>zvyšky z balení, mäso sa dá zamraziť</small></div></div>`;
+  if(over)h+=`<p class="card pad" style="margin-top:12px">Plán je o ${eur(sim.total-budget)} nad rozpočtom. Vytvorte nový jedálniček alebo v preferenciách povoľte viac obchodov či kuchýň.</p>`;
+  h+=`<div class="row" style="justify-content:space-between;margin:20px 0 10px"><div class="seg" role="group" aria-label="Týždeň">${weeks.map((w,i)=>`<button class="chip" data-week="${i}" aria-pressed="${i===UI.week}">${dm(w.d[0])}–${dm(w.d[w.d.length-1])}</button>`).join("")}</div>
+  ${T.length>1?`<div class="seg" role="group" aria-label="Osoba">${T.map((x,i)=>`<button class="chip" data-person="${i}" aria-pressed="${i===P}">${esc(x.name)}</button>`).join("")}</div>`:""}</div>`;
+  h+=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))">`;
+  for(const d of weeks[UI.week].d){const e=plan.days[d],n=dayNutrition(e,T,sim.sh)[P],nx=plan.days[addD(d,1)];
+    h+=`<article class="card day ${d===today()?"today":""}"><div class="date">${DA[dow(d)]}<b>${+d.slice(8)}</b><small style="color:inherit">${MN[+d.slice(5,7)-1].slice(0,3)}</small></div><div class="meals">`;
+    for(const s of SLOTS){if(!(s in sim.sh))continue;const r=RX[e[s]];
+      h+=r?`<button class="meal" data-open="${r.id}" data-date="${d}" data-slot="${s}"><span class="thumb">${dishPic(r)}</span><span class="mn"><span class="sl">${SLN[s]}${S.eaten[d+"_"+s]?' · <span class="ate">✓ zjedené</span>':""}</span>${r.name}${s==="l"&&e.lo?` <span class="tag">zo včera</span>`:""}${s==="d"&&nx&&nx.lo&&nx.l===r.id?` <span class="tag w">aj na zajtra</span>`:""}</span><span class="kc num">${fmt(r.kcal*fac(t,s,r,sim.sh))} kcal</span></button>`
+        :`<div class="meal"><span class="sl">${SLN[s]}</span><span class="mn muted">Žiadny recept nevyhovuje filtrom</span></div>`}
+    h+=`<div class="bars">${bar("kcal",n.kcal,t.kcal,"var(--acc)")}${bar("B g",n.p,t.p,"var(--pro)")}${bar("S g",n.c,t.c,"var(--carb)")}${bar("T g",n.f,t.f,"var(--fat)")}</div></div></article>`}
+  v.innerHTML=h+`</div>`}
+
+function viewNakup(sim){
+  const v=$("v-nakup"),pf=S.state.profile;
+  if(!sim){v.innerHTML=`<p class="card pad">Nákupný zoznam vznikne z jedálnička.</p>`;return}
+  if(!sim.periods.length){v.innerHTML=`<p class="card pad">Tento jedálniček sa už skončil. Nový vytvoríte v časti Ciele.</p>`;return}
+  if(UI.period>=sim.periods.length)UI.period=0;
+  const P=sim.periods[UI.period],checks=S.state.checks||{},key=id=>P.from+"|"+id;
+  const buy=P.items.filter(x=>x.packs>0),home=P.items.filter(x=>!x.packs);
+  const byStore={};buy.forEach(x=>{const k=x.deal?x.deal.store:"";(byStore[k]=byStore[k]||[]).push(x)});
+  const row=x=>{const I=ING[x.id],done=!!checks[key(x.id)];return`<div class="item ${done?"done":""}"><input type="checkbox" data-chk="${x.id}" ${done?"checked":""} aria-label="Kúpené: ${I.name}">${ico(x.id)}<div class="t"><b>${I.name}</b><small>${x.packs} × ${amt(x.id,x.pack/(x.deal?Math.max(1,+x.deal.min||1):1))}${x.deal&&+x.deal.min>1?" (akcia od "+esc(x.deal.min)+" ks)":""} · potrebné ${amt(x.id,x.need)}${x.have>0?" · doma "+amt(x.id,x.have):""}${x.deal?` · ${esc(x.deal.product||"")}${x.deal.card?" · "+esc(x.deal.card):""} · do ${dm(x.deal.to)}`:""}</small></div><span class="cost ${x.deal?"price":""}">${eur(x.cost)}</span></div>`};
+  const sorted=a=>a.slice().sort((x,y)=>Object.keys(CAT).indexOf(ING[x.id].cat)-Object.keys(CAT).indexOf(ING[y.id].cat)||ING[x.id].name.localeCompare(ING[y.id].name,"sk"));
+  const left=buy.filter(x=>!checks[key(x.id)]).length;
+  let h=`<div class="seg" role="group" aria-label="Nákup">${sim.periods.map((p,i)=>`<button class="chip" data-period="${i}" aria-pressed="${i===UI.period}">${i+1}. nákup · ${dm(p.from)}</button>`).join("")}</div>
+  <div class="stats" style="margin:14px 0"><div class="stat"><small>Na dni</small><b>${dm(P.from)}–${dm(P.to)}</b></div><div class="stat"><small>Cena nákupu</small><b>${eur(P.cost)}</b></div><div class="stat"><small>Zostáva kúpiť</small><b>${left} z ${buy.length}</b></div><div class="stat"><small>Celý mesiac</small><b>${eur(sim.total)}</b></div></div><div class="stack">`;
+  for(const st of sim.stores){const a=byStore[st];if(!a)continue;h+=`<div class="card"><div class="ghd"><span class="badge">${esc(st[0])}</span><h3>${esc(st)} · akcie</h3><span class="cost num">${eur(a.reduce((t,x)=>t+x.cost,0))}</span></div><div class="gbody">${sorted(a).map(row).join("")}</div></div>`}
+  const rest=byStore[""]||[];
+  if(rest.length){h+=`<div class="card"><div class="ghd"><span class="badge">✓</span><h3>${sim.stores.length?"Ostatné, v ktoromkoľvek obchode":"Nákup"}</h3><span class="cost num">${eur(rest.reduce((t,x)=>t+x.cost,0))}</span></div><div class="gbody">`;
+    let cat="";for(const x of sorted(rest)){const c=ING[x.id].cat;if(c!==cat){cat=c;h+=`<div class="eyebrow" style="padding-top:14px">${CAT[c]}</div>`}h+=row(x)}h+=`</div></div>`}
+  if(home.length)h+=`<div class="card pad"><h3>Máte doma, netreba kupovať</h3><p class="muted" style="margin:6px 0 0">${sorted(home).map(x=>ING[x.id].name+" ("+amt(x.id,x.need)+")").join(", ")}</p></div>`;
+  const ex=Object.entries(S.items).map(([id,v])=>({id,...v})).sort((a,b)=>a.done-b.done||a.at-b.at);
+  h+=`<div class="card"><div class="ghd"><span class="badge">+</span><h3>Ďalšie veci</h3></div><div class="gbody">${ex.map(i=>`<div class="item ${i.done?"done":""}"><input type="checkbox" data-ex="${esc(i.id)}" ${i.done?"checked":""} aria-label="Kúpené"><div class="t"><b>${esc(i.name)}</b>${i.qty>1?`<small>${esc(i.qty)} ks</small>`:""}</div><button class="link" data-del="${esc(i.id)}" aria-label="Odstrániť">Odstrániť</button></div>`).join("")}
+  <form id="addx" style="padding:12px 0 16px"><input id="xname" class="grow" placeholder="Napr. toaletný papier" aria-label="Ďalšia vec"><button class="btn">Pridať</button></form></div></div>`;
+  const off=Object.entries(S.offers).filter(([,o])=>validOn(o,today())).sort((a,b)=>norm(a[1].key).localeCompare(norm(b[1].key)));
+  h+=`<details class="card"><summary>Akcie z letákov (${off.length})</summary><div class="gbody stack" style="padding-bottom:16px">
+  <p class="muted" style="margin:0">Platné akcie z vybraných obchodov sa započítajú do ceny automaticky. Ostatné ceny sú orientačné.</p>
+  ${sample?`<div><button class="btn" id="find">Vyhľadať akcie pre tento nákup</button> <button class="ghost" id="stop" hidden>Zastaviť</button></div>`:""}<p id="findmsg" class="muted" role="status" style="margin:0"></p>
+  <div>${off.map(([id,o])=>`<div class="item"><div class="t"><b>${esc(o.product||o.key)} ${esc(o.pack)}</b><small>${esc(o.store)} · do ${o.to?dm(o.to):"?"}${o.card?" · "+esc(o.card):""}${/^https:\/\//.test(o.url||"")?` · <a href="${esc(o.url)}" target="_blank" rel="noopener">zdroj</a>`:""}</small></div><span class="cost price">${eur(+o.price)}</span><button class="link" data-off="${esc(id)}">Odstrániť</button></div>`).join("")||`<p class="muted">Žiadne platné akcie.</p>`}</div>
+  <form id="addoffer"><select id="o-key" class="grow" aria-label="Surovina">${Object.values(ING).sort((a,b)=>a.name.localeCompare(b.name,"sk")).map(I=>`<option value="${I.sk||I.name}">${I.name}</option>`).join("")}</select>
+  <select id="o-store" aria-label="Obchod">${STORES.map(s=>`<option>${s}</option>`).join("")}</select><input id="o-price" inputmode="decimal" placeholder="Cena €" style="width:110px" required aria-label="Cena"><input id="o-pack" placeholder="Balenie, napr. 250 g" class="grow" required aria-label="Balenie"><label class="lbl">Platí do<input id="o-to" type="date" required></label><button class="btn">Uložiť akciu</button></form></div></details></div>`;
+  v.innerHTML=h}
+
+function recipeList(){
+  const f=UI.f,pf=S.state.profile;let list=REC.filter(r=>(!f.own||r.custom)&&(!f.fit||FIT.has(r.id))&&(!f.meal||r.meal===f.meal)&&(!f.q||norm(r.name).includes(norm(f.q)))&&(!f.diet||dietOk(r,f.diet))&&!f.al.some(a=>r.al.has(a))&&(!f.cu.length||f.cu.includes(r.cu))&&r.time<=f.time&&(!f.hp||r.hp)&&(!f.lc||r.lc)&&(!f.mine||!pf||allowed({...r,noplan:false},pf)));
+  const by={cost:r=>r.cost,p:r=>-r.p/r.kcal,kcal:r=>r.kcal,time:r=>r.time}[f.sort];list.sort((a,b)=>by(a)-by(b));return list}
+function viewRecepty(){
+  const v=$("v-recepty"),f=UI.f;
+  if(!v.dataset.built){v.dataset.built=1;
+    const c=(g,val,l)=>`<button class="chip" data-f="${g}" data-v="${val}">${l}</button>`,fi=p=>`<svg class="mi" viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;color:var(--acc)">${p}</svg>`;
+    v.innerHTML=`<div class="seg" role="group" aria-label="Sekcia receptov" style="margin-bottom:12px"><button class="chip" data-fit="0">Všetky</button><button class="chip" data-fit="1">💪 Fitness a kulturistika</button><button class="chip" data-own="1">⭐ Moje recepty</button></div><div id="fitintro" class="card pad" style="margin-bottom:14px" hidden><h3>Fitness a kulturistika</h3><p class="muted" style="margin:6px 0 0">Jedlá s veľa bielkovinami, odmeranými prílohami a menej tukom. Hodia sa na budovanie svalov aj na chudnutie. Nájdete tu aj shaky a desiaty pred tréningom a po ňom. V jedálničku sa porcie prepočítajú podľa cieľa každého človeka.</p></div><div class="card pad filters"><div class="row"><input id="fq" class="grow" type="search" placeholder="Hľadať recept" aria-label="Hľadať recept" style="flex:1 1 200px"><select id="fsort" aria-label="Zoradiť"><option value="cost">Najlacnejšie</option><option value="p">Najviac bielkovín</option><option value="kcal">Najmenej kalórií</option><option value="time">Najrýchlejšie</option></select><span id="rlay"></span></div><details id="fdet"><summary>Filtre <span id="fcount" class="tag"></span></summary><div class="filters" style="margin-top:12px">
+    <div><label>${fi('<path d="M6 3v7a2 2 0 0 0 2 2v9M8 3v6M10 3v7a2 2 0 0 1-2 2M18 21V3c-2.2 1.2-3.5 4-3.5 8.5H18"/>')}Jedlo</label><div class="chips">${c("meal","b","Raňajky")}${c("meal","s","Desiata a olovrant")}${c("meal","m","Obed a večera")}</div></div>
+    <div><label>${fi('<path d="M5 20c-.5-9 5.5-15 15-15 .5 9.5-5.5 15.5-15 15z"/><path d="M5 20l8-8"/>')}Strava</label><div class="chips">${c("diet","veg","Vegetariánske")}${c("diet","vegan","Vegánske")}${c("diet","pesc","Bez mäsa, s rybami")}${c("hp","1","Veľa bielkovín")}${c("lc","1","Málo sacharidov")}</div></div>
+    <div><label>${fi('<path d="M12 3l7 3v5c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V6z"/><path d="M9 12l2 2 4-4"/>')}Bez alergénu</label><div class="chips">${Object.entries(AL).map(([k,l])=>c("al",k,"Bez: "+l.toLowerCase())).join("")}</div></div>
+    <div><label>${fi('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9"/>')}Kuchyňa</label><div class="chips">${Object.entries(CUIS).map(([k,l])=>c("cu",k,l)).join("")}</div></div>
+    <div><label>${fi('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/>')}Čas prípravy</label><div class="chips">${c("time","20","Do 20 min")}${c("time","30","Do 30 min")}${c("time","45","Do 45 min")}</div></div>
+    <div class="row">${c("mine","1","Len recepty podľa môjho profilu")}</div></div></details></div><p id="rcount" class="muted"></p>${LEG}<div id="rlist" class="grid" style="margin-top:12px"></div>`}
+  v.querySelectorAll("[data-f]").forEach(b=>{const g=b.dataset.f,x=b.dataset.v,on=Array.isArray(f[g])?f[g].includes(x):typeof f[g]==="boolean"?f[g]:String(f[g])===x;b.setAttribute("aria-pressed",on)});
+  v.querySelectorAll("[data-fit]").forEach(b=>b.setAttribute("aria-pressed",String(!f.own&&f.fit===(b.dataset.fit==="1"))));v.querySelector("[data-own]").setAttribute("aria-pressed",String(f.own));$("fitintro").hidden=!f.fit;$("fcount").textContent=(f.meal?1:0)+(f.diet?1:0)+f.al.length+f.cu.length+(f.time<999?1:0)+(f.hp?1:0)+(f.lc?1:0)+(f.mine?1:0)+" aktívne";
+  $("rlay").innerHTML=laySel("rec");const rows=UI.lay.rec==="rows";$("rlist").className=rows?"rowlist":"grid";
+  const list=recipeList(),n=list.length;$("rcount").textContent=n+(n===1?" recept":n>1&&n<5?" recepty":" receptov");
+  $("rlist").innerHTML=list.map(r=>rows?`<button class="card rrow" data-open="${r.id}"><span class="rth">${dishPic(r)}</span><span class="rt"><span class="eyebrow">${{b:"Raňajky",m:"Hlavné jedlo",s:"Desiata a olovrant"}[r.meal]} · ${r.time} min</span><b>${r.name}</b><span class="num rm">${fmt(r.kcal)} kcal · B ${fmt(r.p)} g · S ${fmt(r.c)} g · T ${fmt(r.f)} g</span></span><span class="rr num"><b>${eur(r.cost)}</b><small>za porciu</small></span></button>`:`<button class="card rc" data-open="${r.id}">${dishPic(r)}<span class="eyebrow">${{b:"Raňajky",m:"Hlavné jedlo",s:"Desiata a olovrant"}[r.meal]} · ${CUIS[r.cu]} · ${r.time} min</span><h3>${r.name}</h3>${split(r)}<span class="num"><b>${fmt(r.kcal)} kcal</b> · B ${fmt(r.p)} g · S ${fmt(r.c)} g · T ${fmt(r.f)} g</span><span class="row" style="gap:6px">${rtags(r).map(t=>`<span class="tag${t==="Fitness"?" fit":""}">${t}</span>`).join("")}</span><span class="muted">${eur(r.cost)} za porciu</span></button>`).join("")||(f.own?`<div class="card pad stack"><p style="margin:0">Zatiaľ nemáte vlastný recept. Zložte ho z ingrediencií alebo zadajte hodnoty ručne.</p><div><button class="btn" data-a="newrec">+ Nový recept</button></div></div>`:`<p class="card pad">Žiadny recept nevyhovuje filtrom.</p>`)}
+
+function donut(t){const k=[t.p*4,t.c*4,t.f*9],sum=k.reduce((a,b)=>a+b),C=2*Math.PI*42;let o=0;
+  return`<svg viewBox="0 0 120 120" width="130" height="130" role="img" aria-label="Rozdelenie makroživín">${k.map((v,i)=>{const len=v/sum*C,s=`<circle cx="60" cy="60" r="42" fill="none" stroke="var(${["--pro","--carb","--fat"][i]})" stroke-width="16" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-o}" transform="rotate(-90 60 60)"/>`;o+=len;return s}).join("")}<text x="60" y="58" text-anchor="middle" font-size="20" font-weight="800" fill="var(--fg)">${fmt(t.kcal)}</text><text x="60" y="76" text-anchor="middle" font-size="11" fill="var(--mut)">kcal/deň</text></svg>`}
+function viewCiele(sim){
+  const pf=S.state.profile,v=$("v-ciele"),T=pf.people.map(p=>target(p,pf));
+  const avg=T.map(()=>({kcal:0,p:0}));if(sim){sim.dates.forEach(d=>dayNutrition(S.state.mealplan.days[d],T,sim.sh).forEach((n,k)=>{avg[k].kcal+=n.kcal/sim.dates.length;avg[k].p+=n.p/sim.dates.length}))}
+  let h=profileCard()+`<div class="grid">`+T.map((t,i)=>{const p=pf.people[i];return`<article class="card pad stack"><div><div class="eyebrow">${GOALS[p.goal][0]}</div><h2>${esc(t.name)}</h2></div><div class="row" style="flex-wrap:nowrap">${donut(t)}<div class="num" style="min-width:0">${[["Bielkoviny",t.p,"--pro"],["Sacharidy",t.c,"--carb"],["Tuky",t.f,"--fat"]].map(([l,g,c])=>`<div class="legend"><span style="--c:var(${c})">${l}</span></div><b>${g} g</b>`).join("")}</div></div>
+  <small>Bazálny metabolizmus ${fmt(t.bmr)} kcal · výdaj s pohybom ${fmt(t.tdee)} kcal</small>${sim?`<small>Plán v priemere: <b>${fmt(avg[i].kcal)} kcal</b> a <b>${fmt(avg[i].p)} g bielkovín</b> denne</small>`:""}</article>`}).join("")+`</div>`;
+  const chips=[DIETS[pf.diet][0],...(pf.highprot?["Viac bielkovín"]:[]),...(pf.lowcarb?["Málo sacharidov"]:[]),...(pf.fitness?["Fitness jedlá"]:[]),...pf.allergens.map(a=>"Bez: "+AL[a].toLowerCase()),...pf.dislikes.map(d=>"Nejem: "+DISLIKE[d][0].toLowerCase()),...(pf.cuisines.length?pf.cuisines.map(c=>CUIS[c]):["Všetky kuchyne"]),pf.maxTime<999?"Do "+pf.maxTime+" min":"Bez časového limitu",...(pf.spicy?[]:["Nepikantné"]),pf.leftovers?"Varíme na 2 dni":"Varíme každý deň",`Rozpočet ${eur(pf.budget)}/osoba/mesiac`,pf.shopEvery<7?"Nákup 2× týždenne":"Nákup raz týždenne",...pf.stores];
+  h+=`<div class="card pad stack" style="margin-top:14px"><h2>Vaše preferencie</h2><div class="chips">${chips.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</div><div class="row"><button class="btn" data-a="wiz">Upraviť preferencie</button><button class="ghost" data-a="gen">Vytvoriť nový jedálniček</button>${S.state.mealplan?`<button class="ghost" data-a="gennext">Jedálniček na ${monthName(nextMonth(S.state.mealplan.month))}</button>`:""}</div>
+  <p class="muted" style="margin:0">Ciele sú výpočet podľa rovnice Mifflin-St Jeor a slúžia na orientáciu. Pri zdravotných ťažkostiach, tehotenstve alebo u detí sa poraďte s lekárom alebo nutričným terapeutom.</p></div>`;
+  v.innerHTML=h}
+
+function viewDennik(sim){
+  const v=$("v-dennik"),plan=S.state.mealplan;
+  if(!sim){v.innerHTML=`<div class="card pad stack"><h2>Ešte nemáte jedálniček</h2><p class="muted">Najprv ho vytvorte, potom tu budete odškrtávať, čo ste zjedli.</p><div><button class="btn" data-a="gen">Vytvoriť jedálniček</button></div></div>`;return}
+  const dates=sim.dates,d=UI.day&&plan.days[UI.day]?UI.day:plan.days[today()]?today():dates[0];UI.day=d;
+  const i=dates.indexOf(d),e=plan.days[d],T=sim.T,P=Math.min(UI.person,T.length-1),t=T[P],nx=plan.days[addD(d,1)];
+  const slots=SLOTS.filter(s=>s in sim.sh&&RX[e[s]]),eat={kcal:0,p:0,c:0,f:0};
+  for(const s of slots){if(!S.eaten[d+"_"+s])continue;const r=RX[e[s]],f=fac(t,s,r,sim.sh);eat.kcal+=r.kcal*f;eat.p+=r.p*f;eat.c+=r.c*f;eat.f+=r.f*f}
+  const done=slots.filter(s=>S.eaten[d+"_"+s]).length;
+  let h=`<div class="daynav"><button class="ghost" data-day="${dates[i-1]||""}" ${i>0?"":"disabled"} aria-label="Predchádzajúci deň">‹</button><b>${d===today()?"Dnes · ":""}${DN[dow(d)]} ${dm(d)}</b><button class="ghost" data-day="${dates[i+1]||""}" ${i<dates.length-1?"":"disabled"} aria-label="Nasledujúci deň">›</button></div>`;
+  if(T.length>1)h+=`<div class="seg" role="group" aria-label="Osoba" style="margin-bottom:12px">${T.map((x,k)=>`<button class="chip" data-person="${k}" aria-pressed="${k===P}">${esc(x.name)}</button>`).join("")}</div>`;
+  h+=`<div class="card pad"><div class="row" style="justify-content:space-between"><h3>${esc(t.name)}: zjedené ${done} z ${slots.length} jedál</h3>${d!==today()&&plan.days[today()]?`<button class="link" data-day="${today()}">Na dnešok</button>`:""}</div>
+  <div class="bars">${bar("kcal",eat.kcal,t.kcal,"var(--acc)")}${bar("B g",eat.p,t.p,"var(--pro)")}${bar("S g",eat.c,t.c,"var(--carb)")}${bar("T g",eat.f,t.f,"var(--fat)")}</div></div><div class="stack" style="margin-top:14px">`;
+  for(const s of slots){const r=RX[e[s]],on=!!S.eaten[d+"_"+s],f=fac(t,s,r,sim.sh);
+    h+=`<article class="card dn ${on?"done":""}"><button class="link" data-open="${r.id}" data-date="${d}" data-slot="${s}" style="padding:0" aria-label="Recept: ${esc(r.name)}">${dishPic(r)}</button>
+    <div class="stack" style="gap:6px;min-width:0"><span class="eyebrow">${SLN[s]}${s==="l"&&e.lo?" · zvyšok zo včera":""}${s==="d"&&nx&&nx.lo&&nx.l===r.id?" · uvarte aj na zajtra":""}</span><b style="font-size:18px;line-height:1.25">${r.name}</b>
+    <small class="num">${fmt(r.kcal*f)} kcal · B ${fmt(r.p*f)} g · S ${fmt(r.c*f)} g · T ${fmt(r.f*f)} g</small><div><button class="eat" data-eat="${s}" aria-pressed="${on}">${on?"✓ Zjedené":"Označiť ako zjedené"}</button></div></div></article>`}
+  v.innerHTML=h+`</div><p class="muted" style="margin-top:14px">Keď jedlo označíte, jeho suroviny sa odpočítajú zo zásob. Ďalším ťuknutím to vrátite.</p>`}
+function greetIco(){const h=+new Date().toLocaleString("en-GB",{timeZone:"Europe/Bratislava",hour:"2-digit",hour12:false});const[c,p]=h<4?["--fat",'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 3v3M15.5 4.5h3"/>']:h<10?["--kcal",'<path d="M12 3v3M4.9 8.9 3.5 7.5M19.1 8.9l1.4-1.4M2 18h20M5 21h14M6.5 18a5.5 5.5 0 0 1 11 0"/>']:h<18?["--carb",'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>']:["--fat",'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 3v3M15.5 4.5h3"/>'];return`<svg class="gico" viewBox="0 0 24 24" aria-hidden="true" style="color:var(${c})">${p}</svg>`}
+function greet(){const h=+new Date().toLocaleString("en-GB",{timeZone:"Europe/Bratislava",hour:"2-digit",hour12:false});return h<4?"Pokojnú noc":h<10?"Dobré ráno":h<18?"Dobrý deň":"Dobrý večer"}
+function ring(v,t,size,label){const pc=t?Math.min(1,v/t):0,sw=size<60?5:9,r=size/2-sw/2-1,C=2*Math.PI*r;
+  return`<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${sw}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--acc)" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${pc*C} ${C}" ${pc?"":'stroke-opacity="0"'} transform="rotate(-90 ${size/2} ${size/2})"/>${label?`<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${size/5}" font-weight="800" fill="var(--fg)">${label}</text>`:""}</svg>`}
+function viewDomov(sim){
+  const v=$("v-domov"),plan=S.state.mealplan,pf=S.state.profile,t0=today();
+  const go=`<div class="row"><button class="ghost" data-go="recepty">Prezrieť recepty</button><button class="ghost" data-go="chladnicka">Doplniť zásoby</button><button class="ghost" data-a="wiz">Upraviť preferencie</button></div>`;
+  if(!sim){v.innerHTML=`<div class="card pad stack"><h2>Ešte nemáte jedálniček</h2><p class="muted">Vytvorte ho podľa vašich nastavení. Trvá to pár sekúnd.</p><div><button class="btn" data-a="gen">Vytvoriť jedálniček</button></div></div><div style="margin-top:14px">${go}</div>`;return}
+  const T=sim.T,P=Math.min(UI.person,T.length-1),t=T[P],e=plan.days[t0];
+  let h=T.length>1?`<div class="seg" role="group" aria-label="Osoba" style="margin-bottom:14px">${T.map((x,k)=>`<button class="chip" data-person="${k}" aria-pressed="${k===P}">${esc(x.name)}</button>`).join("")}</div>`:"";
+  h+=`<div class="dash">`;
+  if(!e){h+=`<div class="card pad stack d-wide"><h2>Dnešný deň nie je v jedálničku.</h2><p class="muted" style="margin:0">Vytvorte nový jedálniček na tento mesiac.</p><div class="row"><button class="btn" data-a="gen">Vytvoriť jedálniček</button><button class="ghost" data-go="plan">Celý jedálniček</button></div></div>`}
+  else{
+    const slots=SLOTS.filter(s=>s in sim.sh&&RX[e[s]]),eat={kcal:0,p:0,c:0,f:0};
+    for(const s of slots){if(!S.eaten[t0+"_"+s])continue;const r=RX[e[s]],f=fac(t,s,r,sim.sh);eat.kcal+=r.kcal*f;eat.p+=r.p*f;eat.c+=r.c*f;eat.f+=r.f*f}
+    const done=slots.filter(s=>S.eaten[t0+"_"+s]).length,nxs=slots.find(s=>!S.eaten[t0+"_"+s]),nx=plan.days[addD(t0,1)];
+    if(nxs){const r=RX[e[nxs]],f=fac(t,nxs,r,sim.sh);
+      h+=`<article class="card d-next"><button class="link nxpic" data-open="${r.id}" data-date="${t0}" data-slot="${nxs}" aria-label="Recept: ${esc(r.name)}">${dishPic(r)}</button><div class="stack" style="gap:8px;padding:18px;min-width:0"><span class="eyebrow">Najbližšie jedlo · ${SLN[nxs]}</span><h2 style="margin:0">${r.name}</h2>
+      ${nxs==="l"&&e.lo?`<span><span class="tag">Zvyšok zo včera</span></span>`:nxs==="d"&&nx&&nx.lo&&nx.l===r.id?`<span><span class="tag w">Uvarte aj na zajtra</span></span>`:""}
+      <span class="num muted">${fmt(r.kcal*f)} kcal · B ${fmt(r.p*f)} g · ${r.time} min</span><div class="row"><button class="eat" data-eat="${nxs}" data-eatdate="${t0}" aria-pressed="false">Označiť ako zjedené</button><button class="ghost" data-open="${r.id}" data-date="${t0}" data-slot="${nxs}">Recept</button></div></div></article>`}
+    else{const tb=nx&&RX[nx.b];h+=`<article class="card pad stack d-next" style="justify-content:center"><span class="eyebrow">Dnes</span><h2 style="margin:0">Dnes máte všetko zjedené</h2>${tb?`<p class="muted" style="margin:0"><span>Zajtra na raňajky</span>: <b>${tb.name}</b></p>`:""}<div><button class="ghost" data-go="dennik" data-goday="${t0}">Otvoriť tracker</button></div></article>`}
+    h+=`<article class="card pad d-today"><div class="row" style="flex-wrap:nowrap;gap:16px">${ring(eat.kcal,t.kcal,116,fmt(eat.kcal))}<div class="stack" style="gap:4px;min-width:0"><span class="eyebrow">Dnes</span><b class="big num">${done}/${slots.length}</b><small class="muted">jedál zjedených</small><small class="num muted">${fmt(eat.kcal)} / ${fmt(t.kcal)} kcal</small></div></div>
+    <div class="bars">${bar("B g",eat.p,t.p,"var(--pro)")}${bar("S g",eat.c,t.c,"var(--carb)")}${bar("T g",eat.f,t.f,"var(--fat)")}</div>
+    <div class="tl">${slots.map(s=>{const r=RX[e[s]],on=!!S.eaten[t0+"_"+s];return`<div class="tli ${on?"on":""}"><button class="tick" data-eat="${s}" data-eatdate="${t0}" aria-pressed="${on}" aria-label="${SLN[s]}: ${on?"zjedené":"označiť ako zjedené"}">${on?"✓":""}</button><button class="link tln" data-open="${r.id}" data-date="${t0}" data-slot="${s}"><small>${SLN[s]}</small><span>${r.name}</span></button></div>`}).join("")}</div></article>`}
+  // KPIs
+  const per=sim.periods,pi=Math.max(0,per.findIndex(p=>p.to>=t0)),PP=per[pi],checks=S.state.checks||{};
+  const rd=sim.dates.filter(x=>x>=t0).length||1,budget=pf.budget*pf.people.length*rd/daysIn(plan.month),over=sim.total>budget;
+  const fr=Object.values(ING).filter(I=>stockG(I.id)>0),tm=plan.days[addD(t0,1)],tml=tm&&(RX[tm.l]||RX[tm.d]);
+  h+=`<div class="kpis d-wide">`;
+  if(PP){const buy=PP.items.filter(x=>x.packs>0),left=buy.filter(x=>!checks[PP.from+"|"+x.id]).length;
+    h+=`<button class="card kpi" data-go="nakup" data-goperiod="${pi}"><span class="eyebrow">Najbližší nákup</span><b class="num">${eur(PP.cost)}</b><small class="muted">${dm(PP.from)}–${dm(PP.to)}</small><small>${left?`<b>${left}</b> <span>položiek ostáva kúpiť</span>`:`<span class="ate">✓</span> <span>Nákup je hotový</span>`}</small></button>`}
+  h+=`<button class="card kpi ${over?"warn":""}" data-go="plan"><span class="eyebrow">Do konca mesiaca</span><b class="num">${eur(sim.total)}</b><small class="muted"><span>rozpočet</span> ${eur(budget)}</small><small class="muted"><span>Na osobu a deň</span> ${eur(sim.total/rd/pf.people.length)}</small></button>
+  <button class="card kpi" data-go="chladnicka"><span class="eyebrow">Zásoby doma</span><b class="num">${fr.length}</b><small class="muted">${fr.length?fr.slice(0,3).map(I=>I.name).join(", ")+(fr.length>3?"…":""):"Prázdna"}</small></button>
+  ${tml?`<button class="card kpi" data-go="plan"><span class="eyebrow">Zajtra</span><b class="kpit">${tml.name}</b><small class="muted">${SLN[RX[tm.l]?"l":"d"]}${tm.lo?" · zvyšok zo včera":""}</small></button>`:""}</div>`;
+  // week
+  const mon=addD(t0,-((dow(t0)+6)%7)),wk=[...Array(7)].map((_,i)=>addD(mon,i));
+  h+=`<article class="card pad d-wide"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>Tento týždeň</h3><button class="link" data-go="plan">Celý jedálniček</button></div><div class="week7">${wk.map(d=>{const de=plan.days[d];if(!de)return`<div class="wd off"><small>${DA[dow(d)]}</small>${ring(0,1,44,"")}<small class="num">${+d.slice(8)}</small></div>`;
+    const sl=SLOTS.filter(s=>s in sim.sh&&RX[de[s]]),dn=sl.filter(s=>S.eaten[d+"_"+s]).length;
+    return`<button class="wd ${d===t0?"today":""}" data-go="dennik" data-goday="${d}" aria-label="${DN[dow(d)]} ${dm(d)}: ${dn}/${sl.length}"><small>${DA[dow(d)]}</small>${ring(d<=t0?dn:0,sl.length||1,44,d<=t0?String(dn):"")}<small class="num">${+d.slice(8)}</small></button>`}).join("")}</div></article>`;
+  h+=`<div class="d-wide">${go}</div></div>`;
+  v.innerHTML=h}
+/* ---------- more menu, ingredients, own recipes, settings ---------- */
+function renderMore(){const ex=Object.keys(VIEWS).filter(k=>!MAINV.includes(k));
+  $("sheet-in").innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="sh-t">Viac</h2><button class="ghost" data-a="close">Zavrieť</button></div>
+  <div class="morelist">${ex.map(k=>`<button class="card" data-go="${k}" ${UI.view===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${VIEWS[k]}</span></button>`).join("")}</div>`}
+const nIng=n=>n+(n===1?" ingrediencia":n>1&&n<5?" ingrediencie":" ingrediencií");
+const per100=I=>UNIT[I.id]==="ml"?"100 ml":"100 g";
+function viewIng(){const v=$("v-ingrediencie"),f=UI.ig;
+  if(!v.dataset.built){v.dataset.built=1;v.innerHTML=`<div class="card pad stack"><div class="row"><input id="igq" type="search" placeholder="Hľadať ingredienciu" aria-label="Hľadať ingredienciu" style="flex:1 1 200px"><select id="igsort" aria-label="Zoradiť"><option value="name">Podľa názvu</option><option value="p">Najviac bielkovín</option><option value="kcal">Najmenej kalórií</option><option value="kcalh">Najviac kalórií</option></select><span id="iglay"></span><button class="btn" data-a="newing">+ Nová ingrediencia</button></div><div class="chips" id="igcats"></div></div>
+    <p class="muted" style="margin:14px 0 10px"><span id="igcount"></span> · <span>hodnoty na 100 g alebo 100 ml</span></p><div id="iglist" class="iggrid"></div>`}
+  const own=Object.values(ING).some(I=>I.custom&&!I.deleted);
+  $("igcats").innerHTML=`<button class="chip" data-igcat="" aria-pressed="${!f.cat&&!f.own}">Všetky</button>${Object.entries(CAT).map(([k,l])=>`<button class="chip" data-igcat="${k}" aria-pressed="${f.cat===k}">${l}</button>`).join("")}${own?`<button class="chip" data-igcat="own" aria-pressed="${f.own}">⭐ Moje</button>`:""}`;
+  const q=norm(f.q),ord=Object.keys(CAT);
+  let list=Object.values(ING).filter(I=>!I.deleted&&(!q||norm(I.name).includes(q)||norm(I.sk).includes(q))&&(!f.cat||I.cat===f.cat)&&(!f.own||I.custom));
+  const by={name:(a,b)=>ord.indexOf(a.cat)-ord.indexOf(b.cat)||a.name.localeCompare(b.name,LOC),p:(a,b)=>b.p-a.p,kcal:(a,b)=>a.kcal-b.kcal,kcalh:(a,b)=>b.kcal-a.kcal}[f.sort];list.sort(by);
+  $("igcount").textContent=nIng(list.length);$("iglay").innerHTML=laySel("ing");const rows=UI.lay.ing==="rows";$("iglist").className=rows?"card igrows":"iggrid";
+  if(rows){$("iglist").innerHTML=list.length?`<div class="igr igh" aria-hidden="true"><span></span><span>Názov</span><span>kcal</span><span>B</span><span>S</span><span>T</span></div>`+list.map(I=>`<button class="igr" data-ing="${I.id}">${ico(I.id)}<span class="t"><b>${I.name}</b><small>${CAT[I.cat]}${I.custom?" · ⭐":""}</small></span><span class="num nv"><b>${fmt(I.kcal)}</b></span><span class="num nv">${fmt(I.p,1)}</span><span class="num nv">${fmt(I.c,1)}</span><span class="num nv">${fmt(I.f,1)}</span></button>`).join(""):`<p class="pad" style="margin:0">Nič nevyhovuje hľadaniu.</p>`;return}
+  $("iglist").innerHTML=list.map(I=>`<button class="card igc" data-ing="${I.id}">${ico(I.id)}<span class="t"><b>${I.name}</b><small>${CAT[I.cat]}${I.custom?" · ⭐":""}</small></span><span class="kc num"><b>${fmt(I.kcal)}</b><small>kcal</small></span><span class="mac num">B ${fmt(I.p,1)} · S ${fmt(I.c,1)} · T ${fmt(I.f,1)} g</span></button>`).join("")||`<p class="card pad" style="grid-column:1/-1">Nič nevyhovuje hľadaniu.</p>`}
+function renderIngSheet(){const I=ING[UI.sheet.id];if(!I)return closeSheet();const sh=UI.sheet;
+  const uses=REC.filter(r=>r.ings.some(([i])=>i===I.id)),pr=I.eur*I.pack/1000,st=stockG(I.id);
+  $("sheet-in").innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="eyebrow">${CAT[I.cat]}</span><button class="ghost" data-a="close">Zavrieť</button></div>
+  <div class="row" style="flex-wrap:nowrap;gap:16px;margin:10px 0 14px"><span class="igbig k-${I.cat}" aria-hidden="true">${EMO[I.id]||"🛒"}</span><div style="min-width:0"><h2 id="sh-t" style="margin:0 0 8px">${I.name}</h2><div class="row" style="gap:6px">${I.custom?`<span class="tag">⭐ Vlastná ingrediencia</span>`:""}<span class="tag">${I.shelf==="f"?"Čerstvé":"Trvanlivé"}</span>${I.al.map(a=>`<span class="tag w">${AL[a]}</span>`).join("")}</div></div></div>
+  ${I.custom?`<div class="row" style="margin-bottom:12px">${sh.del?`<span class="err">Zmazať túto ingredienciu?</span><button class="ghost" data-a="delig">Áno, zmazať</button><button class="link" data-a="delno">Nie</button>`:`<button class="ghost" data-a="editing">Upraviť</button><button class="link" data-a="delask" style="color:var(--bad)">Zmazať</button>`}</div>`:""}
+  <div class="stack"><div class="card pad"><h3>Nutričné hodnoty na ${per100(I)}</h3>
+  <div class="ntab num"><span>Energia</span><b>${fmt(I.kcal)} kcal · ${fmt(I.kcal*4.184)} kJ</b><span>Bielkoviny</span><b>${fmt(I.p,1)} g</b><span>Sacharidy</span><b>${fmt(I.c,1)} g</b><span>Tuky</span><b>${fmt(I.f,1)} g</b></div>
+  ${I.p+I.c+I.f>0?`<div style="margin:12px 0 6px">${split(I)}</div>${LEG}`:""}</div>
+  <div class="card pad stack" style="gap:10px"><h3>Balenie a cena</h3><div class="ing"><span>Bežné balenie</span><b class="num">${amt(I.id,I.pack)}</b></div><div class="ing"><span>Orientačná cena balenia</span><b class="num">${eur(pr)}</b></div><div class="ing"><span>Doma v zásobách</span><b class="num">${st?amt(I.id,st):"–"}</b></div>
+  <div><button class="btn" data-fadd="${I.id}" data-g="${I.pack}" data-toast="1">+ Pridať balenie do zásob</button></div></div>
+  <div class="card pad"><h3>Recepty s touto surovinou (${uses.length})</h3>${uses.length?`<div class="stack" style="gap:6px;margin-top:8px">${uses.slice(0,15).map(r=>`<button class="ghost uses" data-open="${r.id}"><span class="thumb">${dishPic(r)}</span><span>${r.name}</span></button>`).join("")}</div>`:`<p class="muted" style="margin:6px 0 0">Zatiaľ ju nepoužíva žiadny recept.</p>`}</div></div>`}
+const EMOS="🥕 🥔 🧅 🧄 🥦 🥬 🥒 🫑 🌶️ 🍅 🍆 🌽 🍄 🎃 🥑 🍎 🍐 🍊 🍋 🍌 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥝 🍉 🥥 🥩 🍗 🍖 🥓 🌭 🐟 🦐 🦑 🥚 🥛 🧀 🧈 🍞 🥐 🥖 🫓 🍚 🍝 🍜 🌾 🥣 🥫 🫒 🌰 🥜 🌱 🌿 🧂 🍯 🍫 🍬 🍪 🍰 🍲 🥗 🍛 🥘 🌮 🍕 🥪 🍔 🍳 🧃 ☕ 🍵 🍶 🛒".split(" ");
+const emoGrid=(target,cur)=>`<div class="emogrid" data-for="${target}" role="group" aria-label="Obrázok">${EMOS.map(e=>`<button type="button" data-emo="${e}" aria-pressed="${e===cur}" aria-label="${e}">${e}</button>`).join("")}</div><input type="hidden" id="${target}" value="${cur}">`;
+const alChips=(attr,sel)=>`<div class="chips">${Object.entries(AL).map(([k,l])=>`<button type="button" class="chip" data-tg="1" ${attr}="${k}" aria-pressed="${sel.includes(k)}">${l}</button>`).join("")}</div>`;
+const numF=(id,label,val,unit,extra="")=>`<label class="lbl">${label}<span class="numf"><input id="${id}" type="number" inputmode="decimal" min="0" step="any" value="${val??""}" ${extra}><small>${unit}</small></span></label>`;
+const KINDS=[["","Rastlinné, bez živočíšnych zložiek"],["dairy","Mlieko a mliečne výrobky"],["egg","Vajcia"],["honey","Med"],["poultry","Hydina"],["pork","Bravčové"],["beef","Hovädzie"],["meat","Iné mäso"],["fish","Ryby"],["sea","Morské plody"]];
+function renderIngForm(){const k=UI.sheet.k,v=k?LIB.ing[k]||{}:{},unit=v.unit||"g";
+  $("sheet-in").innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="sh-t">${k?"Upraviť ingredienciu":"Nová ingrediencia"}</h2><button class="ghost" data-a="close">Zavrieť</button></div>
+  <form id="ingform" class="stack" novalidate><div class="card pad stack"><label class="lbl">Názov<input id="if-name" maxlength="60" required value="${esc(v.name||"")}" placeholder="Napr. Domáci syr"></label>
+  <div class="fields"><label class="lbl">Kategória<select id="if-cat">${Object.entries(CAT).map(([c,l])=>`<option value="${c}" ${(v.cat||"tr")===c?"selected":""}>${l}</option>`).join("")}</select></label>
+  <label class="lbl">Druh<select id="if-kind">${KINDS.map(([c,l])=>`<option value="${c}" ${(v.kind||"")===c?"selected":""}>${l}</option>`).join("")}</select></label></div>
+  <div><label>Obrázok</label>${emoGrid("if-emo",v.emo||"🥕")}</div></div>
+  <div class="card pad stack"><h3>Nutričné hodnoty na 100 g alebo 100 ml</h3><div class="fields">${numF("if-kcal","Energia",v.kcal,"kcal")}${numF("if-p","Bielkoviny",v.p,"g")}${numF("if-c","Sacharidy",v.c,"g")}${numF("if-f","Tuky",v.f,"g")}</div>
+  <small class="muted">Ak energiu nevyplníte, dopočíta sa z bielkovín, sacharidov a tukov.</small></div>
+  <div class="card pad stack"><h3>Balenie a cena</h3><div class="fields"><label class="lbl">Jednotka<select id="if-unit"><option value="g" ${unit==="g"?"selected":""}>gramy (g)</option><option value="ml" ${unit==="ml"?"selected":""}>mililitre (ml)</option></select></label>
+  ${numF("if-pack","Veľkosť balenia",v.pack||"","g / ml")}${numF("if-price","Cena balenia",v.eur&&v.pack?Math.round(v.eur*v.pack/10)/100:"","€")}
+  <label class="lbl">Trvanlivosť<select id="if-shelf"><option value="f" ${v.shelf==="f"?"selected":""}>Čerstvé, kazí sa</option><option value="p" ${v.shelf!=="f"?"selected":""}>Trvanlivé</option></select></label></div></div>
+  <div class="card pad stack"><h3>Alergény</h3>${alChips("data-ial",v.al||[])}</div>
+  <p class="err" id="if-err" role="alert" style="margin:0"></p><div class="row"><button class="btn">${k?"Uložiť zmeny":"Pridať ingredienciu"}</button><button type="button" class="ghost" data-a="close">Zrušiť</button></div></form>`;
+  setTimeout(()=>$("if-name")?.focus(),50)}
+function saveIng(){const g=id=>$(id).value.trim(),n=id=>Math.max(0,+String(g(id)).replace(",",".")||0),err=t=>{$("if-err").textContent=t};
+  const name=g("if-name").slice(0,60);if(!name)return err("Zadajte názov ingrediencie.");
+  const p=n("if-p"),c=n("if-c"),f=n("if-f");let kcal=n("if-kcal");if(!kcal)kcal=Math.round(p*4+c*4+f*9);
+  if(p+c+f>100.5)return err("Bielkoviny, sacharidy a tuky spolu nemôžu mať viac ako 100 g na 100 g.");if(kcal>900)return err("Energia nemôže byť viac ako 900 kcal na 100 g.");
+  const pack=n("if-pack")||100,price=n("if-price");
+  const k=UI.sheet.k||newId(),old=LIB.ing[k]||{};
+  putLib("ing",k,{...old,name,cat:g("if-cat"),kind:g("if-kind"),emo:g("if-emo")||"🛒",kcal,p,c,f,unit:g("if-unit"),pack,eur:price?Math.round(price/pack*1000*100)/100:0,shelf:g("if-shelf"),al:[...document.querySelectorAll('[data-ial][aria-pressed="true"]')].map(b=>b.dataset.ial),created:old.created||Date.now(),deleted:false});
+  if(UI.stash)restoreStash("c_"+k);else openSheet({kind:"ing",id:"c_"+k});toast(UI.sheet&&old.name?"Ingrediencia je uložená":"Ingrediencia je pridaná")}
+function delIng(id){const k=id.slice(2),u=REC.find(r=>r.custom&&r.ings.some(([i])=>i===id));
+  if(u){UI.sheet.del=false;render();return toast("Ingredienciu používa recept „"+u.name+"“. Najprv ju z neho odstráňte.")}
+  putLib("ing",k,{...LIB.ing[k],deleted:true});closeSheet();toast("Ingrediencia je zmazaná")}
+function rfRow(id,g){return`<div class="rfrow" data-id="${id}">${ico(id)}<span class="t">${ING[id].name}</span><span class="numf"><input class="rfg" type="number" inputmode="decimal" min="0" step="any" value="${Math.round(g*10)/10}" aria-label="Množstvo: ${esc(ING[id].name)}"><small>${UNIT[id]==="ml"?"ml":"g"}</small></span><button type="button" class="link" data-rfdel="" aria-label="Odobrať: ${esc(ING[id].name)}">✕</button></div>`}
+function renderRecForm(){const k=UI.sheet.k,v=k?LIB.rec[k]||{}:{},man=v.mode==="man",m=v.man||{},por=+v.portions||1;
+  $("sheet-in").innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="sh-t">${k?"Upraviť recept":"Nový recept"}</h2><button class="ghost" data-a="close">Zavrieť</button></div>
+  <form id="recform" class="stack" novalidate><div class="card pad stack"><label class="lbl">Názov receptu<input id="rf-name" maxlength="80" required value="${esc(v.name||"")}" placeholder="Napr. Babkina kapustnica"></label>
+  <div class="fields"><label class="lbl">Jedlo<select id="rf-meal">${[["b","Raňajky"],["s","Desiata a olovrant"],["m","Obed a večera"]].map(([c,l])=>`<option value="${c}" ${(v.meal||"m")===c?"selected":""}>${l}</option>`).join("")}</select></label>
+  <label class="lbl">Kuchyňa<select id="rf-cu">${Object.entries(CUIS).map(([c,l])=>`<option value="${c}" ${(v.cu||"sk")===c?"selected":""}>${l}</option>`).join("")}</select></label>
+  ${numF("rf-time","Čas prípravy",v.time||30,"min")}${numF("rf-portions","Počet porcií",por,"porcie",'min="1" step="1"')}</div>
+  <label class="check"><input type="checkbox" id="rf-spicy" ${v.spicy?"checked":""}> Pikantné</label><label class="check"><input type="checkbox" id="rf-plan" ${v.plan===false?"":"checked"}> Zaradiť do automatického jedálnička</label></div>
+  <div class="card pad stack"><h3>Nutričné hodnoty</h3><div class="seg" role="group" aria-label="Spôsob zadania"><button type="button" class="chip" data-rfmode="ing" aria-pressed="${!man}">Zložiť z ingrediencií</button><button type="button" class="chip" data-rfmode="man" aria-pressed="${man}">Zadať hodnoty ručne</button></div>
+  <div id="rf-ingbox" class="stack" ${man?"hidden":""}><p class="muted" style="margin:0">Pridajte suroviny s množstvom pre celý recept. Hodnoty na porciu sa dopočítajú a suroviny pôjdu do nákupu.</p>
+  <div class="rfsearch"><input id="rf-q" type="search" placeholder="Hľadať ingredienciu, napr. kuracie" aria-label="Pridať ingredienciu" autocomplete="off"><div id="rf-res" class="rfres"></div></div>
+  <div id="rf-rows">${(v.ings||[]).filter(([i])=>ING[i]).map(([i,g])=>rfRow(i,g*por)).join("")}</div><div id="rf-sum" class="rfsum num"></div>
+  <small class="muted">Chýba vám surovina? <button type="button" class="link" data-a="newing" style="padding:0;min-height:0">Pridajte novú ingredienciu</button> a potom sa k receptu vráťte.</small></div>
+  <div id="rf-manbox" class="stack" ${man?"":"hidden"}><p class="muted" style="margin:0">Hodnoty na 1 porciu. Takýto recept sa nepridáva do nákupu.</p><div class="fields">${numF("rf-kcal","Energia",m.kcal,"kcal")}${numF("rf-p","Bielkoviny",m.p,"g")}${numF("rf-c","Sacharidy",m.c,"g")}${numF("rf-f","Tuky",m.f,"g")}${numF("rf-cost","Cena porcie",m.cost,"€")}
+  <label class="lbl">Strava<select id="rf-diet">${[["all","Obsahuje mäso"],["pesc","Bez mäsa, s rybami"],["veg","Vegetariánske"],["vegan","Vegánske"]].map(([c,l])=>`<option value="${c}" ${(m.diet||"all")===c?"selected":""}>${l}</option>`).join("")}</select></label></div>
+  <div><label>Alergény</label>${alChips("data-ral",m.al||[])}</div><div><label>Obrázok</label>${emoGrid("rf-emo",v.emo||"🍲")}</div></div></div>
+  <div class="card pad stack"><label class="lbl">Postup <small class="muted">každý krok na nový riadok</small><textarea id="rf-steps" rows="5">${esc((v.steps||[]).join("\n"))}</textarea></label></div>
+  <p class="err" id="rf-err" role="alert" style="margin:0"></p><div class="row"><button class="btn">${k?"Uložiť zmeny":"Pridať recept"}</button><button type="button" class="ghost" data-a="close">Zrušiť</button></div></form>`;
+  rfSum();setTimeout(()=>$("rf-name")?.focus(),50)}
+function rfSearch(){const q=norm($("rf-q").value),box=$("rf-res");if(!q){box.innerHTML="";return}
+  const have=new Set([...document.querySelectorAll(".rfrow")].map(r=>r.dataset.id));
+  const list=Object.values(ING).filter(I=>!I.deleted&&!have.has(I.id)&&(norm(I.name).includes(q)||norm(I.sk).includes(q))).sort((a,b)=>norm(a.name).indexOf(q)-norm(b.name).indexOf(q)||a.name.length-b.name.length).slice(0,8);
+  box.innerHTML=list.map(I=>`<button type="button" data-rfadd="${I.id}">${ico(I.id)}<span>${I.name}</span><small class="num">${fmt(I.kcal)} kcal</small></button>`).join("")||`<p class="muted" style="margin:6px 4px">Nič sa nenašlo.</p>`}
+function rfAdd(id){const g=ING[id].cat==="kor"?5:Math.min(100,ING[id].pack);$("rf-rows").insertAdjacentHTML("beforeend",rfRow(id,g));$("rf-q").value="";$("rf-res").innerHTML="";rfSum();const r=[...document.querySelectorAll(".rfrow")].pop().querySelector("input");r.focus();r.select()}
+function rfRows(){return[...document.querySelectorAll(".rfrow")].map(r=>[r.dataset.id,Math.max(0,+r.querySelector("input").value||0)]).filter(([,g])=>g>0)}
+function rfSum(){const el=$("rf-sum");if(!el)return;const por=Math.max(1,Math.round(+$("rf-portions").value||1)),rows=rfRows();
+  if(!rows.length){el.innerHTML=`<span class="muted">Zatiaľ žiadne suroviny.</span>`;return}
+  const t={kcal:0,p:0,c:0,f:0,cost:0};for(const[i,g]of rows){const I=ING[i];t.kcal+=I.kcal*g/100;t.p+=I.p*g/100;t.c+=I.c*g/100;t.f+=I.f*g/100;t.cost+=I.eur*g/1000}
+  el.innerHTML=`<b>1 porcia: ${fmt(t.kcal/por)} kcal</b><span>Bielkoviny ${fmt(t.p/por)} g · Sacharidy ${fmt(t.c/por)} g · Tuky ${fmt(t.f/por)} g</span><span>${eur(t.cost/por)} za porciu</span>`}
+function saveRec(){const g=id=>$(id).value.trim(),n=id=>Math.max(0,+String(g(id)).replace(",",".")||0),err=t=>{$("rf-err").textContent=t};
+  const name=g("rf-name").slice(0,80);if(!name)return err("Zadajte názov receptu.");
+  const man=document.querySelector('[data-rfmode="man"]').getAttribute("aria-pressed")==="true",por=Math.max(1,Math.round(n("rf-portions")||1));
+  const doc={name,meal:g("rf-meal"),cu:g("rf-cu"),time:Math.max(1,Math.round(n("rf-time")||20)),portions:por,spicy:$("rf-spicy").checked,plan:$("rf-plan").checked,steps:g("rf-steps").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30),mode:man?"man":"ing"};
+  if(man){const m={kcal:n("rf-kcal"),p:n("rf-p"),c:n("rf-c"),f:n("rf-f"),cost:n("rf-cost"),diet:g("rf-diet"),al:[...document.querySelectorAll('[data-ral][aria-pressed="true"]')].map(b=>b.dataset.ral)};
+    if(!m.kcal)m.kcal=Math.round(m.p*4+m.c*4+m.f*9);if(!m.kcal)return err("Zadajte energiu alebo bielkoviny, sacharidy a tuky na porciu.");doc.man=m;doc.emo=g("rf-emo")||"🍲";doc.ings=[]}
+  else{const rows=rfRows();if(!rows.length)return err("Pridajte aspoň jednu ingredienciu s množstvom.");doc.ings=rows.map(([i,x])=>[i,Math.round(x/por*10)/10]);doc.emo=""}
+  const k=UI.sheet.k||newId(),old=LIB.rec[k]||{};doc.created=old.created||Date.now();doc.deleted=false;
+  putLib("rec",k,doc);openSheet({rid:"u_"+k});toast(old.name?"Recept je uložený":"Recept je pridaný")}
+function delRec(rid){const r=RX[rid];if(!r)return;putLib("rec",r.src,{...LIB.rec[r.src],deleted:true});closeSheet();toast("Recept je zmazaný")}
+function viewNastavenia(sim){const v=$("v-nastavenia"),pf=S.state.profile,plan=S.state.mealplan,tm=THEME||"system";
+  const own=[Object.values(ING).filter(I=>I.custom&&!I.deleted).length,REC.filter(r=>r.custom).length];
+  const ch=(k,val,l,on)=>`<button class="chip" data-setc="${k}" data-v="${val}" aria-pressed="${on}">${l}</button>`;
+  let h=`<div class="setgrid"><section class="card pad stack"><h2>Vzhľad, farba a jazyk</h2>
+  <div><label>Jazyk · Language · 언어</label><div class="chips" translate="no">${Object.entries(LANGS).map(([k,l])=>`<button class="chip langchip" data-setlang="${k}" lang="${k}" aria-pressed="${k===LANG}">${flag(k)}<span>${l}</span></button>`).join("")}</div></div>
+  <div><label>Režim zobrazenia</label><div class="chips">${[["light","Svetlý"],["dark","Tmavý"],["system","Podľa zariadenia"]].map(([k,l])=>`<button class="chip" data-themeset="${k}" aria-pressed="${tm===k}">${l}</button>`).join("")}</div></div>
+  <div><label>Farba stránky</label><div class="chips">${Object.entries(ACCENTS).map(([k,[n]])=>`<button class="chip colchip" data-setacc="${k}" aria-pressed="${ACC===k}">${sw(k)}<span>${n}</span></button>`).join("")}</div></div></section>
+  <section class="card pad stack"><h2>Profily</h2>${profileCard().replace('class="card pad row" style="margin-bottom:14px;','class="row" style="')}<div><button class="ghost" data-a="demo">${Object.values(PR.list).some(p=>p.demo)?"Otvoriť ukážkový profil":"Pridať ukážkový profil"}</button></div></section>`;
+  if(pf){h+=`<section class="card pad stack"><h2>Nákup</h2><div><label>Obchody, v ktorých nakupujete</label><div class="chips">${STORES.map(st=>ch("stores",st,st,pf.stores.includes(st))).join("")}</div></div>
+  <div><label>Najviac obchodov na jeden nákup</label><div class="chips">${[1,2,3].map(n=>ch("maxStores",n,n===1?"1 obchod":n+" obchody",(pf.maxStores||2)===n)).join("")}</div></div>
+  <div><label>Ako často nakupujete</label><div class="chips">${ch("shopEvery",7,"Raz týždenne",pf.shopEvery===7)}${ch("shopEvery",3.5,"Dvakrát týždenne",pf.shopEvery!==7)}</div></div>
+  <label class="lbl">Mesačný rozpočet na osobu<span class="numf"><input id="set-budget" data-set="budget" type="number" min="20" max="2000" step="5" value="${pf.budget}"><small>€</small></span></label></section>
+  <section class="card pad stack"><h2>Jedálniček</h2><p class="muted" style="margin:0">${sumOf(pf)}</p><div class="row"><button class="btn" data-a="wiz">Upraviť preferencie</button><button class="ghost" data-a="gen">Vytvoriť nový jedálniček</button>${plan?`<button class="ghost" data-a="gennext">Jedálniček na ${monthName(nextMonth(plan.month))}</button>`:""}</div>
+  <small class="muted">Zmena obchodov a nakupovania sa prejaví hneď v nákupnom zozname. Rozpočet a preferencie sa použijú pri ďalšom jedálničku.</small></section>`}
+  h+=`<section class="card pad stack"><h2>Vlastné ingrediencie a recepty</h2><div class="ing"><span>Vlastné ingrediencie</span><b class="num">${own[0]}</b></div><div class="ing"><span>Vlastné recepty</span><b class="num">${own[1]}</b></div>
+  <div class="row"><button class="ghost" data-a="newing">+ Nová ingrediencia</button><button class="ghost" data-a="newrec">+ Nový recept</button></div><small class="muted">${PM==="db"?"Ukladajú sa do vášho účtu a môžete ich použiť vo všetkých profiloch.":"Ukladajú sa v tomto prehliadači a môžete ich použiť vo všetkých profiloch."}</small></section>
+  ${window.HOSTED?`<section class="setacct">${HOSTED.accountHtml().replace('style="margin-top:14px"',"")}</section>`:""}
+  <section class="card pad stack"><h2>O aplikácii</h2><p style="margin:0"><b>Stravovanie · ${Object.values(ING).filter(I=>!I.deleted).length} ingrediencií · ${REC.length} receptov</b></p><p class="muted" style="margin:0">Nutričné hodnoty sú orientačné, na 100 g alebo 100 ml suroviny. Ceny sú odhady, akcie z letákov ich spresnia.</p><p class="muted" style="margin:0">Ciele sú výpočet podľa rovnice Mifflin-St Jeor. Pri zdravotných ťažkostiach sa poraďte s lekárom alebo nutričným terapeutom.</p></section></div>`;
+  v.innerHTML=h}
+function fstep(id){if(UNIT[id]==="ks")return PIECE[id];const p=ING[id].pack;return p<=150?25:p<=300?50:100}
+const ROOMT=new Set(["zem","cib","csn","bat","kap","ban","avo","pom","mdr","gre","ana","mng","lim","mel","vod","gra","kiw","jab","cit"]);
+const isCold=I=>I.cat==="mr"||I.cat==="mli"||I.cat==="mas"||I.id==="lst"||((I.cat==="zel"||I.cat==="ovo"||I.cat==="kor"||I.cat==="tr")&&I.shelf==="f"&&!ROOMT.has(I.id))||I.id==="mrk"||I.id==="kys";
+function storeArt(have){
+  const w=innerWidth<520,z={fz:[],dairy:[],meat:[],cold:[],veg:[],fruit:[],door:[],spice:[],bottle:[],bread:[],dry:[],nuts:[],pveg:[],pfruit:[]};
+  for(const I of have){const ml=UNIT[I.id]==="ml";let k;
+    if(isCold(I))k=I.cat==="mr"?"fz":ml?"door":I.cat==="mli"?"dairy":I.cat==="mas"?"meat":I.cat==="zel"||I.cat==="kor"?"veg":I.cat==="ovo"?"fruit":"cold";
+    else k=I.cat==="kor"?"spice":ml?"bottle":I.cat==="pec"?"bread":I.cat==="ore"?"nuts":I.cat==="zel"?"pveg":I.cat==="ovo"?"pfruit":"dry";
+    z[k].push(I)}
+  const it=I=>`<button type="button" class="fri" data-ing="${I.id}" title="${esc(I.name)} · ${amt(I.id,stockG(I.id))}" aria-label="${esc(I.name)}, ${amt(I.id,stockG(I.id))}"><span class="e" aria-hidden="true">${EMO[I.id]||"🛒"}</span><small>${amt(I.id,stockG(I.id))}</small></button>`;
+  const more=n=>n>0?`<button type="button" class="frmore" data-frmore="1">+${n}</button>`:"";
+  const row=(a,max)=>a.slice(0,max).map(it).join("")+more(a.length-max);
+  const shelf=(cls,lab,a,max)=>`<div class="${cls}"><span class="frlab">${lab}</span>${row(a,max)}</div>`;
+  const racks=(a,per,cls)=>[0,1,2].map(i=>`<div class="${cls}">${a.slice(i*per,(i+1)*per).map(it).join("")}${i===2?more(a.length-per*3):""}</div>`).join("");
+  const M=w?5:7,nF=z.fz.length+z.dairy.length+z.meat.length+z.cold.length+z.veg.length+z.fruit.length+z.door.length,nP=have.length-nF;
+  const fin=nF?shelf("frz","Mrazené",z.fz,M)+shelf("frsh","Mliečne a chladené",z.dairy,M)+shelf("frsh","Mäso a ryby",z.meat,M)+(z.cold.length?shelf("frsh","Ostatné chladené",z.cold,M):"")
+    +`<div class="frdrs">${shelf("frdrw","Zelenina",z.veg,w?3:4)}${shelf("frdrw","Ovocie",z.fruit,w?3:4)}</div>`:`<p class="frempty">Chladnička je prázdna.</p>`;
+  const fridge=`<section class="stbox"><h2 class="sth">Chladnička <span class="tag">${nF}</span></h2><div class="frwrap" role="group" aria-label="Chladnička: ${nF}"><div class="fridge"><div class="frbody"><div class="frin"><div class="frlamp" aria-hidden="true"></div>${fin}</div></div><div class="frdoor"><div class="frdin">${racks(z.door,w?2:3,"frrack")}</div></div></div></div></section>`;
+  const PM=w?4:6;
+  const pin=nP?shelf("pnsh","Trvanlivé a konzervy",z.dry,PM*2)+shelf("pnsh","Orechy a semienka",z.nuts,PM)
+    +`<div class="pnbks">${shelf("pnbk","Pečivo",z.bread,w?2:3)}${shelf("pnbk","Zelenina",z.pveg,w?2:3)}${shelf("pnbk","Ovocie",z.pfruit,w?2:3)}</div>`:`<p class="frempty pnempty">Špajza je prázdna.</p>`;
+  const pantry=`<section class="stbox"><h2 class="sth">Špajza <span class="tag">${nP}</span></h2><div class="frwrap" role="group" aria-label="Špajza: ${nP}"><div class="pantry"><div class="pndoor pl"><div class="pndin"><span class="pnlab">Koreniny</span>${racks(z.spice,w?1:2,"pnrack")}</div></div><div class="pnbody"><div class="pnin">${pin}</div></div><div class="pndoor pr"><div class="pndin"><span class="pnlab">Oleje a omáčky</span>${racks(z.bottle,w?1:2,"pnrack")}</div></div></div></div></section>`;
+  return`<div class="stgrid">${fridge}${pantry}</div>`+(have.length?"":`<p class="frcap" style="margin-top:4px">Zatiaľ nemáte nič doma. Pridajte suroviny nižšie alebo odškrtnite veci v nákupe.</p>`)}
+function viewChladnicka(){
+  const v=$("v-chladnicka");
+  if(!v.dataset.built){v.dataset.built=1;v.innerHTML=`<div id="fart"></div><p class="frcap" id="fcap"></p><div class="card pad stack"><input id="ffq" type="search" placeholder="Hľadať surovinu" aria-label="Hľadať surovinu"><div class="chips" id="fcats"></div></div>
+    <h2 style="margin:22px 0 10px" id="fh"></h2><div class="card"><div class="gbody" id="flist"></div></div>
+    <h2 style="margin:22px 0 4px">Pridať do zásob</h2><p class="muted" style="margin:0 0 10px">Ťuknutím pridáte jedno balenie. Odškrtnuté veci z nákupu sa pridajú samé.</p><div class="tiles2" id="fadd"></div>`}
+  const q=norm(UI.fq),ok=I=>(!q||norm(I.name).includes(q))&&(!UI.fcat||I.cat===UI.fcat),ord=Object.keys(CAT);
+  const srt=(a,b)=>ord.indexOf(a.cat)-ord.indexOf(b.cat)||a.name.localeCompare(b.name,"sk");
+  $("fcats").innerHTML=Object.entries(CAT).map(([k,l])=>`<button class="chip" data-fcat="${k}" aria-pressed="${UI.fcat===k}">${l}</button>`).join("");
+  const have=Object.values(ING).filter(I=>stockG(I.id)>0).sort(srt),shown=have.filter(ok);
+  $("fh").textContent=`Máte doma (${have.length})`;$("fart").innerHTML=storeArt(have);
+  const val=have.reduce((t,I)=>t+stockG(I.id)/1000*I.eur,0),ex=have.filter(I=>I.shelf==="f").length;$("fcap").innerHTML=have.length?`<span>Hodnota zásob asi <b>${eur(val)}</b></span><span>Čerstvé: <b>${ex}</b></span><span>Ťuknite na surovinu pre detail</span>`:"";
+  $("flist").innerHTML=shown.map(I=>{const st=fstep(I.id);return`<div class="item">${ico(I.id)}<div class="t"><b>${I.name}</b><small class="fc">${CAT[I.cat]}</small></div><div class="qty"><button class="ghost" data-fadd="${I.id}" data-g="${-st}" aria-label="Menej: ${I.name}">−</button><span>${amt(I.id,stockG(I.id))}</span><button class="ghost" data-fadd="${I.id}" data-g="${st}" aria-label="Viac: ${I.name}">+</button></div><button class="link" data-fdel="${I.id}" aria-label="Odstrániť: ${I.name}">✕</button></div>`}).join("")
+    ||`<p class="muted" style="padding:16px 0;margin:0">${have.length?"Nič nevyhovuje hľadaniu.":"Zásoby sú prázdne. Pridajte, čo máte doma, alebo odškrtnite veci v nákupe."}</p>`;
+  $("fadd").innerHTML=Object.values(ING).filter(ok).sort(srt).map(I=>`<button class="card addt" data-fadd="${I.id}" data-g="${I.pack}">${ico(I.id)}<span>${I.name}</span><small>+ ${amt(I.id,I.pack)}</small></button>`).join("")}
+const initial=n=>(String(n||"?").trim()[0]||"?").toUpperCase();
+const nprof=n=>n+(n===1?" uložený profil":n>1&&n<5?" uložené profily":" uložených profilov");
+function profileCard(){const p=PR.list[PR.active]||{},n=Object.keys(PR.list).length;
+  return`<div class="card pad row" style="margin-bottom:14px;justify-content:space-between"><div class="row" style="flex-wrap:nowrap;min-width:0"><span class="av">${esc(initial(p.name))}</span><div style="min-width:0"><div class="eyebrow">Aktívny profil</div><b style="font-size:20px">${esc(p.name||"Môj profil")}</b><small>${nprof(n)} · ${PM==="db"?"vidíte ich len vy":"uložené v tomto prehliadači"}</small></div></div><div class="row"><button class="ghost" data-a="profiles">Prepnúť alebo spravovať</button><button class="btn" data-a="newprof">+ Nový profil</button></div></div>`}
+function renderProfiles(){const ids=Object.keys(PR.list).sort(byCreated),sh=UI.sheet;
+  let h=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="sh-t">Moje profily</h2><button class="ghost" data-a="close">Zavrieť</button></div>
+  <p class="muted">${PM==="db"?"Profily sú uložené vo vašom účte a vidíte ich len vy.":"Profily sú uložené v tomto prehliadači."} Každý profil má vlastný jedálniček, nákup, chladničku a denný tracker.</p><div class="card"><div class="gbody">`;
+  for(const id of ids){const p=PR.list[id],act=id===PR.active,ed=sh.edit===id,del=sh.del===id;
+    h+=`<div class="item" style="border:0;padding-bottom:4px"><span class="av">${esc(initial(p.name))}</span><div class="t">${ed?`<form data-ren="${id}" class="row" style="flex-wrap:nowrap"><input id="ren-${id}" value="${esc(p.name)}" maxlength="40" aria-label="Nový názov profilu" style="flex:1"><button class="btn">Uložiť</button></form>`:`<b>${esc(p.name)}</b><small>${esc(p.sum||"")}</small>`}</div>${ed?"":act?`<span class="tag">Aktívny</span>`:`<button class="btn" data-psw="${id}">Prepnúť</button>`}</div>
+    <div class="row" style="gap:4px 16px;padding:0 0 12px 54px;border-bottom:1px solid var(--line)">${ed?`<button class="link" data-pren="">Zrušiť</button>`:del?`<span class="err">Zmazať profil aj s jedálničkom a chladničkou?</span><button class="ghost" data-pdel2="${id}">Áno, zmazať</button><button class="link" data-pnodel="1">Nie</button>`:`<button class="link" data-pren="${id}">Premenovať</button><button class="link" data-pdel="${id}" style="color:var(--bad)">Zmazať</button>`}</div>`}
+  $("sheet-in").innerHTML=h+`</div></div><div class="row" style="margin-top:14px"><button class="btn" data-a="newprof">+ Nový profil</button><button class="ghost" data-a="demo">${Object.values(PR.list).some(p=>p.demo)?"Otvoriť ukážkový profil":"Pridať ukážkový profil"}</button></div>`+(window.HOSTED?HOSTED.accountHtml():"")}
+function render(){
+  nav();const pf=S.state.profile;$("demo").hidden=!(ready&&pf&&PR.list[PR.active]?.demo);
+  for(const k of Object.keys(VIEWS))$("v-"+k).hidden=k!==UI.view||!ready;
+  if(!ready)return;
+  if(!pf){if($("wiz").hidden&&!W.d&&!W.saving)openWiz(PR.active?"edit":"new");return}
+  if(S.state.mealplan?.days){const key=PR.active+"|"+(S.state.mealplan.created||S.state.mealplan.seed)+"|"+JSON.stringify(shares(pf));
+    if(FILLED!==key){FILLED=key;const np=structuredClone(S.state.mealplan);if(fillSlots(np,pf))return put("state","mealplan",np)}}
+  const plan=S.state.mealplan,sim=plan&&plan.days?simulate(plan,pf):null;
+    const gn=UI.view==="domov"?String(PR.list[PR.active]?.name||"").trim():"";
+  if(UI.view==="domov"){$("vt").innerHTML=greetIco()+`<span>${greet()}${gn?", "+esc(gn):""}!</span>`;$("vt").className="greet"}else{$("vt").textContent=VIEWS[UI.view];$("vt").className=""}
+  $("ve").textContent=UI.view==="plan"&&plan?monthName(plan.month):UI.view==="nakup"&&sim?sim.periods.length+" nákupov do konca mesiaca":UI.view==="dennik"?"Čo ste zjedli":UI.view==="chladnicka"?"Zásoby doma":UI.view==="ingrediencie"?"Databáza surovín":UI.view==="nastavenia"?"Stravovanie":UI.view==="domov"?DN[dow(today())]+" "+dm(today()):"Stravovanie";
+  const pn=PR.list[PR.active]?.name||"Profil";
+  $("vtop").innerHTML=tools()+(UI.view==="plan"&&plan?`<button class="ghost" data-a="gen">Nový jedálniček</button>`:"")+(UI.view==="recepty"?`<button class="btn" data-a="newrec">+ Nový recept</button>`:"")+`<button class="ghost pbtn" data-a="profiles" aria-label="Profil ${esc(pn)}, zmeniť profil"><span class="av">${esc(initial(pn))}</span><span>${esc(pn)}</span></button>`;
+  if(UI.view==="domov")viewDomov(sim);if(UI.view==="dennik")viewDennik(sim);if(UI.view==="chladnicka")viewChladnicka();if(UI.view==="plan")viewPlan(sim);if(UI.view==="nakup")viewNakup(sim);if(UI.view==="recepty")viewRecepty();if(UI.view==="ciele")viewCiele(sim);if(UI.view==="ingrediencie")viewIng();if(UI.view==="nastavenia")viewNastavenia(sim);
+  if(UI.sheet)renderSheet(sim)}
+
+/* ---------- recipe sheet ---------- */
+function renderSheet(sim){const K=UI.sheet.kind;if(K==="profiles")return renderProfiles();if(K==="more")return renderMore();if(K==="ing")return renderIngSheet();
+  if(K==="ingf"||K==="recf"){if(UI.sheet.built)return;UI.sheet.built=true;return K==="ingf"?renderIngForm():renderRecForm()}
+  const{rid,date,slot,alt}=UI.sheet,r=RX[rid],pf=S.state.profile,inPlan=date&&S.state.mealplan;
+  let mult=1,who="";
+  if(inPlan&&pf&&sim){const T=sim.T,sh=sim.sh,plan=S.state.mealplan,nx=plan.days[addD(date,1)],two=slot==="d"&&nx&&nx.lo&&nx.l===rid,lo=slot==="l"&&plan.days[date].lo;
+    mult=T.reduce((t,p)=>t+fac(p,slot,r,sh)+(two?fac(p,"l",r,sh):0),0);
+    who=`<div class="card pad"><h3>Porcie</h3>${T.map(t=>{const f=fac(t,slot,r,sh);return`<div class="ing"><span>${esc(t.name)} · ${fmt(f,1)} porcie</span><span class="num">${fmt(r.kcal*f)} kcal · B ${fmt(r.p*f)} g · S ${fmt(r.c*f)} g · T ${fmt(r.f*f)} g</span></div>`}).join("")}
+    ${two?`<p class="tag w" style="margin-top:10px">Uvarte aj na zajtrajší obed. Množstvá nižšie to už zahŕňajú.</p>`:""}${lo?`<p class="tag" style="margin-top:10px">Zvyšok zo včerajšej večere, netreba variť.</p>`:""}</div>`}
+  let h=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="eyebrow">${date?SLN[slot]+" · "+DN[dow(date)]+" "+dm(date):CUIS[r.cu]}</span><button class="ghost" data-a="close" aria-label="Zavrieť">Zavrieť</button></div>
+  <h2 id="sh-t" style="margin:6px 0 10px">${r.name}</h2><div class="hero-pic">${dishPic(r)}</div><div class="row" style="gap:6px;margin-bottom:12px"><span class="tag">${r.time} min</span><span class="tag">${CUIS[r.cu]}</span>${rtags(r).map(t=>`<span class="tag${t==="Fitness"?" fit":""}">${t}</span>`).join("")}</div>
+  ${r.custom?`<div class="row" style="margin-bottom:12px">${UI.sheet.del?`<span class="err">Zmazať tento recept?</span><button class="ghost" data-a="delrec">Áno, zmazať</button><button class="link" data-a="delno">Nie</button>`:`<button class="ghost" data-a="editrec">Upraviť recept</button><button class="link" data-a="delask" style="color:var(--bad)">Zmazať recept</button>`}${r.noplan?`<span class="tag">Nie je v automatickom jedálničku</span>`:""}</div>`:""}
+  <div class="stack"><div class="card pad"><div class="row" style="justify-content:space-between"><b class="num">1 porcia: ${fmt(r.kcal)} kcal</b><span class="muted">${eur(r.cost)} za porciu</span></div><div style="margin:10px 0">${split(r)}</div><span class="num">Bielkoviny ${fmt(r.p)} g · Sacharidy ${fmt(r.c)} g · Tuky ${fmt(r.f)} g</span>${LEG}
+  <small style="margin-top:8px">Alergény: ${r.al.size?[...r.al].map(a=>AL[a]).join(", "):"žiadne z hlavných 11"}</small></div>${who}
+  ${r.ings.length?"":`<p class="card pad muted" style="margin:0">Nutričné hodnoty receptu sú zadané ručne, preto sa jeho suroviny nepridávajú do nákupu ani neodpisujú z chladničky.</p>`}<div class="card pad" ${r.ings.length?"":"hidden"}><h3>Suroviny ${inPlan?"pre celú domácnosť":"na 1 porciu"}</h3>${r.ings.map(([i,g])=>`<div class="ing"><span class="row" style="gap:10px;flex-wrap:nowrap">${ico(i)}<span>${ING[i].name}${stockG(i)?`<small>doma ${amt(i,stockG(i))}</small>`:""}</span></span><span class="num">${amt(i,g*mult)}</span></div>`).join("")}<small style="margin-top:8px">Soľ, korenie a voda sa predpokladajú doma. Chlieb, ktorý nezjete do 3 dní, zamrazte.</small></div>
+  ${r.steps.length?`<div class="card pad"><h3>Postup</h3><ol class="steps">${r.steps.map(s=>`<li>${r.custom?esc(s):s}</li>`).join("")}</ol></div>`:""}`;
+  if(inPlan){h+=alt?`<div class="card pad"><h3>Vymeniť za</h3>${alternatives(date,slot).map(a=>`<div class="ing"><span><b>${a.name}</b><small>${fmt(a.kcal)} kcal · B ${fmt(a.p)} g · ${eur(a.cost)}/porcia</small></span><button class="btn" data-swap="${a.id}">Vybrať</button></div>`).join("")||"<p class='muted'>Žiadna iná možnosť podľa vašich filtrov.</p>"}</div>`:`<div class="row"><button class="eat" data-eat="${slot}" data-eatdate="${date}" aria-pressed="${!!S.eaten[date+"_"+slot]}">${S.eaten[date+"_"+slot]?"✓ Zjedené":"Označiť ako zjedené"}</button><button class="ghost" data-a="alt">Vymeniť jedlo</button></div>`}
+  $("sheet-in").innerHTML=h+`</div>`}
+function openSheet(o){UI.sheet=o;$("sheet").hidden=false;document.body.style.overflow="hidden";render();$("sheet-in").scrollTop=0}
+function restoreStash(add){const st=UI.stash;UI.stash=null;UI.sheet=st.sheet;const si=$("sheet-in");si.innerHTML="";si.appendChild(st.f);if(add&&ING[add])rfAdd(add);render()}
+function closeSheet(){if(UI.stash&&UI.sheet?.kind==="ingf")return restoreStash();UI.stash=null;UI.sheet=null;$("sheet").hidden=true;document.body.style.overflow=""}
+function swap(newId){const{date,slot,rid}=UI.sheet,plan=structuredClone(S.state.mealplan),e=plan.days[date],nx=plan.days[addD(date,1)];
+  e[slot]=newId;if(slot==="d"&&nx&&nx.lo&&nx.l===rid)nx.l=newId;if(slot==="l"&&e.lo)e.lo=false;
+  UI.sheet={rid:newId,date,slot};put("state","mealplan",plan)}
+
+/* ---------- wizard ---------- */
+const W={step:0,d:null,err:""};
+const STEPS=["vitaj","ludia","ciel","strava","alergie","chute","nakup","suhrn"];
+const blankPerson=n=>({name:"Osoba "+n,sex:"z",age:"",h:"",w:"",act:1.375,goal:"keep"});
+function openWiz(mode="edit"){const pf=mode==="edit"?S.state.profile:null,n=Object.keys(PR.list).length;W.mode=mode;W.d=pf?structuredClone(pf):{people:[blankPerson(1)],diet:"all",highprot:false,lowcarb:false,allergens:[],dislikes:[],cuisines:[],spicy:true,maxTime:45,breakfast:true,snack:true,olovrant:true,leftovers:true,budget:150,stores:STORES.slice(),maxStores:2,shopEvery:7,month:"this"};
+  if(!W.d.month)W.d.month="this";if(typeof W.d.fitness!=="boolean")W.d.fitness=false;if(typeof W.d.olovrant!=="boolean")W.d.olovrant=olov(W.d);W.name=mode==="edit"&&PR.active?PR.list[PR.active]?.name||"Môj profil":n?"Profil "+(n+1):"Môj profil";W.step=mode==="new"&&!n?0:1;W.err="";$("wiz").hidden=false;renderWiz()}
+function personOk(p){return p.name.trim()&&+p.age>=14&&+p.age<=100&&+p.h>=120&&+p.h<=220&&+p.w>=35&&+p.w<=250}
+function renderWiz(){
+  const d=W.d,st=STEPS[W.step],ch=(g,v,l,on)=>`<button type="button" class="chip" data-w="${g}" data-v="${v}" aria-pressed="${!!on}">${l}</button>`,
+  tile=(g,v,t,s,on)=>`<button type="button" class="tile" data-w="${g}" data-v="${v}" aria-pressed="${!!on}"><b>${t}</b><span class="muted">${s}</span></button>`;
+  let h="",title="";
+  if(st==="vitaj"){title="Naplánujme si jedlo na celý mesiac";h=`<p class="muted">Pár otázok o nás doma: kto je, čo máme radi a koľko chceme minúť. Z toho vznikne jedálniček, ciele pre každého a nákupný zoznam.</p>
+    <div class="hero-list"><div><span class="badge">1</span><span><b>Ciele pre každého</b><br><span class="muted">Kalórie, bielkoviny, sacharidy a tuky podľa veku, váhy a cieľa.</span></span></div>
+    <div><span class="badge">2</span><span><b>Jedálniček na mesiac</b><br><span class="muted">Raňajky, desiata, obed, olovrant a večera, bez alergénov a jedál, ktoré nemáte radi.</span></span></div>
+    <div><span class="badge">3</span><span><b>Nákup na celé balenia</b><br><span class="muted">Suroviny sa opakujú, aby sa nič nevyhodilo, a akcie z letákov znížia cenu.</span></span></div></div><p class="muted">Zaberie to asi 3 minúty.</p>`}
+  if(st==="ludia"){title="Kto bude jesť?";h=`<label class="lbl" style="margin-bottom:14px">Názov profilu<input id="w-pname" data-wi="pname" value="${esc(W.name)}" placeholder="Napríklad Ja, Mama alebo Objem" maxlength="40" autocomplete="off"></label><p class="muted">Podľa týchto údajov vypočítame, koľko energie a bielkovín kto potrebuje.</p><div class="stack">`+d.people.map((p,i)=>`<div class="card pad stack"><div class="row" style="justify-content:space-between"><label class="lbl" style="flex:1">Meno<input id="w-name-${i}" data-wi="name-${i}" value="${esc(p.name)}" autocomplete="off"></label>${d.people.length>1?`<button type="button" class="link" data-a="delp" data-i="${i}">Odstrániť</button>`:""}</div>
+    <div class="chips">${ch("sex-"+i,"z","Žena",p.sex==="z")}${ch("sex-"+i,"m","Muž",p.sex==="m")}</div>
+    <div class="fields"><label>Vek<input id="w-age-${i}" data-wi="age-${i}" type="number" inputmode="numeric" value="${esc(p.age)}" placeholder="roky"></label><label>Výška<input id="w-h-${i}" data-wi="h-${i}" type="number" inputmode="numeric" value="${esc(p.h)}" placeholder="cm"></label><label>Hmotnosť<input id="w-w-${i}" data-wi="w-${i}" type="number" inputmode="decimal" value="${esc(p.w)}" placeholder="kg"></label></div>
+    <label class="lbl">Pohyb<select id="w-act-${i}" data-wi="act-${i}">${ACTS.map(([v,t,s])=>`<option value="${v}" ${+p.act===v?"selected":""}>${t} (${s})</option>`).join("")}</select></label></div>`).join("")+`</div>${d.people.length<6?`<p><button type="button" class="ghost" data-a="addp">+ Pridať ďalšiu osobu</button></p>`:""}`}
+  if(st==="ciel"){title="Aký je cieľ?";h=`<p class="muted">Každý môže mať iný cieľ. Porcie sa upravia pre každého zvlášť.</p><div class="stack">`+d.people.map((p,i)=>{const t=target(p,d);return`<div class="card pad stack"><div class="row" style="justify-content:space-between"><h3>${esc(p.name)}</h3><span class="tag num">${fmt(t.kcal)} kcal · B ${t.p} g</span></div><div class="tiles">${Object.entries(GOALS).map(([k,[a,b]])=>tile("goal-"+i,k,a,b,p.goal===k)).join("")}</div></div>`}).join("")+`</div>`}
+  if(st==="strava"){title="Ako sa stravujete?";h=`<div class="tiles">${Object.entries(DIETS).map(([k,[a,b]])=>tile("diet",k,a,b,d.diet===k)).join("")}</div><h3 style="margin:22px 0 10px">Doplnkové zameranie</h3><div class="tiles">${tile("highprot","t","Viac bielkovín","Pre šport a sýtosť",d.highprot)}${tile("lowcarb","t","Menej sacharidov","Menej príloh, viac tukov",d.lowcarb)}${tile("fitness","t","Fitness a kulturistika","Viac fitness jedál a proteínových shakov",d.fitness)}</div>`}
+  if(st==="alergie"){title="Alergie a čo nejete";h=`<p class="muted">Recepty s týmito surovinami sa do plánu nedostanú.</p><h3 style="margin:16px 0 10px">Alergie a intolerancie</h3><div class="chips">${Object.entries(AL).map(([k,l])=>ch("allergens",k,l,d.allergens.includes(k))).join("")}</div><h3 style="margin:22px 0 10px">Nemám rád/rada</h3><div class="chips">${Object.entries(DISLIKE).map(([k,[l]])=>ch("dislikes",k,l,d.dislikes.includes(k))).join("")}</div>`}
+  if(st==="chute"){title="Chute a varenie";h=`<h3 style="margin:6px 0 10px">Obľúbené kuchyne</h3><p class="muted" style="margin-top:0">Nevyberiete nič? Budeme striedať všetky.</p><div class="chips">${Object.entries(CUIS).map(([k,l])=>ch("cuisines",k,l,d.cuisines.includes(k))).join("")}</div>
+    <h3 style="margin:22px 0 10px">Pikantné jedlá</h3><div class="chips">${ch("spicy","1","Áno, kľudne",d.spicy)}${ch("spicy","0","Radšej nie",!d.spicy)}</div>
+    <h3 style="margin:22px 0 10px">Koľko času na varenie</h3><div class="chips">${[[20,"Do 20 min"],[30,"Do 30 min"],[45,"Do 45 min"],[999,"Nezáleží"]].map(([v,l])=>ch("maxTime",v,l,d.maxTime===v)).join("")}</div>
+    <h3 style="margin:22px 0 10px">Jedlá počas dňa</h3><div class="tiles">${tile("breakfast","t","Raňajky","Plánovať aj raňajky",d.breakfast)}${tile("snack","t","Desiata","Malé jedlo dopoludnia",d.snack)}${tile("olovrant","t","Olovrant","Malé jedlo popoludní",d.olovrant)}${tile("leftovers","t","Variť na dva dni","Večera vystačí aj na zajtrajší obed",d.leftovers)}</div>`}
+  if(st==="nakup"){title="Rozpočet a nákupy";h=`<label class="lbl">Rozpočet na jedlo na osobu a mesiac: <b id="bval" style="color:var(--fg)">${eur(d.budget)}</b><input id="w-budget" data-wi="budget" type="range" min="60" max="400" step="10" value="${d.budget}" style="padding:0"></label>
+    <h3 style="margin:22px 0 10px">Kam chodíte nakupovať</h3><div class="chips">${STORES.map(s=>ch("stores",s,s,d.stores.includes(s))).join("")}</div>
+    <h3 style="margin:22px 0 10px">Najviac obchodov na jeden nákup</h3><div class="chips">${[1,2,3].map(n=>ch("maxStores",n,n===1?"1 obchod":n+" obchody",d.maxStores===n)).join("")}</div>
+    <h3 style="margin:22px 0 10px">Ako často nakupujete</h3><div class="tiles">${tile("shopEvery","7","Raz týždenne","Menej ciest, viac trvanlivých surovín",d.shopEvery===7)}${tile("shopEvery","3.5","Dvakrát týždenne","Čerstvejšie, menej zvyškov",d.shopEvery<7)}</div>
+    <h3 style="margin:22px 0 10px">Na ktorý mesiac</h3><div class="tiles">${tile("month","this",monthName(ym(today())),"Od dnes do konca mesiaca",d.month==="this")}${tile("month","next",monthName(nextMonth(ym(today()))),"Celý mesiac",d.month==="next")}</div>`}
+  if(st==="suhrn"){title="Všetko je pripravené";const T=d.people.map(p=>target(p,d));h=`<div class="grid">${T.map((t,i)=>`<div class="card pad"><div class="eyebrow">${GOALS[d.people[i].goal][0]}</div><h3>${esc(t.name)}</h3><p class="num" style="margin:6px 0 0"><b style="font-size:24px;font-family:var(--fd)">${fmt(t.kcal)} kcal</b><br>Bielkoviny ${t.p} g · Sacharidy ${t.c} g · Tuky ${t.f} g</p></div>`).join("")}</div>
+    <div class="card pad" style="margin-top:14px"><p style="margin:0">${DIETS[d.diet][0]}${d.allergens.length?", bez: "+d.allergens.map(a=>AL[a].toLowerCase()).join(", "):""}. ${REC.filter(r=>allowed(r,d)).length} receptov vyhovuje vašim filtrom.</p></div>
+    <p class="muted">Profil „${esc(W.name.trim()||"Môj profil")}“ sa uloží ${PM==="db"?"do vášho účtu a uvidíte ho len vy":"v tomto prehliadači"}.</p>`}
+  const n=STEPS.length,last=W.step===n-1;
+  $("wiz").innerHTML=`<div class="wrap"><div class="row" style="justify-content:space-between"><span class="eyebrow">${W.step?`Krok ${W.step} z ${n-1}`:"Sprievodca"}</span><span class="row" style="gap:8px">${tools()}${S.state.profile?`<button class="link" data-a="wclose">Zrušiť</button>`:""}</span></div><div class="prog"><i style="width:${W.step/(n-1)*100}%"></i></div>${st==="vitaj"?`<div class="lockup big">${logoMark(72)}${WM}</div>`:""}<h1 style="margin-bottom:14px">${title}</h1>${h}${W.err?`<p class="err" role="alert">${W.err}</p>`:""}</div>
+  <div class="wfoot"><div class="row">${W.step?`<button class="ghost" data-a="wback">Späť</button>`:`<button class="ghost" data-a="demo">Vyskúšať s ukážkou</button>`}<button class="btn" data-a="${last?"wdone":"wnext"}">${W.step===0?"Začať":last?(W.mode==="new"?"Uložiť profil":"Uložiť zmeny"):"Ďalej"}</button></div></div>`;
+  $("wiz").scrollTop=0}
+function wizNext(){const st=STEPS[W.step],d=W.d;W.err="";
+  if(st==="ludia"&&!d.people.every(personOk))W.err="Doplňte meno, vek (14–100 rokov), výšku (120–220 cm) a hmotnosť (35–250 kg) pre každého.";
+  if(st==="ludia"&&!W.name.trim())W.err="Zadajte názov profilu.";
+  if(st==="nakup"&&!d.stores.length)W.err="Vyberte aspoň jeden obchod.";
+  if(st==="alergie"&&!REC.some(r=>r.meal==="m"&&allowed(r,d)))W.err="S týmito obmedzeniami nezostal žiadny hlavný recept. Skúste niečo odobrať.";
+  if(!W.err)W.step++;renderWiz()}
+async function wizDone(){const d=W.d;d.people=d.people.map(p=>({...p,name:p.name.trim(),age:+p.age,h:+p.h,w:+p.w,act:+p.act}));
+  const month=d.month==="next"?nextMonth(ym(today())):ym(today());
+  const name=(W.name.trim()||"Môj profil").slice(0,40),isNew=W.mode==="new"||!PR.active;$("wiz").hidden=true;W.d=null;W.saving=true;
+  if(isNew)await createProfile(name,sumOf(d));else await setProfileDoc(PR.active,{...PR.list[PR.active],name,sum:sumOf(d)});
+  await put("state","profile",d);makePlan(month);W.saving=false;UI.view="plan";UI.week=null;render();toast(isNew?"Profil „"+name+"“ je uložený":"Zmeny v profile sú uložené")}
+function makePlan(month){const pf=S.state.profile,dates=monthDates(month),seed=Math.floor(Math.random()*1e9);
+  put("state","mealplan",{month,seed,days:generate(pf,dates,seed),created:new Date().toISOString()});put("state","checks",{});UI.week=null;UI.period=0}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{const t=e.target.closest("button");
+  if(e.target===$("sheet")){closeSheet();return}
+  if(!t)return;const a=t.dataset.a;
+  if(t.dataset.go){UI.view=t.dataset.go;if(t.dataset.goday)UI.day=t.dataset.goday;if(t.dataset.goperiod)UI.period=+t.dataset.goperiod;if(t.dataset.gofit)UI.f.fit=true;closeSheet();render();scrollTo(0,0);return}
+  if(t.dataset.w!==undefined&&W.d){const g=t.dataset.w,v=t.dataset.v,d=W.d;
+    if(/^(sex|goal)-/.test(g)){const[k,i]=g.split("-");d.people[+i][k]=v}
+    else if(Array.isArray(d[g]))d[g]=d[g].includes(v)?d[g].filter(x=>x!==v):[...d[g],v];
+    else if(typeof d[g]==="boolean")d[g]=v==="t"?!d[g]:v==="1";
+    else if(typeof d[g]==="number")d[g]=+v;else d[g]=v;renderWiz();return}
+  if(a==="wnext")return wizNext();if(a==="wback"){W.step--;W.err="";return renderWiz()}if(a==="wdone")return wizDone();
+  if(a==="wclose"){$("wiz").hidden=true;W.d=null;return}
+  if(a==="addp"){W.d.people.push(blankPerson(W.d.people.length+1));return renderWiz()}
+  if(a==="delp"){W.d.people.splice(+t.dataset.i,1);return renderWiz()}
+  if(a==="wiz")return openWiz();
+  if(a==="close")return closeSheet();
+  if(a==="alt"){UI.sheet.alt=true;return render()}
+  if(t.dataset.swap)return swap(t.dataset.swap);
+  if(t.dataset.open)return openSheet({rid:t.dataset.open,date:t.dataset.date,slot:t.dataset.slot});
+  if(a==="profiles")return openSheet({kind:"profiles"});
+  if(a==="more")return openSheet({kind:"more"});
+  if(t.dataset.themeset){THEME=t.dataset.themeset==="system"?null:t.dataset.themeset;try{THEME?localStorage.setItem("st_theme",THEME):localStorage.removeItem("st_theme")}catch(x){}applyTheme();return render()}
+  if(t.dataset.frmore){$("fh").scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(t.dataset.ing)return openSheet({kind:"ing",id:t.dataset.ing});
+  if(t.dataset.setc){const pf=S.state.profile;if(!pf)return;const k=t.dataset.setc,v=t.dataset.v;let nv=k==="stores"?(pf.stores.includes(v)?pf.stores.filter(x=>x!==v):[...pf.stores,v]):+v;
+    if(k==="stores"&&!nv.length)return toast("Vyberte aspoň jeden obchod.");put("state","profile",{...pf,[k]:nv});return}
+  if(a==="newing"){if(UI.sheet?.kind==="recf"){const f=document.createDocumentFragment(),si=$("sheet-in");while(si.firstChild)f.appendChild(si.firstChild);UI.stash={sheet:UI.sheet,f}}return openSheet({kind:"ingf"})}
+  if(a==="editing")return openSheet({kind:"ingf",k:UI.sheet.id.slice(2)});
+  if(a==="newrec")return openSheet({kind:"recf"});
+  if(a==="editrec")return openSheet({kind:"recf",k:RX[UI.sheet.rid].src});
+  if(a==="delask"){UI.sheet.del=true;return render()}if(a==="delno"){UI.sheet.del=false;return render()}
+  if(a==="delig")return delIng(UI.sheet.id);
+  if(a==="delrec")return delRec(UI.sheet.rid);
+  if(t.dataset.lay){const[k,m]=t.dataset.lay.split(":");UI.lay[k]=m;try{localStorage.setItem("st_lay",JSON.stringify(UI.lay))}catch(x){}return k==="rec"?viewRecepty():viewIng()}
+  if(t.dataset.igcat!==undefined){UI.ig.cat=t.dataset.igcat==="own"?"":t.dataset.igcat;UI.ig.own=t.dataset.igcat==="own";return viewIng()}
+  if(t.dataset.emo){const g=t.closest(".emogrid");g.querySelectorAll("[data-emo]").forEach(b=>b.setAttribute("aria-pressed",b===t));$(g.dataset.for).value=t.dataset.emo;return}
+  if(t.dataset.tg){t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")!=="true");return}
+  if(t.dataset.rfmode){document.querySelectorAll("[data-rfmode]").forEach(b=>b.setAttribute("aria-pressed",b===t));$("rf-ingbox").hidden=t.dataset.rfmode!=="ing";$("rf-manbox").hidden=t.dataset.rfmode==="ing";return}
+  if(t.dataset.rfadd){rfAdd(t.dataset.rfadd);return}
+  if(t.dataset.rfdel!==undefined){t.closest(".rfrow").remove();rfSum();return}
+  if(t.dataset.slot2){return}
+  if(a==="newprof"){closeSheet();return openWiz("new")}
+  if(a==="demo")return startDemo();
+  if(t.dataset.psw)return switchProfile(t.dataset.psw);
+  if(t.dataset.pren!==undefined){const id=t.dataset.pren;UI.sheet.edit=id||null;UI.sheet.del=null;render();if(id)setTimeout(()=>$("ren-"+id)?.select());return}
+  if(t.dataset.pdel){UI.sheet.del=t.dataset.pdel;UI.sheet.edit=null;return render()}
+  if(t.dataset.pnodel){UI.sheet.del=null;return render()}
+  if(t.dataset.pdel2)return deleteProfile(t.dataset.pdel2);
+  if(!ready)return;
+  if(a==="gen")return makePlan(S.state.mealplan?.month&&S.state.mealplan.month>=ym(today())?S.state.mealplan.month:ym(today()));
+  if(a==="gennext"){makePlan(nextMonth(S.state.mealplan.month));UI.view="plan";return render()}
+  if(t.dataset.day!==undefined){if(t.dataset.day)UI.day=t.dataset.day;return render()}
+  if(t.dataset.eat)return eatToggle(t.dataset.eatdate||UI.day,t.dataset.eat);
+  if(t.dataset.fcat){UI.fcat=UI.fcat===t.dataset.fcat?"":t.dataset.fcat;return viewChladnicka()}
+  if(t.dataset.fadd){addStock(t.dataset.fadd,+t.dataset.g);if(UI.sheet?.kind==="ing")render();if(t.classList.contains("addt")||t.dataset.toast)toast(ING[t.dataset.fadd].name+": +"+amt(t.dataset.fadd,+t.dataset.g));return}
+  if(t.dataset.fdel)return put("fridge",t.dataset.fdel,null);
+  if(t.dataset.week){UI.week=+t.dataset.week;return render()}
+  if(t.dataset.person){UI.person=+t.dataset.person;return render()}
+  if(t.dataset.period){UI.period=+t.dataset.period;return render()}
+  if(t.dataset.own){UI.f.own=true;UI.f.fit=false;UI.f.meal="";return viewRecepty()}
+  if(t.dataset.fit!==undefined){const on=t.dataset.fit==="1";UI.f.own=false;UI.f.fit=on;UI.f.meal=on?"":"m";UI.f.sort=on?"p":"cost";$("fsort").value=UI.f.sort;return viewRecepty()}
+  if(t.dataset.f){const g=t.dataset.f,v=t.dataset.v,f=UI.f;if(Array.isArray(f[g]))f[g]=f[g].includes(v)?f[g].filter(x=>x!==v):[...f[g],v];else if(typeof f[g]==="boolean")f[g]=!f[g];else if(g==="time")f.time=f.time===+v?999:+v;else f[g]=f[g]===v?"":v;return viewRecepty()}
+  if(t.dataset.del)put("items",t.dataset.del,null);
+  if(t.dataset.off)put("offers",t.dataset.off,null)});
+document.addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.wi&&W.d){const[k,i]=t.dataset.wi.split("-");if(k==="pname")W.name=t.value;else if(k==="budget"){W.d.budget=+t.value;$("bval").textContent=eur(+t.value)}else W.d.people[+i][k]=t.value}
+  if(t.id==="fq"){UI.f.q=t.value;viewRecepty()}if(t.id==="igq"){UI.ig.q=t.value;viewIng()}if(t.id==="rf-q")rfSearch();if(t.classList.contains("rfg")||t.id==="rf-portions")rfSum();if(t.id==="ffq"){UI.fq=t.value;viewChladnicka()}});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="fsort"){UI.f.sort=t.value;viewRecepty()}if(t.id==="igsort"){UI.ig.sort=t.value;viewIng()}
+  if(t.dataset.set){const pf=S.state.profile;if(!pf)return;let v=t.value;if(t.dataset.set==="budget"){v=Math.max(20,Math.min(2000,+v||pf.budget))}put("state","profile",{...pf,[t.dataset.set]:v});toast("Nastavenie je uložené")}
+  if(t.dataset.chk)buyToggle(t.dataset.chk,t.checked);
+  if(t.dataset.ex){const v=S.items[t.dataset.ex];if(v)put("items",t.dataset.ex,{...v,done:t.checked})}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&UI.sheet)closeSheet()});
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;
+  if(f.id==="ingform")return saveIng();if(f.id==="recform")return saveRec();
+  if(f.dataset.ren){const pid=f.dataset.ren,v=$("ren-"+pid).value.trim().slice(0,40);UI.sheet.edit=null;if(v&&PR.list[pid])setProfileDoc(pid,{...PR.list[pid],name:v});else render();return}
+  if(!ready)return;
+  if(f.id==="addx"){const n=$("xname").value.trim();if(n)put("items",newId(),{name:n.slice(0,80),qty:1,done:false,at:Date.now()})}
+  if(f.id==="addoffer"){const price=parseFloat($("o-price").value.replace(",","."));if(!(price>0))return;const key=$("o-key").value;
+    put("offers",newId(),{key,product:key,store:$("o-store").value,price,pack:$("o-pack").value.trim(),to:$("o-to").value,from:today()})}});
+
+/* deal search for the current shopping trip */
+let ctl;
+document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.id==="stop")return ctl?.abort();if(t.id!=="find")return;
+  const pf=S.state.profile,P=simulate(S.state.mealplan,pf).periods[UI.period],names=P.items.filter(x=>x.packs).map(x=>ING[x.id].sk||ING[x.id].name).slice(0,20);
+  ctl=new AbortController();t.disabled=true;$("stop").hidden=false;$("findmsg").textContent="Hľadám akcie, môže to trvať aj minútu…";
+  try{const r=await sample.json(`Dnes je ${today()}. Vyhľadaj na webe akciové ceny potravín na Slovensku platné ${P.from} v obchodoch: ${pf.stores.join(", ")}. Suroviny: ${names.join("; ")}. Uveď len ceny, ktoré si naozaj našiel v zdroji. Odpovedz iba JSON poľom: [{"key":"presne jeden názov suroviny z môjho zoznamu","product":"názov výrobku","store":"jeden z obchodov","price":1.23,"pack":"250 g","card":"podmienka alebo prázdne","min":1,"from":"RRRR-MM-DD","to":"RRRR-MM-DD","url":"https://zdroj"}]. Akcie bez dátumu platnosti vynechaj.`,{webSearch:true,signal:ctl.signal,cache:false});
+    const good=(Array.isArray(r)?r:[]).filter(o=>o&&names.includes(o.key)&&pf.stores.includes(o.store)&&o.to&&validOn({...o,price:+o.price},o.to));
+    for(const o of good)await put("offers",norm(o.store+"-"+o.key+"-"+o.product).replace(/[^a-z0-9]+/g,"-").slice(0,120),{key:String(o.key),product:String(o.product||o.key),store:o.store,price:+o.price,pack:String(o.pack||""),card:String(o.card||""),min:+o.min||1,from:String(o.from||""),to:String(o.to),url:String(o.url||"")});
+    $("findmsg").textContent=good.length?`Našiel som ${good.length===1?"1 akciu":good.length<5?good.length+" akcie":good.length+" akcií"} a prepočítal ceny. Pred nákupom si ich overte.`:"Nenašiel som platné akcie pre tieto suroviny."}
+  catch(err){$("findmsg").textContent={rate_limited:"Limit Claude je vyčerpaný. Skúste neskôr.",not_granted:"Claude nie je pre túto stránku povolený.",cancelled:"Zastavené."}[err?.code]||"Vyhľadávanie sa nepodarilo. Skúste to znova."}
+  t.disabled=false;$("stop").hidden=true});
+
+/* ---------- logo and languages ---------- */
+const WM='<span class="wm" translate="no"><b>Meal Prep</b><i>Assistant</i></span>';
+function logoMark(s){return`<svg class="logo" viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true"><rect width="64" height="64" rx="17" fill="var(--acc)"/><circle cx="38" cy="33" r="19" fill="var(--plate)"/><circle cx="38" cy="33" r="13.5" fill="none" stroke="var(--rim)" stroke-width="2"/><path d="M38 21.5c7.5 3.5 8.5 15 0 22.5-8.5-7.5-7.5-19 0-22.5z" fill="var(--carb)"/><path d="M38 25.5v15" stroke="var(--acc)" stroke-width="1.8" stroke-linecap="round"/><path d="M10 13v11M14 13v11M18 13v11M10 24q4 5 8 0M14 27v25" fill="none" stroke="var(--accfg)" stroke-width="2.8" stroke-linecap="round"/></svg>`}
+const FLAGS={sk:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0b4ea2"/><rect y="13.33" width="30" height="6.67" fill="#ee1c25"/><path d="M7 4.2h9v6.6c0 3.6-2.4 5.5-4.5 6.6-2.1-1.1-4.5-3-4.5-6.6z" fill="#ee1c25" stroke="#fff" stroke-width=".9"/><path d="M11.5 5.6v8.4M9.1 7.9h4.8M8.5 10.3h6" stroke="#fff" stroke-width="1.15"/><path d="M7.6 14.4q1.3-1.7 2.5-.3q1.4-1.9 2.8 0q1.2-1.4 2.5.3q-1.4 1.9-3.9 3q-2.5-1.1-3.9-3z" fill="#0b4ea2"/></svg>',
+en:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg>',
+ko:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><g transform="rotate(33.7 15 10)"><circle cx="15" cy="10" r="5" fill="#cd2e3a"/><path d="M10 10a5 5 0 0 0 10 0a2.5 2.5 0 0 0-5 0a2.5 2.5 0 0 1-5 0z" fill="#0047a0"/></g><g fill="#000"><g transform="rotate(-56.3 6.2 4.3)"><rect x="4.2" y="3" width="4" height=".7"/><rect x="4.2" y="4" width="4" height=".7"/><rect x="4.2" y="5" width="4" height=".7"/></g><g transform="rotate(56.3 23.8 4.3)"><rect x="21.8" y="3" width="1.8" height=".7"/><rect x="24" y="3" width="1.8" height=".7"/><rect x="21.8" y="4" width="4" height=".7"/><rect x="21.8" y="5" width="1.8" height=".7"/><rect x="24" y="5" width="1.8" height=".7"/></g><g transform="rotate(56.3 6.2 15.7)"><rect x="4.2" y="14.4" width="4" height=".7"/><rect x="4.2" y="15.4" width="1.8" height=".7"/><rect x="6.4" y="15.4" width="1.8" height=".7"/><rect x="4.2" y="16.4" width="4" height=".7"/></g><g transform="rotate(-56.3 23.8 15.7)"><rect x="21.8" y="14.4" width="1.8" height=".7"/><rect x="24" y="14.4" width="1.8" height=".7"/><rect x="21.8" y="15.4" width="1.8" height=".7"/><rect x="24" y="15.4" width="1.8" height=".7"/><rect x="21.8" y="16.4" width="1.8" height=".7"/><rect x="24" y="16.4" width="1.8" height=".7"/></g></g></svg>'};
+const GLOBE='<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>';
+const LCODE={sk:"SK",en:"EN",ko:"KO"},LTITLE="Jazyk · Language · 언어";
+const flag=k=>`<span class="flag" aria-hidden="true">${FLAGS[k]||""}</span>`;
+function langSel(){return`<details class="langm" translate="no"><summary aria-label="${LTITLE}: ${LANGS[LANG]}" title="${LTITLE}">${GLOBE}${flag(LANG)}<span class="lc">${LCODE[LANG]}</span><svg class="cr" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary>
+<div class="menu" role="menu" aria-label="${LTITLE}"><div class="mh">${GLOBE}${LTITLE}</div>${Object.entries(LANGS).map(([k,v])=>`<button type="button" role="menuitemradio" aria-checked="${k===LANG}" data-setlang="${k}" lang="${k}">${flag(k)}<span>${v}</span></button>`).join("")}</div></details>`}
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+const ACCENTS={green:["Zelená","#1d6847"],blue:["Modrá","#1f5fbf"],violet:["Fialová","#6a3fb5"],rose:["Ružová","#b8325f"],orange:["Oranžová","#b4541a"],teal:["Tyrkysová","#0f7470"],slate:["Sivá","#3d4a5c"]};
+let ACC="green";try{ACC=localStorage.getItem("st_accent")||"green"}catch(x){}if(!ACCENTS[ACC])ACC="green";
+const sw=k=>`<span class="sw" style="background:${ACCENTS[k][1]}" aria-hidden="true"></span>`;
+const PAL='<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/></svg>';
+function colSel(){return`<details class="langm colm"><summary aria-label="Farba stránky: ${ACCENTS[ACC][0]}" title="Farba stránky">${PAL}${sw(ACC)}<svg class="cr" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary>
+<div class="menu" role="menu" aria-label="Farba stránky"><div class="mh">${PAL}<span>Farba stránky</span></div>${Object.entries(ACCENTS).map(([k,[n]])=>`<button type="button" role="menuitemradio" aria-checked="${k===ACC}" data-setacc="${k}">${sw(k)}<span>${n}</span></button>`).join("")}</div></details>`}
+function setAccent(k){ACC=ACCENTS[k]?k:"green";try{localStorage.setItem("st_accent",ACC)}catch(x){}applyTheme();if(typeof render==="function")render();if(!$("wiz").hidden&&W.d)renderWiz();document.querySelectorAll("details.langm[open]").forEach(d=>d.open=false)}
+let THEME=null;try{THEME=localStorage.getItem("st_theme")}catch(x){}
+const isDark=()=>THEME?THEME==="dark":!!window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+function applyTheme(){if(THEME)document.documentElement.dataset.theme=THEME;else delete document.documentElement.dataset.theme;if(ACC!=="green")document.documentElement.dataset.accent=ACC;else delete document.documentElement.dataset.accent;
+  const d=isDark();document.querySelector('meta[name="theme-color"]')?.setAttribute("content",d?"#0f1512":"#1d6847");
+  document.querySelectorAll("[data-theme-tg]").forEach(b=>{b.innerHTML=d?SUN:MOON;const l=d?"Zapnúť svetlý režim":"Zapnúť tmavý režim",tl=typeof trT==="function"?trT(l):l;b.setAttribute("aria-label",tl);b.title=tl;b.setAttribute("aria-pressed",d)})}
+function themeBtn(){const d=isDark(),l=d?"Zapnúť svetlý režim":"Zapnúť tmavý režim";return`<button type="button" class="ghost iconbtn" data-theme-tg aria-pressed="${d}" aria-label="${l}" title="${l}">${d?SUN:MOON}</button>`}
+const tools=()=>`<span class="tools">${themeBtn()}${colSel()}${langSel()}</span>`;
+applyTheme();window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(!THEME)applyTheme()});
+document.addEventListener("click",e=>{const ac=e.target.closest?.("[data-setacc]");if(ac){e.preventDefault();e.stopPropagation();return setAccent(ac.dataset.setacc)}const l=e.target.closest?.("[data-setlang]");
+  if(l){e.preventDefault();e.stopPropagation();if(l.dataset.setlang===LANG){l.closest("details").open=false;return}try{localStorage.setItem("st_lang",l.dataset.setlang)}catch(x){}location.reload();return}
+  if(e.target.closest?.("[data-theme-tg]")){e.preventDefault();e.stopPropagation();THEME=isDark()?"light":"dark";try{localStorage.setItem("st_theme",THEME)}catch(x){}applyTheme();return}
+  document.querySelectorAll("details.langm[open]").forEach(d=>{if(!d.contains(e.target))d.open=false})},true);
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches?.("details.langm")||!d.open)return;const r=d.getBoundingClientRect();d.classList.toggle("left",r.right<250)},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll("details.langm[open]").forEach(d=>{d.open=false;d.querySelector("summary").focus()})});
+function applyLang(){document.documentElement.lang=LANG;for(const id in ING)ING[id].sk=ING[id].name;
+  const L=I18N[LANG];if(!L)return;
+  for(const id in L.ing)if(ING[id])ING[id].name=L.ing[id];
+  for(const r of REC){const t=L.rec[r.id];if(t){r.name=t[0];if(t[1])r.steps=t[1].split("|")}}
+  const b=L.lab;for(const k of["CAT","AL","CUIS","SLN","VIEWS"])if(b[k])Object.assign(window[k]??eval(k),b[k]);
+  if(b.DIETS)for(const k in b.DIETS)DIETS[k]=b.DIETS[k];if(b.GOALS)for(const k in b.GOALS)GOALS[k]=b.GOALS[k];
+  if(b.ACTS)b.ACTS.forEach((x,i)=>{ACTS[i][1]=x[0];ACTS[i][2]=x[1]});if(b.DISLIKE)for(const k in b.DISLIKE)DISLIKE[k][0]=b.DISLIKE[k];
+  for(const k of["MN","DN","DA"])if(b[k])eval(k).splice(0,b[k].length,...b[k]);
+  const obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")trNode(m.target);else if(m.type==="attributes")trAttr(m.target);else m.addedNodes.forEach(trNode)}});
+  trNode(document.body);obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]})}
+function trT(s){const L=I18N[LANG],k=s.trim();if(!k||!L)return s;let r=L.dict[k];
+  if(r===undefined)for(const[re,f]of L.rules){const m=k.match(re);if(m){r=typeof f==="function"?f(...m):k.replace(re,f);break}}
+  if(r===undefined&&k.includes(" · ")){const j=k.split(" · ").map(trT).join(" · ");if(j!==k)r=j}
+  return r===undefined?s:s.replace(k,r)}
+function trAttr(n){for(const a of["placeholder","aria-label","title"]){const v=n.getAttribute?.(a);if(v){const t=trT(v);if(t!==v)n.setAttribute(a,t)}}}
+function trNode(n){if(n.nodeType===3){const p=n.parentNode?.tagName;if(p==="SCRIPT"||p==="STYLE"||n.parentNode?.closest?.('[translate="no"]'))return;const v=trT(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+  if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE"||n.getAttribute("translate")==="no")return;trAttr(n);for(const c of n.childNodes)trNode(c)}
+
+/* ---------- boot ---------- */
+applyLang();$("mbrand").innerHTML=`<button type="button" class="brandbtn" data-go="domov" aria-label="Meal Prep Assistant – Dashboard">${logoMark(40)+WM}</button>`;
+render();
+(async()=>{
+  const use=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
+  use("sample").then(x=>{sample=x;if(ready)render()});
+  lsLoad();
+  const[d,u]=await Promise.all([use("db"),use("user")]);db=d;
+  uid=u?await u.id():null;const can=u?await u.can("data.write"):null;
+  PM=db&&uid&&can!==false?"db":"local";
+  if(db)db.collection("offers").onSnapshot(q=>{S.offers=Object.fromEntries(q.docs.map(x=>[x.id,x.data()]));if(ready)render()},()=>{});else S.offers=LS.offers||{};
+  if(PM==="local"){Object.assign(LIB,{ing:{},rec:{}},LS.lib||{});libApply();PR.list=LS.profiles||{};say("");if(db)say("Profily sa ukladajú len v tomto prehliadači. Do účtu ich uložíte, keď sa prihlásite alebo dostanete prístup na úpravy.");
+    attach(LS.active&&PR.list[LS.active]?LS.active:Object.keys(PR.list).sort(byCreated)[0]||null);return}
+  let first=true;const timer=setTimeout(()=>say("Profily sa zatiaľ nedajú načítať. Skontrolujte pripojenie."),10000);
+  const libSeen=new Set;let libDone;const libReady=Promise.race([new Promise(r=>libDone=r),new Promise(r=>setTimeout(r,6000))]);
+  for(const kind of["ing","rec"])db.collection(ubase()+"/lib/"+kind).onSnapshot(q=>{LIB[kind]=Object.fromEntries(q.docs.map(x=>[x.id,x.data()]));libApply();
+    if(!q.metadata.fromCache){libSeen.add(kind);if(libSeen.size===2)libDone()}if(ready)render()},()=>{libSeen.add(kind);if(libSeen.size===2)libDone()});
+  db.collection(ubase()).onSnapshot(q=>{const list={};let meta={};
+      for(const x of q.docs){if(x.id==="meta")meta=x.data();else if(x.id.startsWith("p_"))list[x.id.slice(2)]=x.data()}
+      PR.list=list;
+      if(first&&!q.metadata.fromCache){first=false;clearTimeout(timer);libReady.then(()=>attach(meta.active&&list[meta.active]?meta.active:Object.keys(PR.list).sort(byCreated)[0]||null))}
+      else if(ready)render()},
+    ()=>{clearTimeout(timer);say("Profily sa nepodarilo načítať.")});
+})();
+</script>

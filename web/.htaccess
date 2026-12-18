@@ -1,0 +1,14 @@
+Options -Indexes
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(config\.php|.*\.(sqlite|md|txt))$">
+    Require all denied
+  </FilesMatch>
+  <Files "robots.txt">
+    Require all granted
+  </Files>
+</IfModule>
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Referrer-Policy "same-origin"
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>
