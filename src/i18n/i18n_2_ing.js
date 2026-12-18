@@ -292,4 +292,11 @@ hrn|Oven chips (frozen)|냉동 감자튀김
 mbr|Broccoli (frozen)|브로콜리(냉동)
 mku|Sweetcorn (frozen)|옥수수(냉동)
 eda|Edamame (frozen)|에다마메(냉동)
-zmr|Vanilla ice cream|바닐라 아이스크림`.split("\n").forEach(l=>{const[id,en,ko]=l.split("|");I18N.en.ing[id]=en;I18N.ko.ing[id]=ko});
+zmr|Vanilla ice cream|바닐라 아이스크림
+gch|Gochujang (Korean chilli paste)|고추장
+gcg|Gochugaru (Korean chilli flakes)|고춧가루
+kmc|Kimchi|김치
+sze|Sesame oil|참기름
+ttk|Rice cakes (tteok)|떡볶이 떡
+sre|Sweet potato glass noodles|당면
+nor|Nori seaweed|김`.split("\n").forEach(l=>{const[id,en,ko]=l.split("|");I18N.en.ing[id]=en;I18N.ko.ing[id]=ko});

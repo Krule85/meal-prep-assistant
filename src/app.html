@@ -396,7 +396,7 @@ const ACTS=[[1.2,"Takmer bez pohybu","sedavá práca"],[1.375,"Ľahký pohyb","1
 const CUIS={sk:"Slovenská",it:"Talianska",med:"Stredomorská",asia:"Ázijská",mex:"Mexická",intl:"Medzinárodná"};
 const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby a morské plody",[],["fish","sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
 const ICO_CAL='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg>',ICO_CLK='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
-const APP_VERSION="v0.1.0-pre-alpha",APP_CODENAME="Brokolica";window.APP_VERSION=APP_VERSION;
+const APP_VERSION="v0.2.0-pre-alpha",APP_CODENAME="Cuketa";window.APP_VERSION=APP_VERSION;
 const MT_DEF={b:"07:30",s:"10:00",l:"12:30",o:"15:30",d:"18:30"};
 const mtime=(pf,k)=>/^\d\d:\d\d$/.test(pf?.mealTimes?.[k]||"")?pf.mealTimes[k]:MT_DEF[k];
 const fdur=ms=>{const t=Math.floor(Math.abs(ms)/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),q=t%60,p=n=>String(n).padStart(2,"0");return(h?h+" h ":"")+p(m)+" min "+p(q)+" s"};
@@ -408,7 +408,7 @@ function tickClocks(){const n=new Date(),c=clockNow();
 setInterval(tickClocks,1000);
 const SLOTS=["b","s","l","o","d"],SLN={b:"Raňajky",s:"Desiata",l:"Obed",o:"Olovrant",d:"Večera"},MEALOF={b:"b",s:"s",l:"m",o:"s",d:"m"};
 const olov=pf=>pf.olovrant??(pf.snack!==false);
-const UNIT={mli:"ml",olo:"ml",olr:"ml",soj:"ml",kok:"ml",vaj:"ks",pmi:"ml",kef:"ml",cms:"ml",sml:"ml",smv:"ml",ovn:"ml",mnp:"ml",sjn:"ml",dzu:"ml",ocj:"ml",bal:"ml",osl:"ml"},PIECE={vaj:55};
+const UNIT={sze:"ml",mli:"ml",olo:"ml",olr:"ml",soj:"ml",kok:"ml",vaj:"ks",pmi:"ml",kef:"ml",cms:"ml",sml:"ml",smv:"ml",ovn:"ml",mnp:"ml",sjn:"ml",dzu:"ml",ocj:"ml",bal:"ml",osl:"ml"},PIECE={vaj:55};
 const ING={};for(const l of RAW_ING.split("\n")){const[id,name,cat,kcal,p,c,f,eur,pack,al,kind,shelf]=l.split("|");ING[id]={id,name,cat,kcal:+kcal,p:+p,c:+c,f:+f,eur:+eur,pack:+pack,al:al?al.split(" "):[],kind,shelf}}
 function mkRec(id,name,meal,cu,time,spicy,ings,steps){
   const r={id,name,meal,cu,time,spicy:!!spicy,ings,steps,kcal:0,p:0,c:0,f:0,cost:0,al:new Set,kinds:new Set};
@@ -798,7 +798,7 @@ function viewNakup(sim){
   <select id="o-store" aria-label="Obchod">${STORES.map(s=>`<option>${s}</option>`).join("")}</select><input id="o-price" inputmode="decimal" placeholder="Cena €" style="width:110px" required aria-label="Cena"><input id="o-pack" placeholder="Balenie, napr. 250 g" class="grow" required aria-label="Balenie"><label class="lbl">Platí do<input id="o-to" type="date" required></label><button class="btn">Uložiť akciu</button></form></div></details></div>`;
   v.innerHTML=h}
 
-const SECS=[["test","Testovacie jedlá"],["bulk","Kulturistické jedlá"],["cut","Jedlá na chudnutie"],["own","⭐ Moje recepty"]],secOf=r=>r.custom?"own":(r.sec||"test");
+const SECS=[["test","Testovacie jedlá"],["bulk","Kulturistické jedlá"],["cut","Jedlá na chudnutie"],["kor","Kórejské jedlá"],["own","⭐ Moje recepty"]],secOf=r=>r.custom?"own":(/^k\d+$/.test(r.id)?"kor":(r.sec||"test"));
 function recipeList(){
   const f=UI.f,pf=S.state.profile;let list=REC.filter(r=>(!f.sec||secOf(r)===f.sec)&&(!f.tag||(r.tags||[]).includes(f.tag))&&(!f.fit||FIT.has(r.id))&&(!f.meal||r.meal===f.meal)&&(!f.q||norm(r.name).includes(norm(f.q)))&&(!f.diet||dietOk(r,f.diet))&&!f.al.some(a=>r.al.has(a))&&(!f.cu.length||f.cu.includes(r.cu))&&r.time<=f.time&&(!f.hp||r.hp)&&(!f.lc||r.lc)&&(!f.mine||!pf||allowed({...r,noplan:false},pf)));
   const by={cost:r=>r.cost,p:r=>-r.p/r.kcal,kcal:r=>r.kcal,time:r=>r.time}[f.sort];list.sort((a,b)=>by(a)-by(b));return list}

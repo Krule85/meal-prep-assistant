@@ -801,7 +801,14 @@ hrn|Hranolky mrazené|mr|150|2.3|24|5|2.5|1000|||p
 mbr|Brokolica mrazená|mr|28|2.8|4|0.4|3.5|450|||p
 mku|Kukurica mrazená|mr|90|3|19|1.2|3.5|400|||p
 eda|Edamame mrazené|mr|121|12|9|5|8|400|S||p
-zmr|Zmrzlina vanilková|mr|200|3.5|24|10|5|500|M E|dairy|p`;
+zmr|Zmrzlina vanilková|mr|200|3.5|24|10|5|500|M E|dairy|p
+gch|Gochujang (kórejská chilli pasta)|tr|230|5|46|3|9|500|S G||p
+gcg|Gochugaru (kórejské chilli vločky)|kor|282|12|56|9|18|100|||p
+kmc|Kimchi (kvasená kapusta)|zel|23|1.5|4|0.5|7|500|||f
+sze|Sezamový olej|tr|884|0|0|100|14|250|Se||p
+ttk|Ryžové koláčiky (tteok)|tr|230|4|50|0.5|8|500|||f
+sre|Sklenené rezance zo sladkých zemiakov|tr|350|0.2|86|0.1|8|200|||p
+nor|Riasy nori|tr|35|5.8|5|0.3|100|25|||p`;
 
 /* recipes: id, name, meal (b breakfast, m main, s snack), cuisine, minutes, spicy, "ingredient:grams per portion", "step|step" */
 const RAW_REC=[
@@ -976,6 +983,31 @@ RAW_REC.push(
 /* extended ingredient database */
 Object.assign(EMO,{"cvk": "🟣", "pet": "🥕", "por": "🧅", "ccp": "🍅", "bak": "🍆", "tek": "🎃", "tep": "🎃", "kch": "🥬", "cka": "🥬", "kel": "🥬", "ruz": "🥬", "ccb": "🧅", "jcb": "🧅", "red": "🔴", "ruk": "🥬", "rim": "🥬", "cpa": "🥬", "cze": "🥬", "sgl": "🌱", "chp": "🌶️", "zaz": "🌿", "rpa": "🫑", "fen": "🌿", "hli": "🍄", "mzo": "🥔", "kcs": "🌽", "olv": "🫒", "kpa": "🫑", "nuh": "🥒", "hru": "🍐", "pom": "🍊", "mdr": "🍊", "gre": "🍊", "kiw": "🥝", "hro": "🍇", "jah": "🍓", "cuo": "🫐", "mal": "🍓", "cer": "🍒", "sli": "🟣", "mar": "🍑", "bsk": "🍑", "mel": "🍈", "vod": "🍉", "ana": "🍍", "mng": "🥭", "lim": "🍋", "gra": "🍎", "dat": "🌴", "hrz": "🍇", "sma": "🍑", "dzu": "🧃", "kpk": "🍗", "kcl": "🍗", "kpe": "🍖", "mms": "🥩", "kac": "🍗", "bpl": "🥩", "bbo": "🥓", "bkt": "🥩", "bmm": "🥩", "bre": "🍖", "mzz": "🥩", "hsv": "🥩", "hpl": "🥩", "tel": "🥩", "jhn": "🍖", "kra": "🐇", "div": "🐗", "slm": "🥓", "sdu": "🥪", "prk": "🌭", "pst": "🐟", "kpr": "🐟", "mkr": "🐟", "sle": "🐟", "sar": "🐟", "pan": "🐟", "mpm": "🦑", "kal": "🦑", "pmi": "🥛", "kef": "🥛", "cms": "🥛", "sml": "🥛", "smv": "🥛", "msc": "🧀", "rik": "🧀", "fet": "🧀", "pmz": "🧀", "gou": "🧀", "cdr": "🧀", "ost": "🧀", "tav": "🧀", "hal": "🧀", "ppd": "🍮", "ovn": "🥛", "mnp": "🥛", "sjn": "🥛", "tmp": "🥢", "tou": "🥢", "sei": "🥢", "hum": "🧆", "rma": "🧈", "roz": "🥖", "bag": "🥖", "ccl": "🍞", "tst": "🍞", "zch": "🍞", "pit": "🫓", "cro": "🥐", "lst": "🥐", "ctr": "🌮", "bas": "🍚", "hry": "🍚", "arb": "🍚", "bul": "🌾", "jkr": "🌾", "pro": "🌾", "otr": "🥣", "mus": "🥣", "kul": "🥣", "spg": "🍝", "rre": "🍜", "vrz": "🍜", "gno": "🥔", "lzn": "🍝", "pol": "🌽", "cmu": "🌾", "hrm": "🌾", "skr": "🥔", "cuc": "🍬", "ptc": "🍬", "kak": "🍫", "cok": "🍫", "drd": "🍞", "pdp": "🧂", "jav": "🍯", "dzm": "🍓", "lkr": "🍫", "kcp": "🍅", "maj": "🥚", "pre": "🍅", "pas": "🍅", "pes": "🌿", "ocj": "🍶", "bal": "🍶", "oko": "🥥", "osl": "🌻", "mst": "🥓", "chs": "🌶️", "zso": "🍲", "bfa": "🥫", "sfa": "🥫", "scc": "🧆", "sjk": "🥢", "pop": "🍿", "hrk": "🟢", "skn": "🍄", "les": "🌰", "kes": "🥜", "pis": "🥜", "ara": "🥜", "sln": "🌻", "tks": "🎃", "lan": "🌱", "kan": "🌱", "mak": "⚫", "mnm": "🥜", "tah": "🌱", "kst": "🥥", "sol": "🧂", "cko": "🧂", "psl": "🌶️", "pud": "🌶️", "chm": "🌶️", "ras": "🌿", "kmi": "🌿", "mjr": "🌿", "org": "🌿", "bzs": "🌿", "tym": "🌿", "rzm": "🌿", "tak": "🌿", "kri": "🍛", "kur": "🧂", "sko": "🪵", "muo": "🌰", "bob": "🍂", "nko": "🧂", "kli": "🌰", "zzm": "🧂", "cpr": "🧄", "krd": "🌿", "gyr": "🧂", "grl": "🧂", "vkr": "🧂", "vcu": "🍬", "ptv": "🌿", "paz": "🌿", "kop": "🌿", "bzc": "🌿", "mta": "🌿", "kvn": "🌿", "hrn": "🍟", "mbr": "🥦", "mku": "🌽", "eda": "🟢", "zmr": "🍦"});
 ["sol","cko","psl","pud","chm","ras","kmi","mjr","org","bzs","tym","rzm","tak","kri","kur","sko","muo","bob","nko","kli","zzm","cpr","krd","gyr","grl","vkr","vcu","ptv","paz","kop","bzc","mta","kvn","drd","pdp","ocj","bal","oko","osl","mst","chs","kcp","maj","pre","vkr"].forEach(i=>MINOR.add(i));
+
+/* Korean dishes (section kor) */
+Object.assign(EMO,{gch:"🌶️",gcg:"🌶️",kmc:"🥬",sze:"🫙",ttk:"🍡",sre:"🍜",nor:"🟩"});
+RAW_REC.push(
+["k1","Bibimbap (miska s ryžou a zeleninou)","m","asia",35,0,"ryz:80 hov:80 cpa:70 mrk:50 cuk:50 sam:40 vaj:55 gch:15 sze:5 soj:8 csn:3","Ryžu uvarte.|Hovädzie nakrájajte na tenké pásiky, marinujte so sójovou omáčkou a cesnakom a rýchlo opečte.|Mrkvu, cuketu, šampiňóny a špenát každé zvlášť krátko opečte alebo podusťte.|Na ryžu poukladajte zeleninu a mäso, navrch dajte volské oko, gochujang a sezamový olej a všetko pred jedlom premiešajte."],
+["k2","Bulgogi (marinované hovädzie) s ryžou","m","asia",30,0,"hov:150 hru:40 cib:40 csn:5 soj:20 med:8 sze:5 sez:3 jcb:15 ryz:70","Hrušku nastrúhajte a zmiešajte so sójovou omáčkou, medom, cesnakom a sezamovým olejom.|Tenko nakrájané hovädzie v marináde nechajte aspoň 30 minút.|Ryžu uvarte.|Mäso s cibuľou prudko opečte, posypte sezamom a jarnou cibuľkou a podávajte s ryžou."],
+["k3","Dakgalbi (pikantné kuracie s kapustou)","m","asia",40,1,"kus:150 kap:100 bat:80 cib:30 gch:25 csn:5 zaz:3 soj:8 olr:5 ryz:60","Mäso nakrájajte na kúsky a zmiešajte s gochujangom, sójovou omáčkou, cesnakom a zázvorom.|Batáty, kapustu a cibuľu nakrájajte.|Na panvici na oleji opekajte mäso, pridajte batáty a po 10 minútach kapustu a cibuľu.|Duste pod pokrievkou do mäkka a podávajte s ryžou."],
+["k4","Kimchi jjigae (kimchi guláš)","m","asia",35,1,"kmc:150 bbo:70 tof:80 cib:30 gcg:3 jcb:15 ryz:70 olr:3","Bôčik nakrájajte na kúsky a opečte na oleji s cibuľou.|Pridajte kimchi a gochugaru a krátko opekajte.|Zalejte 300 ml vody a varte 15 minút.|Vložte nakrájané tofu, ešte 5 minút povarte a podávajte s ryžou a jarnou cibuľkou."],
+["k5","Japchae (sklenené rezance so zeleninou)","m","asia",35,0,"sre:80 hov:60 cpa:50 mrk:40 cib:30 sam:40 soj:20 cuc:5 sze:5 olr:5 sez:3 csn:3","Rezance uvarte podľa návodu, scedťte a zmiešajte so sezamovým olejom.|Mäso nakrájajte na pásiky a marinujte so sójovou omáčkou a cesnakom.|Zeleninu nakrájajte na pásiky a každú krátko opečte na oleji.|Všetko zmiešajte so sójovou omáčkou a cukrom a posypte sezamom."],
+["k6","Tteokbokki (pikantné ryžové koláčiky)","m","asia",25,1,"ttk:200 gch:30 cuc:8 soj:8 jcb:20 vaj:55 cib:30","Koláčiky na 10 minút namočte do vody.|V 250 ml vody rozmiešajte gochujang, cukor a sójovú omáčku a priveďte do varu.|Pridajte koláčiky a cibuľu a varte 10 minút do zhustnutia omáčky.|Podávajte s vajcom uvareným natvrdo a jarnou cibuľkou."],
+["k7","Kimbap (kórejské rolky s ryžou)","m","asia",40,0,"ryz:90 nor:5 vaj:55 mrk:40 uho:50 sdu:30 sze:5 sez:2","Ryžu uvarte a zmiešajte so sezamovým olejom a soľou.|Vajce rozšľahajte a upečte ako tenkú omeletu, nakrájajte na pásiky.|Mrkvu, uhorku a šunku nakrájajte na pásiky.|Na nori rozotrite ryžu, poukladajte plnku, pevne zrolujte a nakrájajte na kolieska."],
+["k8","Sundubu jjigae (jemné tofu s morskými plodmi)","m","asia",25,1,"tof:200 mpm:60 cib:25 sam:30 vaj:55 gcg:4 soj:8 csn:5 jcb:15 sze:3 ryz:60","Na sezamovom oleji opečte cesnak, cibuľu a gochugaru.|Pridajte morské plody a šampiňóny a zalejte 250 ml vody.|Pridajte rozlomené tofu, sójovú omáčku a varte 10 minút.|Do vriaceho vsuňte vajce, posypte jarnou cibuľkou a podávajte s ryžou."],
+["k9","Yangnyeom chicken (kórejské chrumkavé krídla)","m","asia",50,1,"kpk:180 muk:25 skr:25 gch:20 kcp:20 med:15 csn:5 soj:8 osl:25","Krídla osoľte a obaľte v zmesi múky a škrobu.|Smažte v rozohriatom oleji dozlatista, alebo pečte 35 minút pri 220 °C.|Gochujang, kečup, med, cesnak a sójovú omáčku krátko prevarte.|Krídla v omáčke obaľte a podávajte horúce."],
+["k10","Samgyeopsal (grilovaný bôčik so šalátom)","m","asia",25,0,"bbo:110 sal:60 csn:10 gch:15 sez:3 ryz:70 uho:40 sze:3","Bôčik nakrájajte na plátky a opečte na suchej panvici dochrumkava.|Cesnak opečte v tuku z bôčika.|Ryžu uvarte, uhorku nakrájajte.|Do listov šalátu zabaľte mäso, ryžu, cesnak a gochujang so sezamovým olejom."],
+["k11","Gyeran jjim (parené vajcia so zeleninou)","b","asia",20,0,"vaj:165 jcb:15 soj:5 sze:3 mrk:20 ryz:40","Vajcia rozšľahajte s 100 ml vody, soľou a sójovou omáčkou.|Pridajte najemno nakrájanú mrkvu a jarnú cibuľku.|Varte v miske v pare alebo vo vodnom kúpeli pod pokrievkou 12 minút.|Pokvapkajte sezamovým olejom a podávajte s ryžou."],
+["k12","Kimchi bokkeumbap (vyprážaná ryža s kimchi)","m","asia",20,1,"ryz:90 kmc:80 vaj:55 sla:25 jcb:15 sze:4 gch:5 olr:5","Slaninu nakrájajte a opečte na oleji.|Pridajte nakrájané kimchi a gochujang a opekajte 3 minúty.|Pridajte uvarenú vychladnutú ryžu a prudko opečte.|Podávajte s volským okom, jarnou cibuľkou a sezamovým olejom."],
+["k13","Jeyuk bokkeum (pikantné bravčové)","m","asia",30,1,"bpl:150 cib:40 gch:25 gcg:2 csn:5 zaz:3 soj:8 cuc:5 sze:3 ryz:70","Pliecko nakrájajte na tenké plátky a marinujte v gochujangu, gochugaru, cesnaku, zázvore, sójovej omáčke a cukre aspoň 20 minút.|Ryžu uvarte.|Mäso s cibuľou prudko opekajte 10 minút.|Pokvapkajte sezamovým olejom a podávajte s ryžou."],
+["k14","Dakbokkeumtang (dusené kuracie so zemiakmi)","m","asia",50,1,"kus:160 zem:150 mrk:60 cib:40 gch:20 soj:15 csn:5 zaz:3 med:5 ryz:50","Mäso nakrájajte na kúsky a zemiaky s mrkvou na väčšie kocky.|Zmiešajte gochujang, sójovú omáčku, med, cesnak a zázvor so 150 ml vody.|Všetko spolu duste pod pokrievkou 30 minút, kým omáčka nezhustne.|Podávajte s ryžou."],
+["k15","Hobakjeon (cuketové placky)","m","asia",25,0,"cuk:150 vaj:55 muk:30 jcb:10 soj:8 osl:10 ocj:5 ryz:60","Cuketu nakrájajte na kolieska, osoľte a nechajte 5 minút odstáť.|Obaľte v múke a rozšľahanom vajci.|Opečte na oleji z oboch strán dozlatista.|Podávajte s dipom zo sójovej omáčky, octu a jarnej cibuľky a s ryžou."],
+["k16","Dubu jorim (dusené tofu v sójovej omáčke)","m","asia",25,1,"tof:200 soj:20 gcg:2 csn:5 jcb:15 sze:4 cuc:6 sez:2 ryz:70","Tofu nakrájajte na hrubé plátky a opečte na oleji z oboch strán.|Zmiešajte sójovú omáčku, gochugaru, cesnak, cukor a 100 ml vody.|Omáčku nalejte na tofu a duste 10 minút.|Posypte sezamom a jarnou cibuľkou a podávajte s ryžou."],
+["k17","Gamjajeon (zemiakové placky)","m","asia",30,0,"zem:250 cib:30 jcb:15 skr:15 osl:15 soj:8 ocj:5 gcg:1","Zemiaky a cibuľu najemno nastrúhajte, vytlačte prebytočnú tekutinu.|Zmiešajte so škrobom, soľou a jarnou cibuľkou.|Na oleji opečte tenké placky z oboch strán dochrumkava.|Podávajte s dipom zo sójovej omáčky, octu a gochugaru."],
+["k18","Bibim guksu (studené pikantné rezance)","m","asia",20,1,"ces:90 uho:60 kmc:50 vaj:55 gch:25 sze:5 cuc:5 ocj:10 sez:2","Cestoviny uvarte, prepláchnite studenou vodou a scedťte.|Gochujang, cukor, ocot a sezamový olej zmiešajte na omáčku.|Uhorku nakrájajte na pásiky, vajce uvarte natvrdo.|Cestoviny premiešajte s omáčkou, pridajte uhorku, kimchi a vajce a posypte sezamom."],
+["k19","Galbi (marinované bravčové rebierka)","m","asia",70,0,"bre:200 soj:25 cuc:10 med:10 csn:8 zaz:3 sze:5 hru:40 ryz:60 jcb:10","Hrušku nastrúhajte a zmiešajte so sójovou omáčkou, cukrom, medom, cesnakom, zázvorom a sezamovým olejom.|Rebierka marinujte aspoň 2 hodiny.|Pečte 45 minút pri 190 °C, v polovici obráťte.|Podávajte s ryžou a jarnou cibuľkou."],
+["k20","Kimchi jeon (kimchi placky)","m","asia",25,1,"kmc:120 muk:50 vaj:55 jcb:15 osl:12 soj:8 ocj:5","Kimchi nakrájajte nadrobno a zmiešajte s múkou, vajcom, jarnou cibuľkou a trochou vody na hustejšie cesto.|Na oleji opečte placky z oboch strán dochrumkava.|Zmiešajte sójovú omáčku s octom na dip.|Podávajte horúce."]
+);
 
 /* ---------- languages: sk (source), en, ko ---------- */
 const LANGS={sk:"Slovenčina",en:"English",ko:"한국어"};
@@ -1344,6 +1376,7 @@ Nedeľa|Sunday|일요일
 varíte raz týždenne|you cook once a week|주 1회 요리
 z mrazničky|from the freezer|냉동실에서
 V tento deň nakúpite a uvaríte obedy a večere na|On this day you shop and cook lunches and dinners for|이 날 장을 보고 점심과 저녁을 요리합니다 ·
+Kórejské jedlá|Korean dishes|한국 요리
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
@@ -1997,7 +2030,14 @@ hrn|Oven chips (frozen)|냉동 감자튀김
 mbr|Broccoli (frozen)|브로콜리(냉동)
 mku|Sweetcorn (frozen)|옥수수(냉동)
 eda|Edamame (frozen)|에다마메(냉동)
-zmr|Vanilla ice cream|바닐라 아이스크림`.split("\n").forEach(l=>{const[id,en,ko]=l.split("|");I18N.en.ing[id]=en;I18N.ko.ing[id]=ko});
+zmr|Vanilla ice cream|바닐라 아이스크림
+gch|Gochujang (Korean chilli paste)|고추장
+gcg|Gochugaru (Korean chilli flakes)|고춧가루
+kmc|Kimchi|김치
+sze|Sesame oil|참기름
+ttk|Rice cakes (tteok)|떡볶이 떡
+sre|Sweet potato glass noodles|당면
+nor|Nori seaweed|김`.split("\n").forEach(l=>{const[id,en,ko]=l.split("|");I18N.en.ing[id]=en;I18N.ko.ing[id]=ko});
 
 `b1§Porridge with banana and walnuts§Simmer the oats in milk for 4–5 minutes.|Top with sliced banana and chopped walnuts.
 b2§Berry porridge with peanut butter§Simmer the oats in milk and stir in the berries at the end.|Serve with a spoonful of peanut butter.
@@ -2146,7 +2186,27 @@ f29§Tuna with rice and vegetables§Cook the rice.|Braise the vegetables and sti
 f30§Chicken with wholegrain pasta in tomato sauce§Cook the pasta.|Fry the chicken with onion, add tomatoes and cook for 10 minutes.|Toss with the pasta.
 f31§Beef with buckwheat and vegetables§Cook the buckwheat.|Cut and fry the beef, add vegetables and braise for 10 minutes.|Serve with buckwheat.
 f32§Lentil curry with tofu§Soften the onion with curry powder.|Add lentils, tomatoes and water and cook for 15 minutes.|Stir in fried tofu and spinach and serve with rice.
-f33§Turkey with sweet potato mash and peas§Boil the sweet potatoes and mash them.|Fry the turkey until golden.|Serve with peas.`.split("\n").forEach(l=>{const[id,n,s]=l.split("§");I18N.en.rec[id]=[n,s]});
+f33§Turkey with sweet potato mash and peas§Boil the sweet potatoes and mash them.|Fry the turkey until golden.|Serve with peas.
+k1§Bibimbap (rice bowl with vegetables)§Cook the rice.|Cut the beef into thin strips, marinate with soy sauce and garlic and sear quickly.|Briefly fry or steam the carrot, courgette, mushrooms and spinach, each separately.|Arrange vegetables and beef over the rice, top with a fried egg, gochujang and sesame oil and mix everything before eating.
+k2§Bulgogi (marinated beef) with rice§Grate the pear and mix with soy sauce, honey, garlic and sesame oil.|Marinate the thinly sliced beef in it for at least 30 minutes.|Cook the rice.|Sear the beef with the onion over high heat, sprinkle with sesame and spring onion and serve with rice.
+k3§Dakgalbi (spicy chicken with cabbage)§Cut the chicken into pieces and mix with gochujang, soy sauce, garlic and ginger.|Slice the sweet potato, cabbage and onion.|Fry the chicken in oil in a large pan, add the sweet potato, and after 10 minutes the cabbage and onion.|Braise covered until tender and serve with rice.
+k4§Kimchi jjigae (kimchi stew)§Cut the pork belly into pieces and fry in oil with the onion.|Add kimchi and gochugaru and fry briefly.|Pour in 300 ml water and cook for 15 minutes.|Add sliced tofu, cook 5 more minutes and serve with rice and spring onion.
+k5§Japchae (glass noodles with vegetables)§Cook the noodles as directed, drain and toss with sesame oil.|Cut the beef into strips and marinate with soy sauce and garlic.|Cut the vegetables into strips and fry each briefly in oil.|Mix everything with soy sauce and sugar and sprinkle with sesame.
+k6§Tteokbokki (spicy rice cakes)§Soak the rice cakes in water for 10 minutes.|Stir gochujang, sugar and soy sauce into 250 ml water and bring to a boil.|Add the rice cakes and onion and cook 10 minutes until the sauce thickens.|Serve with a hard-boiled egg and spring onion.
+k7§Kimbap (Korean rice rolls)§Cook the rice and mix with sesame oil and salt.|Beat the egg, cook as a thin omelette and cut into strips.|Cut the carrot, cucumber and ham into strips.|Spread rice over a nori sheet, add the filling, roll tightly and slice.
+k8§Sundubu jjigae (soft tofu stew with seafood)§Fry garlic, onion and gochugaru in sesame oil.|Add the seafood and mushrooms and pour in 250 ml water.|Add the broken-up tofu and soy sauce and cook 10 minutes.|Crack an egg into the boiling stew, sprinkle with spring onion and serve with rice.
+k9§Yangnyeom chicken (Korean crispy wings)§Salt the wings and coat them in a mix of flour and starch.|Fry in hot oil until golden, or bake 35 minutes at 220 °C.|Simmer gochujang, ketchup, honey, garlic and soy sauce briefly.|Toss the wings in the sauce and serve hot.
+k10§Samgyeopsal (grilled pork belly with lettuce)§Slice the pork belly and fry in a dry pan until crisp.|Fry the garlic in the pork fat.|Cook the rice and slice the cucumber.|Wrap meat, rice, garlic and gochujang with sesame oil in lettuce leaves.
+k11§Gyeran jjim (steamed egg with vegetables)§Beat the eggs with 100 ml water, salt and soy sauce.|Add finely chopped carrot and spring onion.|Steam in a bowl or in a water bath, covered, for 12 minutes.|Drizzle with sesame oil and serve with rice.
+k12§Kimchi bokkeumbap (kimchi fried rice)§Dice the bacon and fry in oil.|Add chopped kimchi and gochujang and fry for 3 minutes.|Add cooked, cooled rice and fry over high heat.|Serve with a fried egg, spring onion and sesame oil.
+k13§Jeyuk bokkeum (spicy stir-fried pork)§Slice the pork shoulder thinly and marinate in gochujang, gochugaru, garlic, ginger, soy sauce and sugar for at least 20 minutes.|Cook the rice.|Stir-fry the pork with the onion over high heat for 10 minutes.|Drizzle with sesame oil and serve with rice.
+k14§Dakbokkeumtang (braised chicken with potatoes)§Cut the chicken into pieces and the potatoes and carrots into large chunks.|Mix gochujang, soy sauce, honey, garlic and ginger with 150 ml water.|Braise everything covered for 30 minutes until the sauce thickens.|Serve with rice.
+k15§Hobakjeon (courgette pancakes)§Slice the courgette, salt it and let it rest for 5 minutes.|Coat in flour and beaten egg.|Fry in oil until golden on both sides.|Serve with a dip of soy sauce, vinegar and spring onion, and with rice.
+k16§Dubu jorim (braised tofu in soy sauce)§Cut the tofu into thick slices and fry in oil on both sides.|Mix soy sauce, gochugaru, garlic, sugar and 100 ml water.|Pour the sauce over the tofu and braise for 10 minutes.|Sprinkle with sesame and spring onion and serve with rice.
+k17§Gamjajeon (potato pancakes)§Finely grate the potatoes and onion and squeeze out excess liquid.|Mix with starch, salt and spring onion.|Fry thin pancakes in oil until crisp on both sides.|Serve with a dip of soy sauce, vinegar and gochugaru.
+k18§Bibim guksu (cold spicy noodles)§Cook the pasta, rinse under cold water and drain.|Mix gochujang, sugar, vinegar and sesame oil into a sauce.|Cut the cucumber into strips and hard-boil the egg.|Toss the noodles with the sauce, add cucumber, kimchi and egg and sprinkle with sesame.
+k19§Galbi (marinated pork ribs)§Grate the pear and mix with soy sauce, sugar, honey, garlic, ginger and sesame oil.|Marinate the ribs for at least 2 hours.|Bake 45 minutes at 190 °C, turning halfway.|Serve with rice and spring onion.
+k20§Kimchi jeon (kimchi pancakes)§Chop the kimchi finely and mix with flour, egg, spring onion and a little water into a thick batter.|Fry the pancakes in oil until crisp on both sides.|Mix soy sauce with vinegar for dipping.|Serve hot.`.split("\n").forEach(l=>{const[id,n,s]=l.split("§");I18N.en.rec[id]=[n,s]});
 
 `b1§바나나 호두 오트밀§오트밀을 우유에 넣고 4–5분 끓입니다.|썬 바나나와 다진 호두를 올립니다.
 b2§베리 땅콩버터 오트밀§오트밀을 우유에 끓이고 마지막에 베리를 넣습니다.|땅콩버터 한 숟가락과 함께 냅니다.
@@ -2295,7 +2355,27 @@ f29§참치 채소 덮밥§밥을 짓습니다.|채소를 볶고 참치를 섞�
 f30§토마토소스 치킨 통밀 파스타§파스타를 삶습니다.|닭고기를 양파와 볶고 토마토를 넣어 10분 끓입니다.|파스타와 섞습니다.
 f31§메밀과 채소를 곁들인 소고기§메밀을 익힙니다.|소고기를 썰어 굽고 채소를 넣어 10분 익힙니다.|메밀과 함께 냅니다.
 f32§두부 렌틸 커리§양파를 커리 가루와 볶습니다.|렌틸콩, 토마토, 물을 넣고 15분 끓입니다.|구운 두부와 시금치를 넣어 밥과 함께 냅니다.
-f33§고구마 퓌레와 완두콩을 곁들인 칠면조§고구마를 삶아 으깹니다.|칠면조를 노릇하게 굽습니다.|완두콩을 곁들입니다.`.split("\n").forEach(l=>{const[id,n,s]=l.split("§");I18N.ko.rec[id]=[n,s]});
+f33§고구마 퓌레와 완두콩을 곁들인 칠면조§고구마를 삶아 으깹니다.|칠면조를 노릇하게 굽습니다.|완두콩을 곁들입니다.
+k1§비빔밥§밥을 짓습니다.|소고기를 얇게 썰어 간장과 마늘에 재운 뒤 빠르게 볶습니다.|당근, 애호박, 버섯, 시금치를 각각 살짝 볶거나 데칩니다.|밥 위에 채소와 고기를 올리고 달걀프라이, 고추장, 참기름을 얹어 먹기 전에 비빕니다.
+k2§불고기와 밥§배를 갈아 간장, 꿀, 마늘, 참기름과 섞습니다.|얇게 썬 소고기를 양념에 30분 이상 재웁니다.|밥을 짓습니다.|고기와 양파를 센 불에 볶아 참깨와 쪽파를 뿌리고 밥과 함께 냅니다.
+k3§닭갈비§닭고기를 한입 크기로 썰어 고추장, 간장, 마늘, 생강과 버무립니다.|고구마, 양배추, 양파를 썹니다.|팬에 기름을 두르고 닭고기를 볶다가 고구마, 10분 뒤 양배추와 양파를 넣습니다.|뚜껑을 덮고 익혀 밥과 함께 냅니다.
+k4§김치찌개§삼겹살을 썰어 양파와 함께 기름에 볶습니다.|김치와 고춧가루를 넣고 잠깐 볶습니다.|물 300 ml를 붓고 15분 끓입니다.|두부를 썰어 넣고 5분 더 끓인 뒤 쪽파와 밥과 함께 냅니다.
+k5§잡채§당면을 포장 안내대로 삶아 건져 참기름에 버무립니다.|소고기를 채 썰어 간장과 마늘에 재웁니다.|채소를 채 썰어 각각 기름에 살짝 볶습니다.|모두 간장과 설탕으로 버무려 참깨를 뿌립니다.
+k6§떡볶이§떡을 물에 10분 불립니다.|물 250 ml에 고추장, 설탕, 간장을 풀어 끓입니다.|떡과 양파를 넣고 소스가 걸쭉해질 때까지 10분 끓입니다.|삶은 달걀과 쪽파를 곁들여 냅니다.
+k7§김밥§밥을 짓고 참기름과 소금으로 버무립니다.|달걀을 풀어 얇게 부쳐 채 썹니다.|당근, 오이, 햄을 길게 썹니다.|김 위에 밥을 펴고 속 재료를 올려 단단히 말아 썹니다.
+k8§순두부찌개§참기름에 마늘, 양파, 고춧가루를 볶습니다.|해산물과 버섯을 넣고 물 250 ml를 붓습니다.|두부를 부숴 넣고 간장을 더해 10분 끓입니다.|끓을 때 달걀을 깨 넣고 쪽파를 뿌려 밥과 함께 냅니다.
+k9§양념치킨§닭날개에 소금을 뿌리고 밀가루와 전분을 입힙니다.|뜨거운 기름에 노릇하게 튀기거나 220 °C 오븐에서 35분 굽습니다.|고추장, 케첩, 꿀, 마늘, 간장을 잠깐 끓입니다.|닭날개를 소스에 버무려 뜨겁게 냅니다.
+k10§삼겹살 쌈§삼겹살을 썰어 마른 팬에 바삭하게 굽습니다.|마늘을 고기 기름에 굽습니다.|밥을 짓고 오이를 썹니다.|상추에 고기, 밥, 마늘, 참기름 섞은 고추장을 올려 쌉니다.
+k11§계란찜§달걀을 물 100 ml, 소금, 간장과 풀어줍니다.|잘게 썬 당근과 쪽파를 넣습니다.|그릇째 뚜껑을 덮고 중탕이나 찜기에서 12분 찝니다.|참기름을 뿌려 밥과 함께 냅니다.
+k12§김치볶음밥§베이컨을 썰어 기름에 볶습니다.|썬 김치와 고추장을 넣고 3분 볶습니다.|식은 밥을 넣고 센 불에서 볶습니다.|달걀프라이, 쪽파, 참기름을 곁들입니다.
+k13§제육볶음§돼지 목살을 얇게 썰어 고추장, 고춧가루, 마늘, 생강, 간장, 설탕에 20분 이상 재웁니다.|밥을 짓습니다.|고기와 양파를 센 불에서 10분 볶습니다.|참기름을 뿌려 밥과 함께 냅니다.
+k14§닭볶음탕§닭고기는 한입 크기로, 감자와 당근은 큼직하게 썹니다.|고추장, 간장, 꿀, 마늘, 생강을 물 150 ml에 섞습니다.|모두 넣고 뚜껑을 덮어 30분 졸입니다.|밥과 함께 냅니다.
+k15§호박전§애호박을 동그랗게 썰어 소금을 뿌려 5분 둡니다.|밀가루와 달걀물을 입힙니다.|기름에 앞뒤로 노릇하게 부칩니다.|간장, 식초, 쪽파 양념장과 밥을 곁들입니다.
+k16§두부조림§두부를 두껍게 썰어 기름에 앞뒤로 부칩니다.|간장, 고춧가루, 마늘, 설탕, 물 100 ml를 섞습니다.|소스를 두부에 붓고 10분 졸입니다.|참깨와 쪽파를 뿌려 밥과 함께 냅니다.
+k17§감자전§감자와 양파를 곱게 갈아 물기를 짭니다.|전분, 소금, 쪽파를 섞습니다.|기름에 얇게 앞뒤로 바삭하게 부칩니다.|간장, 식초, 고춧가루 양념장과 함께 냅니다.
+k18§비빔국수§면을 삶아 찬물에 헹궈 물기를 뺍니다.|고추장, 설탕, 식초, 참기름을 섞어 양념장을 만듭니다.|오이를 채 썰고 달걀을 삶습니다.|면을 양념장에 비벼 오이, 김치, 달걀을 올리고 참깨를 뿌립니다.
+k19§갈비§배를 갈아 간장, 설탕, 꿀, 마늘, 생강, 참기름과 섞습니다.|갈비를 2시간 이상 재웁니다.|190 °C 오븐에서 45분 굽고 중간에 뒤집습니다.|밥과 쪽파를 곁들여 냅니다.
+k20§김치전§김치를 잘게 썰어 밀가루, 달걀, 쪽파, 물 약간과 되직하게 섞습니다.|기름에 앞뒤로 바삭하게 부칩니다.|간장과 식초를 섞어 양념장을 만듭니다.|뜨겁게 냅니다.`.split("\n").forEach(l=>{const[id,n,s]=l.split("§");I18N.ko.rec[id]=[n,s]});
 
 /* ---------- reference data ---------- */
 const STORES=["Lidl","Kaufland","Tesco","Billa","COOP Jednota","Biedronka"];
@@ -2307,7 +2387,7 @@ const ACTS=[[1.2,"Takmer bez pohybu","sedavá práca"],[1.375,"Ľahký pohyb","1
 const CUIS={sk:"Slovenská",it:"Talianska",med:"Stredomorská",asia:"Ázijská",mex:"Mexická",intl:"Medzinárodná"};
 const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby a morské plody",[],["fish","sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
 const ICO_CAL='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg>',ICO_CLK='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
-const APP_VERSION="v0.1.0-pre-alpha",APP_CODENAME="Brokolica";window.APP_VERSION=APP_VERSION;
+const APP_VERSION="v0.2.0-pre-alpha",APP_CODENAME="Cuketa";window.APP_VERSION=APP_VERSION;
 const MT_DEF={b:"07:30",s:"10:00",l:"12:30",o:"15:30",d:"18:30"};
 const mtime=(pf,k)=>/^\d\d:\d\d$/.test(pf?.mealTimes?.[k]||"")?pf.mealTimes[k]:MT_DEF[k];
 const fdur=ms=>{const t=Math.floor(Math.abs(ms)/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),q=t%60,p=n=>String(n).padStart(2,"0");return(h?h+" h ":"")+p(m)+" min "+p(q)+" s"};
@@ -2319,7 +2399,7 @@ function tickClocks(){const n=new Date(),c=clockNow();
 setInterval(tickClocks,1000);
 const SLOTS=["b","s","l","o","d"],SLN={b:"Raňajky",s:"Desiata",l:"Obed",o:"Olovrant",d:"Večera"},MEALOF={b:"b",s:"s",l:"m",o:"s",d:"m"};
 const olov=pf=>pf.olovrant??(pf.snack!==false);
-const UNIT={mli:"ml",olo:"ml",olr:"ml",soj:"ml",kok:"ml",vaj:"ks",pmi:"ml",kef:"ml",cms:"ml",sml:"ml",smv:"ml",ovn:"ml",mnp:"ml",sjn:"ml",dzu:"ml",ocj:"ml",bal:"ml",osl:"ml"},PIECE={vaj:55};
+const UNIT={sze:"ml",mli:"ml",olo:"ml",olr:"ml",soj:"ml",kok:"ml",vaj:"ks",pmi:"ml",kef:"ml",cms:"ml",sml:"ml",smv:"ml",ovn:"ml",mnp:"ml",sjn:"ml",dzu:"ml",ocj:"ml",bal:"ml",osl:"ml"},PIECE={vaj:55};
 const ING={};for(const l of RAW_ING.split("\n")){const[id,name,cat,kcal,p,c,f,eur,pack,al,kind,shelf]=l.split("|");ING[id]={id,name,cat,kcal:+kcal,p:+p,c:+c,f:+f,eur:+eur,pack:+pack,al:al?al.split(" "):[],kind,shelf}}
 function mkRec(id,name,meal,cu,time,spicy,ings,steps){
   const r={id,name,meal,cu,time,spicy:!!spicy,ings,steps,kcal:0,p:0,c:0,f:0,cost:0,al:new Set,kinds:new Set};
@@ -2709,7 +2789,7 @@ function viewNakup(sim){
   <select id="o-store" aria-label="Obchod">${STORES.map(s=>`<option>${s}</option>`).join("")}</select><input id="o-price" inputmode="decimal" placeholder="Cena €" style="width:110px" required aria-label="Cena"><input id="o-pack" placeholder="Balenie, napr. 250 g" class="grow" required aria-label="Balenie"><label class="lbl">Platí do<input id="o-to" type="date" required></label><button class="btn">Uložiť akciu</button></form></div></details></div>`;
   v.innerHTML=h}
 
-const SECS=[["test","Testovacie jedlá"],["bulk","Kulturistické jedlá"],["cut","Jedlá na chudnutie"],["own","⭐ Moje recepty"]],secOf=r=>r.custom?"own":(r.sec||"test");
+const SECS=[["test","Testovacie jedlá"],["bulk","Kulturistické jedlá"],["cut","Jedlá na chudnutie"],["kor","Kórejské jedlá"],["own","⭐ Moje recepty"]],secOf=r=>r.custom?"own":(/^k\d+$/.test(r.id)?"kor":(r.sec||"test"));
 function recipeList(){
   const f=UI.f,pf=S.state.profile;let list=REC.filter(r=>(!f.sec||secOf(r)===f.sec)&&(!f.tag||(r.tags||[]).includes(f.tag))&&(!f.fit||FIT.has(r.id))&&(!f.meal||r.meal===f.meal)&&(!f.q||norm(r.name).includes(norm(f.q)))&&(!f.diet||dietOk(r,f.diet))&&!f.al.some(a=>r.al.has(a))&&(!f.cu.length||f.cu.includes(r.cu))&&r.time<=f.time&&(!f.hp||r.hp)&&(!f.lc||r.lc)&&(!f.mine||!pf||allowed({...r,noplan:false},pf)));
   const by={cost:r=>r.cost,p:r=>-r.p/r.kcal,kcal:r=>r.kcal,time:r=>r.time}[f.sort];list.sort((a,b)=>by(a)-by(b));return list}
