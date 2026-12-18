@@ -8,7 +8,7 @@ const hash=async p=>{try{return[...new Uint8Array(await crypto.subtle.digest("SH
 const users=()=>{try{return JSON.parse(st.get(K))||{}}catch(e){return{}}};
 const save=u=>st.set(K,JSON.stringify(u));
 async function seed(){const u=users();if(!u.admin){u.admin={name:"admin",hash:await hash("admin"),admin:true,created:Date.now()};save(u)}}
-let mode="in";const VER=(window.APP_VERSION||"v0.4.0-pre-alpha");
+let mode="in";const VER=(window.APP_VERSION||"v0.5.0-pre-alpha");
 function chip(me){let c=$("#demo-chip");if(!me){c&&c.remove();window.appLogout=null;return}
   const out=()=>{ses.set(null);chip(null);show();window.render?.()};window.appLogout=out;
   if(!c){c=document.createElement("div");c.id="demo-chip";document.body.appendChild(c);const sy=document.createElement("style");sy.textContent="#demo-chip{position:fixed;right:12px;bottom:84px;z-index:30;background:var(--card);color:var(--fg);border:2px solid var(--acc);border-radius:999px;padding:5px 5px 5px 14px;font:13px system-ui;display:flex;gap:10px;align-items:center;box-shadow:0 2px 8px #0004}#demo-chip button{border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:var(--acc);color:var(--accfg);font:700 14px system-ui}@media (min-width:900px){#demo-chip{right:auto;left:14px;bottom:14px}}";document.head.appendChild(sy)}

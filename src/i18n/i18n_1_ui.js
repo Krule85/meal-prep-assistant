@@ -375,6 +375,24 @@ Mešká|Late|지연
 Nezjedené|Not eaten|먹지 않음
 Vynechať|Skip|건너뛰기
 ↷ Vynechané (vrátiť)|↷ Skipped (undo)|↷ 건너뜀 (되돌리기)
+Týždeň jedným klikom|One-click week|한 번에 주간 식단
+Vytvoriť na mesiac|Create for the month|한 달 식단 만들기
+Nákup podľa obchodov|Shopping by store|매장별 장보기
+Spolu|Total|합계
+Zo zásob ušetríte|Saved from stock|재고로 절약
+Zásoby doma (chladnička a špajza)|Stock at home (fridge and pantry)|집 재고 (냉장고와 식료품 창고)
+Upraviť zásoby|Edit stock|재고 수정
+Pripomienky|Reminders|알림
+Čas jedla|Meal time|식사 시간
+Pitný režim|Drinking water|물 마시기
+Deň meal prepu|Meal prep day|밀프렙 날
+Nákupný deň|Shopping day|장 보는 날
+Pripomenúť jedlo vopred|Remind before the meal|식사 전 알림
+V čase jedla|At meal time|식사 시간에
+Pitie vody každých|Drink water every|물 마시는 간격
+Povoliť oznámenia prehliadača|Allow browser notifications|브라우저 알림 허용
+Vyskúšať pripomienku|Try a reminder|알림 시험
+Hlásenie sa ukáže v aplikácii a ako oznámenie prehliadača, kým je stránka otvorená.|Reminders appear in the app and as a browser notification while the page is open.|페이지가 열려 있는 동안 앱과 브라우저 알림으로 표시됩니다.
 Zoznam zmien|Change log|변경 내역
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
