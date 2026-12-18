@@ -349,7 +349,7 @@ textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid va
 .langm .menu .sw{width:24px;height:24px}.colchip{display:inline-flex;align-items:center;gap:8px}
 .tools{gap:6px}.tools .iconbtn{width:34px;height:34px;min-height:34px}.tools .iconbtn svg{width:17px;height:17px}
 .tools .langm>summary{min-height:34px;padding:2px 9px 2px 8px;gap:5px;font-size:13px}.tools .langm .gl{width:16px;height:16px}.tools .langm .cr{width:10px;height:10px}.tools .langm>summary .flag{width:20px;height:13px}.tools .langm>summary .sw{width:16px;height:16px}
-.greet{display:flex;align-items:center;gap:12px}.gico{width:40px;height:40px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.greet{display:flex;align-items:center;gap:12px;margin-top:18px}#ve .clk{padding:0;font-size:inherit;color:inherit}.ve-sep{margin:0 8px}.gico{width:40px;height:40px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:480px){.gico{width:32px;height:32px}}
 </style>
 
@@ -773,7 +773,7 @@ function viewDomov(sim){
     const done=slots.filter(s=>S.eaten[t0+"_"+s]).length,nowT=new Date().toTimeString().slice(0,5),nxs=slots.find(s=>!S.eaten[t0+"_"+s]&&mtime(pf,s)>nowT)||slots.find(s=>!S.eaten[t0+"_"+s]),nx=plan.days[addD(t0,1)];
     if(nxs){const r=RX[e[nxs]],f=fac(t,nxs,r,sim.sh);
       h+=`<article class="card d-next"><button class="link nxpic" data-open="${r.id}" data-date="${t0}" data-slot="${nxs}" aria-label="Recept: ${esc(r.name)}">${dishPic(r)}</button><div class="stack" style="gap:8px;padding:18px;min-width:0"><span class="eyebrow">Najbližšie jedlo · ${SLN[nxs]}</span><h2 style="margin:0">${r.name}</h2>
-      <div class="cdw"><span class="eyebrow"><span data-cdw>Zostáva do jedla</span><span data-cdl hidden>Meškanie oproti plánu</span></span><div class="row" style="gap:10px;align-items:baseline"><b class="cd num" data-cd="${t0}T${mtime(pf,nxs)}">…</b><span class="muted">Čas jedla</span> <b class="num">${mtime(pf,nxs)}</b></div></div>
+      <div class="cdw"><span class="eyebrow"><span data-cdw>Zostáva do jedla</span><span data-cdl hidden>Meškanie oproti plánu</span></span><div class="row" style="gap:10px;align-items:baseline"><b class="cd num" data-cd="${t0}T${mtime(pf,nxs)}">…</b><span style="white-space:nowrap"><span class="muted">Čas jedla</span> <b class="num">${mtime(pf,nxs)}</b></span></div></div>
       ${nxs==="l"&&e.lo?`<span><span class="tag">Zvyšok zo včera</span></span>`:nxs==="d"&&nx&&nx.lo&&nx.l===r.id?`<span><span class="tag w">Uvarte aj na zajtra</span></span>`:""}
       <span class="num muted">${fmt(r.kcal*f)} kcal · B ${fmt(r.p*f)} g · ${r.time} min</span><div class="row"><button class="eat" data-eat="${nxs}" data-eatdate="${t0}" aria-pressed="false">Označiť ako zjedené</button><button class="ghost" data-open="${r.id}" data-date="${t0}" data-slot="${nxs}">Recept</button></div></div></article>`}
     else{const tb=nx&&RX[nx.b];h+=`<article class="card pad stack d-next" style="justify-content:center"><span class="eyebrow">Dnes</span><h2 style="margin:0">Dnes máte všetko zjedené</h2>${tb?`<p class="muted" style="margin:0"><span>Zajtra na raňajky</span>: <b>${tb.name}</b></p>`:""}<div><button class="ghost" data-go="dennik" data-goday="${t0}">Otvoriť tracker</button></div></article>`}
@@ -989,9 +989,10 @@ function render(){
   const plan=S.state.mealplan,sim=plan&&plan.days?simulate(plan,pf):null;
     const gn=UI.view==="domov"?String(PR.list[PR.active]?.name||"").trim():"";
   if(UI.view==="domov"){$("vt").innerHTML=greetIco()+`<span>${greet()}${gn?", "+esc(gn):""}!</span>`;$("vt").className="greet"}else{$("vt").textContent=VIEWS[UI.view];$("vt").className=""}
-  $("ve").textContent=UI.view==="plan"&&plan?monthName(plan.month):UI.view==="nakup"&&sim?sim.periods.length+" nákupov do konca mesiaca":UI.view==="dennik"?"Čo ste zjedli":UI.view==="chladnicka"?"Zásoby doma":UI.view==="ingrediencie"?"Databáza surovín":UI.view==="nastavenia"?"Stravovanie":UI.view==="domov"?DN[dow(today())]+" "+dm(today()):"Stravovanie";
+  const veT=UI.view==="plan"&&plan?monthName(plan.month):UI.view==="nakup"&&sim?sim.periods.length+" nákupov do konca mesiaca":UI.view==="dennik"?"Čo ste zjedli":UI.view==="chladnicka"?"Zásoby doma":UI.view==="ingrediencie"?"Databáza surovín":UI.view==="nastavenia"?"Stravovanie":UI.view==="domov"?DN[dow(today())]+" "+dm(today())+" "+today().slice(0,4):"Stravovanie";
+  if(UI.view==="domov")$("ve").innerHTML=`<span>${esc(veT)}</span><span class="ve-sep" aria-hidden="true">·</span><span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span>`;else $("ve").textContent=veT;
   const pn=PR.list[PR.active]?.name||"Profil";
-  $("vtop").innerHTML=`<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span>`+tools()+(UI.view==="plan"&&plan?`<button class="ghost" data-a="gen">Nový jedálniček</button>`:"")+(UI.view==="recepty"?`<button class="btn" data-a="newrec">+ Nový recept</button>`:"")+`<button class="ghost pbtn" data-a="profiles" aria-label="Profil ${esc(pn)}, zmeniť profil"><span class="av">${esc(initial(pn))}</span><span>${esc(pn)}</span></button>`;
+  $("vtop").innerHTML=(UI.view==="domov"?"":`<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span>`)+tools()+(UI.view==="plan"&&plan?`<button class="ghost" data-a="gen">Nový jedálniček</button>`:"")+(UI.view==="recepty"?`<button class="btn" data-a="newrec">+ Nový recept</button>`:"")+`<button class="ghost pbtn" data-a="profiles" aria-label="Profil ${esc(pn)}, zmeniť profil"><span class="av">${esc(initial(pn))}</span><span>${esc(pn)}</span></button>`;
   if(UI.view==="domov")viewDomov(sim);if(UI.view==="dennik")viewDennik(sim);if(UI.view==="chladnicka")viewChladnicka();if(UI.view==="plan")viewPlan(sim);if(UI.view==="nakup")viewNakup(sim);if(UI.view==="recepty")viewRecepty();if(UI.view==="ciele")viewCiele(sim);if(UI.view==="ingrediencie")viewIng();if(UI.view==="nastavenia")viewNastavenia(sim);
   if(UI.sheet)renderSheet(sim);tickClocks()}
 
