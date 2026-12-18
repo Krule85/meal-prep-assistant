@@ -20,7 +20,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p site && cp dist/index.html site/index.html && cp web/icon.png site/icon.png
+      - run: mkdir -p site && cp dist/pages.html site/index.html && cp web/icon.png web/og.png site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

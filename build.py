@@ -20,6 +20,14 @@ SKEL = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport conte
 demo = rd("src/demo-login.js")  # TESTOVACIA ukážka prihlásenia, len v artifacte (dist/), nie vo web/
 open(P("dist", "index.html"), "w", encoding="utf-8").write(SKEL + app + "\n<script>\n" + demo + "</script>\n</body></html>\n")
 
+URL = "https://krule85.github.io/meal-prep-assistant/"
+OG = ('<title>Meal Prep Assistant</title><meta name="description" content="Jedálniček, nákup a zásoby pre rodinu">'
+      '<meta property="og:type" content="website"><meta property="og:site_name" content="Meal Prep Assistant"><meta property="og:title" content="Meal Prep Assistant">'
+      '<meta property="og:description" content="Jedálniček, nákup a zásoby pre rodinu"><meta property="og:url" content="%s"><meta property="og:locale" content="sk_SK">'
+      '<meta property="og:image" content="%sog.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+      '<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="icon.png">') % (URL, URL)
+open(P("dist", "pages.html"), "w", encoding="utf-8").write((SKEL + app + "\n<script>\n" + demo + "</script>\n</body></html>\n").replace("<meta charset=utf8>", "<meta charset=utf8>" + OG, 1))  # GitHub Pages variant with link-preview tags
+
 s = re.sub(r'<meta name="claude:[^>]*>\n?', "", app)
 h = s.index("</style>") + len("</style>"); i = s.index("<script>")
 head = '''<!doctype html>
