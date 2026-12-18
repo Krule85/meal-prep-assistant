@@ -8,7 +8,7 @@ const DB_NAME = '';   // názov databázy
 const DB_USER = '';   // používateľ databázy
 const DB_PASS = '';   // heslo k databáze
 
-// Správca (admin): meno a heslo (aspoň 8 znakov), ktoré si tu vymyslíte. Účet sa vytvorí sám pri prvom
+// Správca (admin): meno a heslo (aspoň 5 znakov), ktoré si tu vymyslíte. Účet sa vytvorí sám pri prvom
 // otvorení stránky. Potom heslo odtiaľto zmažte (zmeníte ho v aplikácii v časti Účet).
 // Keď tu nič nevyplníte, správcom sa stane ten, kto sa na stránke zaregistruje ako prvý.
 const ADMIN_NAME = '';

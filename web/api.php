@@ -41,7 +41,7 @@ function schema(): void {
 function seedAdmin(): void {
   global $pdo, $NOW;
   $n = defined('ADMIN_NAME') ? trim((string)ADMIN_NAME) : ''; $p = defined('ADMIN_PASSWORD') ? (string)ADMIN_PASSWORD : '';
-  if ($n === '' || strlen($p) < 8 || mb_strlen($n) < 2 || mb_strlen($n) > 40) return;
+  if ($n === '' || strlen($p) < 5 || mb_strlen($n) < 2 || mb_strlen($n) > 40) return;
   if (one('SELECT id FROM ln_users LIMIT 1')) return;
   try { run('INSERT INTO ln_users(login,name,pass,admin,created) VALUES(?,?,?,1,?)', [mb_strtolower($n), $n, password_hash($p, PASSWORD_DEFAULT), $NOW]); } catch (Throwable $e) {}
 }
@@ -127,7 +127,7 @@ if ($a === 'register') {
   }
   $name = trim(preg_replace('/\s+/u', ' ', $str('name')) ?? ''); $pass = $str('password');
   if (mb_strlen($name) < 2 || mb_strlen($name) > 40) fail(400, 'name', 'Meno musí mať 2 až 40 znakov.');
-  if (strlen($pass) < 8) fail(400, 'password', 'Heslo musí mať aspoň 8 znakov.');
+  if (strlen($pass) < 5) fail(400, 'password', 'Heslo musí mať aspoň 5 znakov.');
   if (one('SELECT id FROM ln_users WHERE login=?', [mb_strtolower($name)])) fail(409, 'exists', 'Toto meno už niekto používa. Vyberte iné.');
   run('INSERT INTO ln_users(login,name,pass,admin,created) VALUES(?,?,?,?,?)', [mb_strtolower($name), $name, password_hash($pass, PASSWORD_DEFAULT), $first ? 1 : 0, $NOW]);
   $id = (int)$pdo->lastInsertId(); startSession($id);
@@ -154,7 +154,7 @@ switch ($a) {
   case 'password':
     $u = one('SELECT pass FROM ln_users WHERE id=?', [$U['id']]);
     if (!password_verify($str('old'), $u['pass'])) fail(403, 'auth', 'Súčasné heslo nie je správne.');
-    if (strlen($str('new')) < 8) fail(400, 'password', 'Nové heslo musí mať aspoň 8 znakov.');
+    if (strlen($str('new')) < 5) fail(400, 'password', 'Nové heslo musí mať aspoň 5 znakov.');
     run('UPDATE ln_users SET pass=? WHERE id=?', [password_hash($str('new'), PASSWORD_DEFAULT), $U['id']]);
     run('DELETE FROM ln_sessions WHERE user_id=?', [$U['id']]); startSession((int)$U['id']);
     out(['ok' => true]);
@@ -166,7 +166,7 @@ switch ($a) {
     if (!$U['admin']) fail(403, 'forbidden');
     $id = (int)substr($str('user'), 1);
     if (!one('SELECT id FROM ln_users WHERE id=?', [$id])) fail(404, 'not_found', 'Účet neexistuje.');
-    if (strlen($str('password')) < 8) fail(400, 'password', 'Heslo musí mať aspoň 8 znakov.');
+    if (strlen($str('password')) < 5) fail(400, 'password', 'Heslo musí mať aspoň 5 znakov.');
     run('UPDATE ln_users SET pass=? WHERE id=?', [password_hash($str('password'), PASSWORD_DEFAULT), $id]);
     run('DELETE FROM ln_sessions WHERE user_id=?', [$id]);
     out(['ok' => true]);
