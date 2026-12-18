@@ -352,7 +352,7 @@ textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid va
 .langm .menu .sw{width:24px;height:24px}.colchip{display:inline-flex;align-items:center;gap:8px}
 .tools{gap:6px}.tools .iconbtn{width:34px;height:34px;min-height:34px}.tools .iconbtn svg{width:17px;height:17px}
 .tools .langm>summary{min-height:34px;padding:2px 9px 2px 8px;gap:5px;font-size:13px}.tools .langm .gl{width:16px;height:16px}.tools .langm .cr{width:10px;height:10px}.tools .langm>summary .flag{width:20px;height:13px}.tools .langm>summary .sw{width:16px;height:16px}
-.greet{display:flex;align-items:center;gap:12px;margin-top:18px}#ve .clk{padding:0;font-size:inherit;color:inherit}.ve-sep{margin:0 8px}.gico{width:40px;height:40px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.greet{display:flex;align-items:center;gap:12px;margin-top:18px}#ve .clk{padding:0;font-size:inherit;color:inherit}.vei{display:inline-flex;align-items:center;gap:6px;margin-right:16px;vertical-align:middle}.vi{width:16px;height:16px;flex:none;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.vi circle[r=".6"]{fill:var(--acc)}.gico{width:40px;height:40px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:480px){.gico{width:32px;height:32px}}
 </style>
 </head><body>
@@ -2188,6 +2188,7 @@ const GOALS={lose:["Schudnúť","Mierny deficit, viac bielkovín"],keep:["Udrža
 const ACTS=[[1.2,"Takmer bez pohybu","sedavá práca"],[1.375,"Ľahký pohyb","1–3× týždenne"],[1.55,"Stredný pohyb","3–5× týždenne"],[1.725,"Veľa pohybu","6–7× týždenne"],[1.9,"Náročná práca alebo šport","denne"]];
 const CUIS={sk:"Slovenská",it:"Talianska",med:"Stredomorská",asia:"Ázijská",mex:"Mexická",intl:"Medzinárodná"};
 const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby a morské plody",[],["fish","sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
+const ICO_CAL='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg>',ICO_CLK='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
 const MT_DEF={b:"07:30",s:"10:00",l:"12:30",o:"15:30",d:"18:30"};
 const mtime=(pf,k)=>/^\d\d:\d\d$/.test(pf?.mealTimes?.[k]||"")?pf.mealTimes[k]:MT_DEF[k];
 const fdur=ms=>{const t=Math.floor(Math.abs(ms)/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),q=t%60,p=n=>String(n).padStart(2,"0");return(h?h+" h ":"")+p(m)+" min "+p(q)+" s"};
@@ -2791,7 +2792,7 @@ function render(){
     const gn=UI.view==="domov"?String(PR.list[PR.active]?.name||"").trim():"";
   if(UI.view==="domov"){$("vt").innerHTML=greetIco()+`<span>${greet()}${gn?", "+esc(gn):""}!</span>`;$("vt").className="greet"}else{$("vt").textContent=VIEWS[UI.view];$("vt").className=""}
   const veT=UI.view==="plan"&&plan?monthName(plan.month):UI.view==="nakup"&&sim?sim.periods.length+" nákupov do konca mesiaca":UI.view==="dennik"?"Čo ste zjedli":UI.view==="chladnicka"?"Zásoby doma":UI.view==="ingrediencie"?"Databáza surovín":UI.view==="nastavenia"?"Stravovanie":UI.view==="domov"?DN[dow(today())]+" "+dm(today())+" "+today().slice(0,4):"Stravovanie";
-  if(UI.view==="domov")$("ve").innerHTML=`<span>${esc(veT)}</span><span class="ve-sep" aria-hidden="true">·</span><span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span>`;else $("ve").textContent=veT;
+  if(UI.view==="domov")$("ve").innerHTML=`<span class="vei">${ICO_CAL}<span>${esc(veT)}</span></span><span class="vei">${ICO_CLK}<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span></span>`;else $("ve").textContent=veT;
   const pn=PR.list[PR.active]?.name||"Profil";
   $("vtop").innerHTML=(UI.view==="domov"?"":`<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span>`)+tools()+(UI.view==="plan"&&plan?`<button class="ghost" data-a="gen">Nový jedálniček</button>`:"")+(UI.view==="recepty"?`<button class="btn" data-a="newrec">+ Nový recept</button>`:"")+`<button class="ghost pbtn" data-a="profiles" aria-label="Profil ${esc(pn)}, zmeniť profil"><span class="av">${esc(initial(pn))}</span><span>${esc(pn)}</span></button>`;
   if(UI.view==="domov")viewDomov(sim);if(UI.view==="dennik")viewDennik(sim);if(UI.view==="chladnicka")viewChladnicka();if(UI.view==="plan")viewPlan(sim);if(UI.view==="nakup")viewNakup(sim);if(UI.view==="recepty")viewRecepty();if(UI.view==="ciele")viewCiele(sim);if(UI.view==="ingrediencie")viewIng();if(UI.view==="nastavenia")viewNastavenia(sim);
