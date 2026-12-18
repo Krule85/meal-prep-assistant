@@ -2277,9 +2277,10 @@ const ACTS=[[1.2,"Takmer bez pohybu","sedavá práca"],[1.375,"Ľahký pohyb","1
 const CUIS={sk:"Slovenská",it:"Talianska",med:"Stredomorská",asia:"Ázijská",mex:"Mexická",intl:"Medzinárodná"};
 const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby",[],["fish"]],morske:["Morské plody",[],["sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
 const ICO_CAL='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg>',ICO_CLK='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
-const APP_VERSION="v0.2.5-pre-alpha",APP_CODENAME="Šalát";window.APP_VERSION=APP_VERSION;
+const APP_VERSION="v0.2.6-pre-alpha",APP_CODENAME="Špenát";window.APP_VERSION=APP_VERSION;
 /* change log, newest first; each version gets a vegetable code name */
 const CHANGELOG=[
+["0.2.6","Špenát","2026-12-18",["Tapety Žaby a Potkany: menšie zvieratká rovnomerne rozložené, pozadie je pokojnejšie"]],
 ["0.2.5","Šalát","2026-12-18",["Tapety Žaby a Potkany: len zvieratká, bez lekien a syra","Téma Potkany je teraz sivá s ružovými prvkami"]],
 ["0.2.4","Repa","2026-12-18",["Profil prerobený: pre každého člena karta „Telo a miery“ s BMI, hmotnosťou a obvodmi","Úprava údajov (meno, vek, výška, aktivita, cieľ) priamo v profile, bez nového sprievodcu","Zapisovanie mier v čase: hmotnosť, pás, boky, hrudník, paža, stehno, krk, telesný tuk","Vývoj v čase: graf, zmena od prvého merania, história s mazaním","Nová hmotnosť sa hneď premietne do kalórií a bielkovín"]],
 ["0.2.3","Fenikel","2026-12-18",["Nové tapety Žaby a Potkany: nakreslené zvieratká (žaby s leknami, potkany so syrom) namiesto prekrývajúcich sa kruhov"]],
@@ -3257,10 +3258,9 @@ const FROG=(x,y,r,k,c,o)=>`<g opacity="${o}" transform="translate(${x} ${y}) rot
 const RAT=(x,y,r,k,c,o)=>`<g opacity="${o}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M-30 14C-52 14-60 -4-72 -10" fill="none" stroke="#f08fb0" stroke-width="4.5" stroke-linecap="round"/><g fill="${c}"><ellipse cx="-4" cy="8" rx="33" ry="19"/><ellipse cx="26" cy="2" rx="17" ry="13"/><path d="M38 -5L58 8L38 14Z"/><circle cx="19" cy="-12" r="9.5"/><ellipse cx="-16" cy="26" rx="8" ry="4.5"/><ellipse cx="14" cy="26" rx="8" ry="4.5"/></g><circle cx="19" cy="-12" r="5.5" fill="#f08fb0"/><ellipse cx="-4" cy="14" rx="20" ry="8" fill="#f8c4d4" fill-opacity=".8"/><ellipse cx="-16" cy="27" rx="5" ry="2.4" fill="#f08fb0"/><ellipse cx="14" cy="27" rx="5" ry="2.4" fill="#f08fb0"/><circle cx="33" cy="0" r="2.6" fill="#000"/><circle cx="58" cy="8" r="3.4" fill="#f06a98"/><path d="M45 9l16 -5M45 11l17 3M45 7l14 -10" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round"/></g>`;
 const CHEESE=(x,y,r,k,c,o)=>`<g opacity="${o}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M-22 12L22 12L22 -2Q4 -6-22 12Z" fill="${c}"/><circle cx="-6" cy="8" r="2.6" fill="#fff"/><circle cx="9" cy="5" r="2" fill="#fff"/></g>`;
 const LILY=(x,y,r,k,c,o)=>`<g opacity="${o}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M0 0L22 -7A23 23 0 1 1 7 -22Z" fill="${c}"/></g>`;
-function wallpaper(k,d){if(k!=="frog"&&k!=="rat")return"none";const fr=k==="frog",c=fr?(d?"#8fd45f":"#2f7d1e"):(d?"#b9bdc8":"#6f7380"),o=fr?(d?.2:.18):(d?.3:.24),A=fr?FROG:RAT,fl=(g)=>`<g transform="translate(260 0) scale(-1 1)">${g}</g>`,
-  body=fr?A(62,72,-8,.85,c,o)+A(196,60,10,.7,c,o)+A(70,190,8,.7,c,o)+A(190,200,-12,.9,c,o)+A(135,130,-4,.5,c,o)+A(30,128,6,.45,c,o):
-    A(80,50,-4,.62,c,o)+fl(A(110,110,6,.6,c,o))+A(75,175,4,.6,c,o)+fl(A(110,230,-5,.6,c,o))+A(205,32,10,.5,c,o)+fl(A(60,135,-6,.5,c,o))+A(215,190,-8,.55,c,o),
-  svg=`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">${body}</svg>`;
+function wallpaper(k,d){if(k!=="frog"&&k!=="rat")return"none";const fr=k==="frog",c=fr?(d?"#8fd45f":"#2f7d1e"):(d?"#b9bdc8":"#6f7380"),o=fr?(d?.2:.18):(d?.3:.24),fl=g=>`<g transform="translate(220 0) scale(-1 1)">${g}</g>`,
+  body=fr?FROG(55,58,-6,.55,c,o)+FROG(165,168,6,.55,c,o):RAT(66,58,-3,.46,c,o)+fl(RAT(66,168,3,.46,c,o)),
+  svg=`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">${body}</svg>`;
   return`url("data:image/svg+xml,${encodeURIComponent(svg)}")`}
 
 let ACC="green";try{ACC=localStorage.getItem("st_accent")||"green"}catch(x){}if(!ACCENTS[ACC])ACC="green";
@@ -3355,7 +3355,7 @@ const hash=async p=>{try{return[...new Uint8Array(await crypto.subtle.digest("SH
 const users=()=>{try{return JSON.parse(st.get(K))||{}}catch(e){return{}}};
 const save=u=>st.set(K,JSON.stringify(u));
 async function seed(){const u=users();if(!u.admin){u.admin={name:"admin",hash:await hash("admin"),admin:true,created:Date.now()};save(u)}}
-let mode="in";const VER=(window.APP_VERSION||"v0.2.5-pre-alpha");
+let mode="in";const VER=(window.APP_VERSION||"v0.2.6-pre-alpha");
 function chip(me){let c=$("#demo-chip");if(!me){c&&c.remove();return}
   if(!c){c=document.createElement("div");c.id="demo-chip";c.style.cssText="position:fixed;left:8px;bottom:8px;z-index:30;background:#fff;color:#14291f;border:1px solid #d3e0d3;border-radius:999px;padding:4px 6px 4px 12px;font:12px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 1px 4px #0003";document.body.appendChild(c)}
   c.innerHTML=`<span>Test: ${ESC(me.name)}${me.admin?" · správca":""}</span><button style="border:0;border-radius:999px;padding:4px 10px;cursor:pointer">Odhlásiť</button>`;
