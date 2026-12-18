@@ -259,6 +259,7 @@ img.pic{aspect-ratio:1/1;object-fit:cover;background:var(--soft)}
 
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.dash>*{grid-column:1/-1;min-width:0}
 @media (min-width:1000px){.dash .d-next{grid-column:span 7}.dash .d-today{grid-column:span 5}}
+.clk{font-weight:700;font-size:15px;padding:0 8px;align-self:center;color:var(--mut)}.cd{font-size:26px;color:var(--acc)}.cdw.late .cd{color:#b3261e}.cdw{display:flex;flex-direction:column;gap:2px}
 .d-next{display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}.nxpic{padding:0;display:block}.nxpic .pic{border-radius:0;aspect-ratio:16/10;object-fit:cover}
 @media (min-width:640px){.d-next{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}.nxpic{padding:18px 0 18px 18px}.nxpic .pic{aspect-ratio:1;border-radius:16px}}
 .d-today{display:flex;flex-direction:column;gap:14px}.d-today .bars{grid-template-columns:repeat(3,1fr);margin:0}.big{font-family:var(--fd);font-size:30px;line-height:1}
@@ -1137,6 +1138,12 @@ Pikantné jedlá|Spicy food|매운 음식
 Radšej nie|Rather not|아니요
 Koľko času na varenie|Time for cooking|요리 시간
 Nezáleží|Doesn't matter|상관없음
+Časy jedál|Meal times|식사 시간
+Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
+Zostáva do jedla|Time until the meal|식사까지 남은 시간
+Meškanie oproti plánu|Behind schedule|계획보다 늦음
+Čas jedla|Meal time|식사 시간
+Hodiny|Clock|시계
 Jedlá počas dňa|Meals during the day|하루 식사
 Plánovať aj raňajky|Plan breakfast too|아침도 계획
 Malé jedlo dopoludnia|Small meal in the morning|오전의 가벼운 식사
@@ -2092,6 +2099,15 @@ const GOALS={lose:["Schudnúť","Mierny deficit, viac bielkovín"],keep:["Udrža
 const ACTS=[[1.2,"Takmer bez pohybu","sedavá práca"],[1.375,"Ľahký pohyb","1–3× týždenne"],[1.55,"Stredný pohyb","3–5× týždenne"],[1.725,"Veľa pohybu","6–7× týždenne"],[1.9,"Náročná práca alebo šport","denne"]];
 const CUIS={sk:"Slovenská",it:"Talianska",med:"Stredomorská",asia:"Ázijská",mex:"Mexická",intl:"Medzinárodná"};
 const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby a morské plody",[],["fish","sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
+const MT_DEF={b:"07:30",s:"10:00",l:"12:30",o:"15:30",d:"18:30"};
+const mtime=(pf,k)=>/^\d\d:\d\d$/.test(pf?.mealTimes?.[k]||"")?pf.mealTimes[k]:MT_DEF[k];
+const fdur=ms=>{const t=Math.floor(Math.abs(ms)/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),q=t%60,p=n=>String(n).padStart(2,"0");return(h?h+" h ":"")+p(m)+" min "+p(q)+" s"};
+const clockNow=()=>new Date().toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function tickClocks(){const n=new Date(),c=clockNow();
+  document.querySelectorAll("[data-clk]").forEach(e=>{if(e.textContent!==c)e.textContent=c});
+  document.querySelectorAll("[data-cd]").forEach(e=>{const[d,t]=e.dataset.cd.split("T"),[H,M]=t.split(":"),dt=new Date(d+"T00:00:00");dt.setHours(+H,+M,0,0);const ms=dt-n,w=e.closest(".cdw");
+    e.textContent=fdur(ms);if(w){w.classList.toggle("late",ms<0);w.querySelector("[data-cdw]").hidden=ms<0;w.querySelector("[data-cdl]").hidden=ms>=0}})}
+setInterval(tickClocks,1000);
 const SLOTS=["b","s","l","o","d"],SLN={b:"Raňajky",s:"Desiata",l:"Obed",o:"Olovrant",d:"Večera"},MEALOF={b:"b",s:"s",l:"m",o:"s",d:"m"};
 const olov=pf=>pf.olovrant??(pf.snack!==false);
 const UNIT={mli:"ml",olo:"ml",olr:"ml",soj:"ml",kok:"ml",vaj:"ks",pmi:"ml",kef:"ml",cms:"ml",sml:"ml",smv:"ml",ovn:"ml",mnp:"ml",sjn:"ml",dzu:"ml",ocj:"ml",bal:"ml",osl:"ml"},PIECE={vaj:55};
@@ -2448,7 +2464,7 @@ function viewDennik(sim){
   <div class="bars">${bar("kcal",eat.kcal,t.kcal,"var(--acc)")}${bar("B g",eat.p,t.p,"var(--pro)")}${bar("S g",eat.c,t.c,"var(--carb)")}${bar("T g",eat.f,t.f,"var(--fat)")}</div></div><div class="stack" style="margin-top:14px">`;
   for(const s of slots){const r=RX[e[s]],on=!!S.eaten[d+"_"+s],f=fac(t,s,r,sim.sh);
     h+=`<article class="card dn ${on?"done":""}"><button class="link" data-open="${r.id}" data-date="${d}" data-slot="${s}" style="padding:0" aria-label="Recept: ${esc(r.name)}">${dishPic(r)}</button>
-    <div class="stack" style="gap:6px;min-width:0"><span class="eyebrow">${SLN[s]}${s==="l"&&e.lo?" · zvyšok zo včera":""}${s==="d"&&nx&&nx.lo&&nx.l===r.id?" · uvarte aj na zajtra":""}</span><b style="font-size:18px;line-height:1.25">${r.name}</b>
+    <div class="stack" style="gap:6px;min-width:0"><span class="eyebrow">${SLN[s]} · ${mtime(S.state.profile,s)}${s==="l"&&e.lo?" · zvyšok zo včera":""}${s==="d"&&nx&&nx.lo&&nx.l===r.id?" · uvarte aj na zajtra":""}</span><b style="font-size:18px;line-height:1.25">${r.name}</b>
     <small class="num">${fmt(r.kcal*f)} kcal · B ${fmt(r.p*f)} g · S ${fmt(r.c*f)} g · T ${fmt(r.f*f)} g</small><div><button class="eat" data-eat="${s}" aria-pressed="${on}">${on?"✓ Zjedené":"Označiť ako zjedené"}</button></div></div></article>`}
   v.innerHTML=h+`</div><p class="muted" style="margin-top:14px">Keď jedlo označíte, jeho suroviny sa odpočítajú zo zásob. Ďalším ťuknutím to vrátite.</p>`}
 function greetIco(){const h=+new Date().toLocaleString("en-GB",{timeZone:"Europe/Bratislava",hour:"2-digit",hour12:false});const[c,p]=h<4?["--fat",'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 3v3M15.5 4.5h3"/>']:h<10?["--kcal",'<path d="M12 3v3M4.9 8.9 3.5 7.5M19.1 8.9l1.4-1.4M2 18h20M5 21h14M6.5 18a5.5 5.5 0 0 1 11 0"/>']:h<18?["--carb",'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>']:["--fat",'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 3v3M15.5 4.5h3"/>'];return`<svg class="gico" viewBox="0 0 24 24" aria-hidden="true" style="color:var(${c})">${p}</svg>`}
@@ -2466,15 +2482,16 @@ function viewDomov(sim){
   else{
     const slots=SLOTS.filter(s=>s in sim.sh&&RX[e[s]]),eat={kcal:0,p:0,c:0,f:0};
     for(const s of slots){if(!S.eaten[t0+"_"+s])continue;const r=RX[e[s]],f=fac(t,s,r,sim.sh);eat.kcal+=r.kcal*f;eat.p+=r.p*f;eat.c+=r.c*f;eat.f+=r.f*f}
-    const done=slots.filter(s=>S.eaten[t0+"_"+s]).length,nxs=slots.find(s=>!S.eaten[t0+"_"+s]),nx=plan.days[addD(t0,1)];
+    const done=slots.filter(s=>S.eaten[t0+"_"+s]).length,nowT=new Date().toTimeString().slice(0,5),nxs=slots.find(s=>!S.eaten[t0+"_"+s]&&mtime(pf,s)>nowT)||slots.find(s=>!S.eaten[t0+"_"+s]),nx=plan.days[addD(t0,1)];
     if(nxs){const r=RX[e[nxs]],f=fac(t,nxs,r,sim.sh);
       h+=`<article class="card d-next"><button class="link nxpic" data-open="${r.id}" data-date="${t0}" data-slot="${nxs}" aria-label="Recept: ${esc(r.name)}">${dishPic(r)}</button><div class="stack" style="gap:8px;padding:18px;min-width:0"><span class="eyebrow">Najbližšie jedlo · ${SLN[nxs]}</span><h2 style="margin:0">${r.name}</h2>
+      <div class="cdw"><span class="eyebrow"><span data-cdw>Zostáva do jedla</span><span data-cdl hidden>Meškanie oproti plánu</span></span><div class="row" style="gap:10px;align-items:baseline"><b class="cd num" data-cd="${t0}T${mtime(pf,nxs)}">…</b><span class="muted">Čas jedla</span> <b class="num">${mtime(pf,nxs)}</b></div></div>
       ${nxs==="l"&&e.lo?`<span><span class="tag">Zvyšok zo včera</span></span>`:nxs==="d"&&nx&&nx.lo&&nx.l===r.id?`<span><span class="tag w">Uvarte aj na zajtra</span></span>`:""}
       <span class="num muted">${fmt(r.kcal*f)} kcal · B ${fmt(r.p*f)} g · ${r.time} min</span><div class="row"><button class="eat" data-eat="${nxs}" data-eatdate="${t0}" aria-pressed="false">Označiť ako zjedené</button><button class="ghost" data-open="${r.id}" data-date="${t0}" data-slot="${nxs}">Recept</button></div></div></article>`}
     else{const tb=nx&&RX[nx.b];h+=`<article class="card pad stack d-next" style="justify-content:center"><span class="eyebrow">Dnes</span><h2 style="margin:0">Dnes máte všetko zjedené</h2>${tb?`<p class="muted" style="margin:0"><span>Zajtra na raňajky</span>: <b>${tb.name}</b></p>`:""}<div><button class="ghost" data-go="dennik" data-goday="${t0}">Otvoriť tracker</button></div></article>`}
     h+=`<article class="card pad d-today"><div class="row" style="flex-wrap:nowrap;gap:16px">${ring(eat.kcal,t.kcal,116,fmt(eat.kcal))}<div class="stack" style="gap:4px;min-width:0"><span class="eyebrow">Dnes</span><b class="big num">${done}/${slots.length}</b><small class="muted">jedál zjedených</small><small class="num muted">${fmt(eat.kcal)} / ${fmt(t.kcal)} kcal</small></div></div>
     <div class="bars">${bar("B g",eat.p,t.p,"var(--pro)")}${bar("S g",eat.c,t.c,"var(--carb)")}${bar("T g",eat.f,t.f,"var(--fat)")}</div>
-    <div class="tl">${slots.map(s=>{const r=RX[e[s]],on=!!S.eaten[t0+"_"+s];return`<div class="tli ${on?"on":""}"><button class="tick" data-eat="${s}" data-eatdate="${t0}" aria-pressed="${on}" aria-label="${SLN[s]}: ${on?"zjedené":"označiť ako zjedené"}">${on?"✓":""}</button><button class="link tln" data-open="${r.id}" data-date="${t0}" data-slot="${s}"><small>${SLN[s]}</small><span>${r.name}</span></button></div>`}).join("")}</div></article>`}
+    <div class="tl">${slots.map(s=>{const r=RX[e[s]],on=!!S.eaten[t0+"_"+s];return`<div class="tli ${on?"on":""}"><button class="tick" data-eat="${s}" data-eatdate="${t0}" aria-pressed="${on}" aria-label="${SLN[s]}: ${on?"zjedené":"označiť ako zjedené"}">${on?"✓":""}</button><button class="link tln" data-open="${r.id}" data-date="${t0}" data-slot="${s}"><small>${SLN[s]} · ${mtime(pf,s)}</small><span>${r.name}</span></button></div>`}).join("")}</div></article>`}
   // KPIs
   const per=sim.periods,pi=Math.max(0,per.findIndex(p=>p.to>=t0)),PP=per[pi],checks=S.state.checks||{};
   const rd=sim.dates.filter(x=>x>=t0).length||1,budget=pf.budget*pf.people.length*rd/daysIn(plan.month),over=sim.total>budget;
@@ -2613,7 +2630,9 @@ function viewNastavenia(sim){const v=$("v-nastavenia"),pf=S.state.profile,plan=S
   <div><label>Režim zobrazenia</label><div class="chips">${[["light","Svetlý"],["dark","Tmavý"],["system","Podľa zariadenia"]].map(([k,l])=>`<button class="chip" data-themeset="${k}" aria-pressed="${tm===k}">${l}</button>`).join("")}</div></div>
   <div><label>Farba stránky</label><div class="chips">${Object.entries(ACCENTS).map(([k,[n]])=>`<button class="chip colchip" data-setacc="${k}" aria-pressed="${ACC===k}">${sw(k)}<span>${n}</span></button>`).join("")}</div></div></section>
   <section class="card pad stack"><h2>Profily</h2>${profileCard().replace('class="card pad row" style="margin-bottom:14px;','class="row" style="')}<div><button class="ghost" data-a="demo">${Object.values(PR.list).some(p=>p.demo)?"Otvoriť ukážkový profil":"Pridať ukážkový profil"}</button></div></section>`;
-  if(pf){h+=`<section class="card pad stack"><h2>Nákup</h2><div><label>Obchody, v ktorých nakupujete</label><div class="chips">${STORES.map(st=>ch("stores",st,st,pf.stores.includes(st))).join("")}</div></div>
+  if(pf){h+=`<section class="card pad stack"><h2>Časy jedál</h2><p class="muted" style="margin:0">Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.</p>
+  ${SLOTS.filter(k=>k==="l"||k==="d"||(k==="b"&&pf.breakfast)||(k==="s"&&pf.snack)||(k==="o"&&olov(pf))).map(k=>`<label class="lbl">${SLN[k]}<input type="time" data-mt="${k}" value="${mtime(pf,k)}" required></label>`).join("")}</section>
+  <section class="card pad stack"><h2>Nákup</h2><div><label>Obchody, v ktorých nakupujete</label><div class="chips">${STORES.map(st=>ch("stores",st,st,pf.stores.includes(st))).join("")}</div></div>
   <div><label>Najviac obchodov na jeden nákup</label><div class="chips">${[1,2,3].map(n=>ch("maxStores",n,n===1?"1 obchod":n+" obchody",(pf.maxStores||2)===n)).join("")}</div></div>
   <div><label>Ako často nakupujete</label><div class="chips">${ch("shopEvery",7,"Raz týždenne",pf.shopEvery===7)}${ch("shopEvery",3.5,"Dvakrát týždenne",pf.shopEvery!==7)}</div></div>
   <label class="lbl">Mesačný rozpočet na osobu<span class="numf"><input id="set-budget" data-set="budget" type="number" min="20" max="2000" step="5" value="${pf.budget}"><small>€</small></span></label></section>
@@ -2684,9 +2703,9 @@ function render(){
   if(UI.view==="domov"){$("vt").innerHTML=greetIco()+`<span>${greet()}${gn?", "+esc(gn):""}!</span>`;$("vt").className="greet"}else{$("vt").textContent=VIEWS[UI.view];$("vt").className=""}
   $("ve").textContent=UI.view==="plan"&&plan?monthName(plan.month):UI.view==="nakup"&&sim?sim.periods.length+" nákupov do konca mesiaca":UI.view==="dennik"?"Čo ste zjedli":UI.view==="chladnicka"?"Zásoby doma":UI.view==="ingrediencie"?"Databáza surovín":UI.view==="nastavenia"?"Stravovanie":UI.view==="domov"?DN[dow(today())]+" "+dm(today()):"Stravovanie";
   const pn=PR.list[PR.active]?.name||"Profil";
-  $("vtop").innerHTML=tools()+(UI.view==="plan"&&plan?`<button class="ghost" data-a="gen">Nový jedálniček</button>`:"")+(UI.view==="recepty"?`<button class="btn" data-a="newrec">+ Nový recept</button>`:"")+`<button class="ghost pbtn" data-a="profiles" aria-label="Profil ${esc(pn)}, zmeniť profil"><span class="av">${esc(initial(pn))}</span><span>${esc(pn)}</span></button>`;
+  $("vtop").innerHTML=`<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span>`+tools()+(UI.view==="plan"&&plan?`<button class="ghost" data-a="gen">Nový jedálniček</button>`:"")+(UI.view==="recepty"?`<button class="btn" data-a="newrec">+ Nový recept</button>`:"")+`<button class="ghost pbtn" data-a="profiles" aria-label="Profil ${esc(pn)}, zmeniť profil"><span class="av">${esc(initial(pn))}</span><span>${esc(pn)}</span></button>`;
   if(UI.view==="domov")viewDomov(sim);if(UI.view==="dennik")viewDennik(sim);if(UI.view==="chladnicka")viewChladnicka();if(UI.view==="plan")viewPlan(sim);if(UI.view==="nakup")viewNakup(sim);if(UI.view==="recepty")viewRecepty();if(UI.view==="ciele")viewCiele(sim);if(UI.view==="ingrediencie")viewIng();if(UI.view==="nastavenia")viewNastavenia(sim);
-  if(UI.sheet)renderSheet(sim)}
+  if(UI.sheet)renderSheet(sim);tickClocks()}
 
 /* ---------- recipe sheet ---------- */
 function renderSheet(sim){const K=UI.sheet.kind;if(K==="profiles")return renderProfiles();if(K==="more")return renderMore();if(K==="ing")return renderIngSheet();
@@ -2843,6 +2862,7 @@ document.addEventListener("input",e=>{const t=e.target;
   if(t.id==="fq"){UI.f.q=t.value;viewRecepty()}if(t.id==="igq"){UI.ig.q=t.value;viewIng()}if(t.id==="rf-q")rfSearch();if(t.classList.contains("rfg")||t.id==="rf-portions")rfSum();if(t.id==="ffq"){UI.fq=t.value;viewChladnicka()}});
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="fsort"){UI.f.sort=t.value;viewRecepty()}if(t.id==="igsort"){UI.ig.sort=t.value;viewIng()}
+  if(t.dataset.mt){const pf=S.state.profile;if(!pf)return;const k=t.dataset.mt,v=/^\d\d:\d\d$/.test(t.value)?t.value:MT_DEF[k];put("state","profile",{...pf,mealTimes:{...(pf.mealTimes||{}),[k]:v}});toast("Nastavenie je uložené");return}
   if(t.dataset.set){const pf=S.state.profile;if(!pf)return;let v=t.value;if(t.dataset.set==="budget"){v=Math.max(20,Math.min(2000,+v||pf.budget))}put("state","profile",{...pf,[t.dataset.set]:v});toast("Nastavenie je uložené")}
   if(t.dataset.chk)buyToggle(t.dataset.chk,t.checked);
   if(t.dataset.ex){const v=S.items[t.dataset.ex];if(v)put("items",t.dataset.ex,{...v,done:t.checked})}});

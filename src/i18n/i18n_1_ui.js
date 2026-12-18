@@ -280,6 +280,12 @@ Pikantné jedlá|Spicy food|매운 음식
 Radšej nie|Rather not|아니요
 Koľko času na varenie|Time for cooking|요리 시간
 Nezáleží|Doesn't matter|상관없음
+Časy jedál|Meal times|식사 시간
+Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
+Zostáva do jedla|Time until the meal|식사까지 남은 시간
+Meškanie oproti plánu|Behind schedule|계획보다 늦음
+Čas jedla|Meal time|식사 시간
+Hodiny|Clock|시계
 Jedlá počas dňa|Meals during the day|하루 식사
 Plánovať aj raňajky|Plan breakfast too|아침도 계획
 Malé jedlo dopoludnia|Small meal in the morning|오전의 가벼운 식사
