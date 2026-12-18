@@ -1233,6 +1233,7 @@ Pikantné jedlá|Spicy food|매운 음식
 Radšej nie|Rather not|아니요
 Koľko času na varenie|Time for cooking|요리 시간
 Nezáleží|Doesn't matter|상관없음
+Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
 Do jedla zostáva|Time until the meal|식사까지 남은 시간
@@ -2195,6 +2196,7 @@ const ACTS=[[1.2,"Takmer bez pohybu","sedavá práca"],[1.375,"Ľahký pohyb","1
 const CUIS={sk:"Slovenská",it:"Talianska",med:"Stredomorská",asia:"Ázijská",mex:"Mexická",intl:"Medzinárodná"};
 const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby a morské plody",[],["fish","sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
 const ICO_CAL='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg>',ICO_CLK='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
+const APP_VERSION="v0.1.0-pre-alpha",APP_CODENAME="Brokolica";window.APP_VERSION=APP_VERSION;
 const MT_DEF={b:"07:30",s:"10:00",l:"12:30",o:"15:30",d:"18:30"};
 const mtime=(pf,k)=>/^\d\d:\d\d$/.test(pf?.mealTimes?.[k]||"")?pf.mealTimes[k]:MT_DEF[k];
 const fdur=ms=>{const t=Math.floor(Math.abs(ms)/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),q=t%60,p=n=>String(n).padStart(2,"0");return(h?h+" h ":"")+p(m)+" min "+p(q)+" s"};
@@ -2737,7 +2739,8 @@ function viewNastavenia(sim){const v=$("v-nastavenia"),pf=S.state.profile,plan=S
   h+=`<section class="card pad stack"><h2>Vlastné ingrediencie a recepty</h2><div class="ing"><span>Vlastné ingrediencie</span><b class="num">${own[0]}</b></div><div class="ing"><span>Vlastné recepty</span><b class="num">${own[1]}</b></div>
   <div class="row"><button class="ghost" data-a="newing">+ Nová ingrediencia</button><button class="ghost" data-a="newrec">+ Nový recept</button></div><small class="muted">${PM==="db"?"Ukladajú sa do vášho účtu a môžete ich použiť vo všetkých profiloch.":"Ukladajú sa v tomto prehliadači a môžete ich použiť vo všetkých profiloch."}</small></section>
   ${window.HOSTED?`<section class="setacct">${HOSTED.accountHtml().replace('style="margin-top:14px"',"")}</section>`:""}
-  <section class="card pad stack"><h2>O aplikácii</h2><p style="margin:0"><b>Stravovanie · ${Object.values(ING).filter(I=>!I.deleted).length} ingrediencií · ${REC.length} receptov</b></p><p class="muted" style="margin:0">Nutričné hodnoty sú orientačné, na 100 g alebo 100 ml suroviny. Ceny sú odhady, akcie z letákov ich spresnia.</p><p class="muted" style="margin:0">Ciele sú výpočet podľa rovnice Mifflin-St Jeor. Pri zdravotných ťažkostiach sa poraďte s lekárom alebo nutričným terapeutom.</p></section></div>`;
+  <section class="card pad stack"><h2>O aplikácii</h2><p style="margin:0"><b>Stravovanie · ${Object.values(ING).filter(I=>!I.deleted).length} ingrediencií · ${REC.length} receptov</b></p><p style="margin:0"><b>Verzia ${APP_VERSION}</b> <span class="muted">· kódové meno „${APP_CODENAME}“</span></p><p class="muted" style="margin:0"><span>Autor</span>: © 2026 by Michal Dulovic · <a href="mailto:michal.dulovic@gmail.com">michal.dulovic@gmail.com</a></p>
+  <p class="muted" style="margin:0">Nutričné hodnoty sú orientačné, na 100 g alebo 100 ml suroviny. Ceny sú odhady, akcie z letákov ich spresnia.</p><p class="muted" style="margin:0">Ciele sú výpočet podľa rovnice Mifflin-St Jeor. Pri zdravotných ťažkostiach sa poraďte s lekárom alebo nutričným terapeutom.</p></section></div>`;
   v.innerHTML=h}
 function fstep(id){if(UNIT[id]==="ks")return PIECE[id];const p=ING[id].pack;return p<=150?25:p<=300?50:100}
 const ROOMT=new Set(["zem","cib","csn","bat","kap","ban","avo","pom","mdr","gre","ana","mng","lim","mel","vod","gra","kiw","jab","cit"]);
