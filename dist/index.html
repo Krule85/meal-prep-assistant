@@ -1256,6 +1256,7 @@ varíte raz týždenne|you cook once a week|주 1회 요리
 z mrazničky|from the freezer|냉동실에서
 V tento deň nakúpite a uvaríte obedy a večere na|On this day you shop and cook lunches and dinners for|이 날 장을 보고 점심과 저녁을 요리합니다 ·
 Kórejské jedlá|Korean dishes|한국 요리
+Zoznam zmien|Change log|변경 내역
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
@@ -2266,7 +2267,18 @@ const ACTS=[[1.2,"Takmer bez pohybu","sedavá práca"],[1.375,"Ľahký pohyb","1
 const CUIS={sk:"Slovenská",it:"Talianska",med:"Stredomorská",asia:"Ázijská",mex:"Mexická",intl:"Medzinárodná"};
 const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby a morské plody",[],["fish","sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
 const ICO_CAL='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg>',ICO_CLK='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
-const APP_VERSION="v0.2.0-pre-alpha",APP_CODENAME="Cuketa";window.APP_VERSION=APP_VERSION;
+const APP_VERSION="v0.2.1-pre-alpha",APP_CODENAME="Kaleráb";window.APP_VERSION=APP_VERSION;
+/* change log, newest first; each version gets a vegetable code name */
+const CHANGELOG=[
+["0.2.1","Kaleráb","2026-12-18",["Zoznam zmien (changelog) pod účtom správcu","Verzia aplikácie sa zobrazuje aj v prihlásení a v Nastaveniach"]],
+["0.2.0","Cuketa","2026-12-18",["Nová sekcia Kórejské jedlá s 20 receptami (bibimbap, bulgogi, kimchi jjigae, japchae a ďalšie)","Nové suroviny: gochujang, gochugaru, kimchi, sezamový olej, ryžové koláčiky, sklenené rezance, nori","Režim „meal prep raz týždenne“: varenie a nákup v jeden deň, krabičky do chladničky a mrazničky","Panel „Akcie a ceny“ v nákupe s dátumom posledného overenia","Všetky doterajšie recepty majú štítok Testovacie"]],
+["0.1.1","Petržlen","2026-12-18",["Admin pohľad „Správa“: všetky účty a profily, zmena roly, reset hesla, zmazanie, otvorenie ako používateľ","Sekcie receptov: Testovacie, Kulturistické, Na chudnutie, Moje recepty"]],
+["0.1.0","Brokolica","2026-12-18",["Nová prihlasovacia stránka s veľkým obrázkom, impressum a číslom verzie","Výber jazyka (SK, EN, KO) už na prihlásení a priateľské texty s návodom krok za krokom","Skripty na inštaláciu a aktualizáciu servera (VPS)"]],
+["0.0.3","Reďkovka","2026-12-18",["Hodiny, dátum s rokom a ikonky v hlavičke","Časy jedál počas dňa a odpočítavanie do najbližšieho jedla","Farebné témy S&B, Žaby a Potkany s tapetou","Ukážka odkazu pri zdieľaní (Open Graph) a nasadenie na GitHub Pages"]],
+["0.0.2","Mrkva","2026-12-18",["Účet správcu z konfigurácie servera a minimálne heslo 5 znakov","Testovacie prihlásenie v artifacte (admin/admin, len ukážka)"]],
+["0.0.1","Cesnak","2026-12",["Základ aplikácie: recepty, jedálniček na mesiac, nákupný zoznam, chladnička, denník, profily, jazyky SK/EN/KO, prihlásenie a registrácia na hosting"]]
+];
+function changelogHtml(){return`<section class="card pad stack" style="margin-top:18px"><h3>Zoznam zmien</h3><p class="muted" style="margin:0">Aktuálna verzia: <b>${esc(APP_VERSION.replace(/-pre-alpha$/,""))} „${esc(APP_CODENAME)}“</b> (pre-alpha)</p>${CHANGELOG.map(([v,n,d,L])=>`<div><div class="row" style="justify-content:space-between"><b>v${v} „${esc(n)}“</b><small class="muted">${esc(d)}</small></div><ul style="margin:4px 0 0;padding-left:20px">${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</section>`}
 const MT_DEF={b:"07:30",s:"10:00",l:"12:30",o:"15:30",d:"18:30"};
 const mtime=(pf,k)=>/^\d\d:\d\d$/.test(pf?.mealTimes?.[k]||"")?pf.mealTimes[k]:MT_DEF[k];
 const fdur=ms=>{const t=Math.floor(Math.abs(ms)/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),q=t%60,p=n=>String(n).padStart(2,"0");return(h?h+" h ":"")+p(m)+" min "+p(q)+" s"};
@@ -2560,7 +2572,7 @@ function viewAdmin(){const v=$("v-admin");if(!admOn()){v.innerHTML="";return}adm
   if(ADMIN.demo)h+=`<p class="card pad" style="margin:0 0 14px"><b>Testovacia ukážka.</b> <span>V artifacte patria všetky profily jednému účtu Claude. Skutočné zobrazenie všetkých používateľov s ich vlastnými profilmi funguje na serveri.</span></p>`;
   if(as)h+=`<p class="card pad" style="margin:0 0 14px"><span>Práve pracujete v účte</span> <b>${esc(D?.users.find(u=>u.id===as)?.name||as)}</b>. <button class="ghost" data-adm="back">Späť na môj účet</button></p>`;
   if(ADM.err)h+=`<p class="card pad err" role="alert">${esc(ADM.err)}</p>`;
-  if(!D){v.innerHTML=h+`<p class="card pad muted">Načítavam…</p>`;return}
+  if(!D){v.innerHTML=h+`<p class="card pad muted">Načítavam…</p>`+changelogHtml();return}
   const np=D.users.reduce((t,u)=>t+u.profiles.length,0);
   h+=`<div class="card pad row" style="justify-content:space-between;margin-bottom:14px"><div><b class="big num">${D.users.length}</b> <span class="muted">účtov</span> · <b class="big num">${np}</b> <span class="muted">profilov</span></div><button class="ghost" data-adm="reload">Obnoviť</button></div>
   ${ADM.msg?`<p class="card pad" role="status" style="margin:0 0 14px">${esc(ADM.msg)}</p>`:""}<div class="stack">`;
@@ -2570,7 +2582,7 @@ function viewAdmin(){const v=$("v-admin");if(!admOn()){v.innerHTML="";return}adm
     <div class="stack" style="gap:6px"><label>Profily</label>${u.profiles.length?u.profiles.map(p=>`<div class="ing"><span><b>${esc(p.name||"Profil")}</b><small>${esc(p.sum||"")}${p.created?" · "+fdate(p.created):""}${p.bytes?" · "+fkb(p.bytes):""}</small></span>${ak("p"+p.id)?`<span class="row" style="gap:6px"><button class="btn" data-adm="delp" data-u="${esc(u.id)}" data-p="${esc(p.id)}">Naozaj zmazať</button><button class="ghost" data-adm="cancel">Zrušiť</button></span>`:`<button class="ghost" data-adm="askp" data-u="${esc(u.id)}" data-p="${esc(p.id)}">Zmazať profil</button>`}</div>`).join(""):`<small class="muted">Zatiaľ žiadny profil.</small>`}</div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><form data-adm-form="pw" data-u="${esc(u.id)}" class="row" style="gap:8px;flex:1 1 260px"><input type="password" placeholder="Nové heslo" aria-label="Nové heslo pre ${esc(u.name)}" minlength="5" required autocomplete="new-password" style="flex:1 1 140px"><button class="ghost">Nastaviť heslo</button></form>
     ${self?"":`<button class="ghost" data-adm="role" data-u="${esc(u.id)}" data-v="${u.admin?0:1}">${u.admin?"Odobrať správcu":"Urobiť správcom"}</button>${ak("u")?`<span class="row" style="gap:6px"><button class="btn" data-adm="deluser" data-u="${esc(u.id)}">Naozaj zmazať účet</button><button class="ghost" data-adm="cancel">Zrušiť</button></span>`:`<button class="ghost" data-adm="asku" data-u="${esc(u.id)}">Zmazať účet</button>`}`}</div></article>`}
-  v.innerHTML=h+`</div>`}
+  v.innerHTML=h+`</div>`+changelogHtml()}
 async function admRun(fn,okMsg){ADM.msg="";try{await fn();ADM.msg=okMsg||"";ADM.ask=null;admLoad(true)}catch(e){ADM.msg=e?.message||"Nepodarilo sa.";ADM.ask=null}render()}
 document.addEventListener("click",e=>{const t=e.target.closest?.("[data-adm]");if(!t)return;e.preventDefault();const a=t.dataset.adm,u=t.dataset.u;
   if(a==="reload")return admLoad(true)||render();
@@ -3269,7 +3281,7 @@ const hash=async p=>{try{return[...new Uint8Array(await crypto.subtle.digest("SH
 const users=()=>{try{return JSON.parse(st.get(K))||{}}catch(e){return{}}};
 const save=u=>st.set(K,JSON.stringify(u));
 async function seed(){const u=users();if(!u.admin){u.admin={name:"admin",hash:await hash("admin"),admin:true,created:Date.now()};save(u)}}
-let mode="in";const VER=(window.APP_VERSION||"v0.2.0-pre-alpha");
+let mode="in";const VER=(window.APP_VERSION||"v0.2.1-pre-alpha");
 function chip(me){let c=$("#demo-chip");if(!me){c&&c.remove();return}
   if(!c){c=document.createElement("div");c.id="demo-chip";c.style.cssText="position:fixed;left:8px;bottom:8px;z-index:30;background:#fff;color:#14291f;border:1px solid #d3e0d3;border-radius:999px;padding:4px 6px 4px 12px;font:12px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 1px 4px #0003";document.body.appendChild(c)}
   c.innerHTML=`<span>Test: ${ESC(me.name)}${me.admin?" · správca":""}</span><button style="border:0;border-radius:999px;padding:4px 10px;cursor:pointer">Odhlásiť</button>`;
