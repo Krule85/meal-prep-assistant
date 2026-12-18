@@ -258,6 +258,7 @@ img.pic{aspect-ratio:1/1;object-fit:cover;background:var(--soft)}
 .hero-pic{max-width:420px;margin:0 auto 14px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--acc);color:var(--accfg);padding:10px 16px;border-radius:12px;z-index:30;font-weight:600;max-width:calc(100% - 32px)}
 @media (min-width:900px){#toast{bottom:24px}}
+#remind{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:40;display:flex;flex-direction:column;gap:8px;width:calc(100% - 32px);max-width:520px}#remind .rm{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card,#fff);color:var(--fg);border:2px solid var(--acc);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:600}
 @media (max-width:480px){.fc{display:none}.qty button{width:36px;min-height:38px}.qty span{min-width:56px;font-size:15px}.dn{grid-template-columns:84px 1fr}.eat{min-width:0;width:100%}nav button{font-size:11px}}
 
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.dash>*{grid-column:1/-1;min-width:0}
@@ -392,7 +393,7 @@ textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid va
 </div>
 </div>
 <div id="wiz" hidden></div>
-<div id="toast" role="status" hidden></div>
+<div id="toast" role="status" hidden></div><div id="remind" role="alert" hidden></div>
 <div id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="sh-t" id="sheet-in"></div></div>
 
 <script>
@@ -1283,6 +1284,24 @@ Mešká|Late|지연
 Nezjedené|Not eaten|먹지 않음
 Vynechať|Skip|건너뛰기
 ↷ Vynechané (vrátiť)|↷ Skipped (undo)|↷ 건너뜀 (되돌리기)
+Týždeň jedným klikom|One-click week|한 번에 주간 식단
+Vytvoriť na mesiac|Create for the month|한 달 식단 만들기
+Nákup podľa obchodov|Shopping by store|매장별 장보기
+Spolu|Total|합계
+Zo zásob ušetríte|Saved from stock|재고로 절약
+Zásoby doma (chladnička a špajza)|Stock at home (fridge and pantry)|집 재고 (냉장고와 식료품 창고)
+Upraviť zásoby|Edit stock|재고 수정
+Pripomienky|Reminders|알림
+Čas jedla|Meal time|식사 시간
+Pitný režim|Drinking water|물 마시기
+Deň meal prepu|Meal prep day|밀프렙 날
+Nákupný deň|Shopping day|장 보는 날
+Pripomenúť jedlo vopred|Remind before the meal|식사 전 알림
+V čase jedla|At meal time|식사 시간에
+Pitie vody každých|Drink water every|물 마시는 간격
+Povoliť oznámenia prehliadača|Allow browser notifications|브라우저 알림 허용
+Vyskúšať pripomienku|Try a reminder|알림 시험
+Hlásenie sa ukáže v aplikácii a ako oznámenie prehliadača, kým je stránka otvorená.|Reminders appear in the app and as a browser notification while the page is open.|페이지가 열려 있는 동안 앱과 브라우저 알림으로 표시됩니다.
 Zoznam zmien|Change log|변경 내역
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
@@ -2294,10 +2313,11 @@ const ACTS=[[1.2,"Takmer bez pohybu","sedavá práca"],[1.375,"Ľahký pohyb","1
 const CUIS={sk:"Slovenská",it:"Talianska",med:"Stredomorská",asia:"Ázijská",mex:"Mexická",intl:"Medzinárodná"};
 const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby",[],["fish"]],morske:["Morské plody",[],["sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
 const ICO_CAL='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg>',ICO_CLK='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
-const APP_VERSION="v0.4.0-pre-alpha",APP_CODENAME="Tekvica";window.APP_VERSION=APP_VERSION;window.APP_CODENAME=APP_CODENAME;
+const APP_VERSION="v0.5.0-pre-alpha",APP_CODENAME="Reďkovka";window.APP_VERSION=APP_VERSION;window.APP_CODENAME=APP_CODENAME;
 /* change log, newest first; each version gets a vegetable code name */
 const RELEASED="0.4.0"; /* last version put on GitHub/server; small changes go into the top (upcoming) entry, a new number is issued only at the next sync */
 const CHANGELOG=[
+["0.5.0","Reďkovka","2026-12-18",["Nákupný zoznam je zoskupený podľa obchodov, každý obchod má medzisúčet a hore je prehľad „Nákup podľa obchodov“","Zásoby z chladničky a špajze vidno aj v nákupe: koľko ušetríte zo zásob a čo sa z nich použije","Týždenný jedálniček jedným klikom podľa cieľov a rozpočtu (tlačidlo „Týždeň jedným klikom“)","Pripomienky: čas jedla, pitný režim, deň meal prepu a nákupný deň (v Nastaveniach; hlásenie v aplikácii a oznámenie prehliadača, kým je stránka otvorená)"]],
 ["0.4.0","Tekvica","2026-12-18",["Farebná téma a svetlý/tmavý režim sa ukladajú k účtu a po prihlásení sa vrátia také, aké ste naposledy nastavili","Profil prerobený: karta pre každého člena s dennými cieľmi a telom a mierami vedľa seba, rýchle úpravy stravovania priamo v profile","Telesné miery v čase (hmotnosť, pás, boky, hrudník, paža, stehno, krk, tuk) s grafom a cieľovou hmotnosťou, odhadom času a odporúčaným pitným režimom","História a reporty za 7 dní, 30 dní alebo celé obdobie: kalórie, živiny, výdavky, grafy a export do CSV","Meškanie jedla: časovače na Dashboarde aj v Dennom trackeri, odpočítavanie do najbližšieho jedla a možnosť jedlo vynechať bez odpisu zo zásob","Svetlé témy Micín, Žaby a Potkany majú výrazné obrysy kariet a polí a tmavšie pozadie, aby sa biele plochy nestrácali","V menu je poradie Ingrediencie a Recepty, tlačidlo Odhlásiť sa je stále na dohľad","Téma Micín je úplne bez zelenej: aj tmavnutie za oknami, oznámenia, chladnička a farba lišty prehliadača"]],
 ["0.3.0","Paprika","2026-12-18",["Profilová fotka: nahranie, zmena a zmazanie","Nová farebná téma Micín podľa kocúra Felixa a prekreslené tapety Žaby a Potkany (téma Potkany je sivá s ružovými prvkami)","Zoznam zmien pod účtom správcu a číslo verzie s kódovým menom na prihlásení"]],
 ["0.2.0","Cuketa","2026-12-18",["Správa pre administrátora: všetky účty a profily, zmena roly, reset hesla, zmazanie a otvorenie ako používateľ","Sekcie receptov (Testovacie, Kulturistické, Na chudnutie, Kórejské, Moje recepty) a 20 kórejských receptov s novými surovinami","Meal prep: každý deň, na dva dni, dvakrát týždenne, raz týždenne alebo len obedy vopred, s kartami pre deň varenia","Panel „Akcie a ceny“ v nákupe, ryby a morské plody v preferenciách zvlášť"]],
@@ -2313,6 +2333,16 @@ function tickClocks(){const n=new Date(),c=clockNow();
   document.querySelectorAll("[data-clk]").forEach(e=>{if(e.textContent!==c)e.textContent=c});
   document.querySelectorAll("[data-cd]").forEach(e=>{const[d,t]=e.dataset.cd.split("T"),[H,M]=t.split(":"),dt=new Date(d+"T00:00:00");dt.setHours(+H,+M,0,0);const ms=dt-n,w=e.closest(".cdw");
     e.textContent=fdur(ms);if(w){w.classList.toggle("late",ms<0);w.querySelector("[data-cdw]").hidden=ms<0;w.querySelector("[data-cdl]").hidden=ms>=0}})}
+const REM_FIRED=new Set();let REM_LAST=0,REM_WATER=Date.now();
+function showRemind(msg,title){const el=$("remind"),d=document.createElement("div");d.className="rm";const sp=document.createElement("span");sp.textContent="🔔 "+msg;const b=document.createElement("button");b.className="ghost";b.textContent="OK";b.onclick=()=>{d.remove();if(!el.children.length)el.hidden=true};d.append(sp,b);el.appendChild(d);el.hidden=false;
+  try{if(typeof Notification!=="undefined"&&Notification.permission==="granted")new Notification(title||"Stravovanie",{body:msg})}catch(e){}}
+function remindTick(){const pf=S.state&&S.state.profile,plan=S.state&&S.state.mealplan,R=pf&&pf.remind;if(!R||!plan)return;const nw=new Date(),t=today(),hm=nw.toTimeString().slice(0,5),fire=(k,m)=>{if(REM_FIRED.has(k))return;REM_FIRED.add(k);showRemind(m)};
+  if(R.meal){const e=plan.days[t];if(e)for(const s of SLOTS){if(!RX[e[s]]||S.eaten[t+"_"+s])continue;const mt=mtime(pf,s),[H,M]=mt.split(":"),dt=new Date();dt.setHours(+H,+M,0,0);const lead=(R.lead??10)*60000,ms=dt-nw;
+    if(ms<=lead&&ms>-3600000)fire(t+"_"+s,(ms>30000?"Za "+Math.ceil(ms/60000)+" min: ":"Je čas: ")+SLN[s]+" ("+mt+") · "+RX[e[s]].name)}}
+  if(R.water&&hm>="08:00"&&hm<="21:00"&&Date.now()-REM_WATER>=(R.waterEvery??90)*60000){REM_WATER=Date.now();const w=+(pf.people[0]||{}).w;showRemind("Napite sa vody"+(w>0?" (denne asi "+fmt(w*0.033,1)+" l)":""))}
+  if(R.prep&&pf.cookMode==="batch"&&dow(t)===+pf.cookDay&&hm>="09:00"&&hm<"21:00")fire("prep_"+t,"Dnes je deň meal prepu: navarte jedlá vopred.");
+  if(R.shop&&hm>="09:00"&&hm<"21:00"){const ds=Object.keys(plan.days).sort();if(perOf(ds,pf).some(p=>p.from===t))fire("shop_"+t,"Dnes je nákupný deň, pozrite si nákupný zoznam.")}}
+setInterval(()=>{if(Date.now()-REM_LAST>=15000){REM_LAST=Date.now();try{remindTick()}catch(e){}}},1000);
 setInterval(tickClocks,1000);
 const SLOTS=["b","s","l","o","d"],SLN={b:"Raňajky",s:"Desiata",l:"Obed",o:"Olovrant",d:"Večera"},MEALOF={b:"b",s:"s",l:"m",o:"s",d:"m"};
 const olov=pf=>pf.olovrant??(pf.snack!==false);
@@ -2651,7 +2681,7 @@ function prepCards(pf,plan,dates,wk,T,sh){
   return h}
 function viewPlan(sim){
   const pf=S.state.profile,plan=S.state.mealplan,v=$("v-plan");
-  if(!plan){v.innerHTML=`<div class="card pad stack"><h2>Ešte nemáte jedálniček</h2><p class="muted">Vytvorte ho podľa vašich nastavení. Trvá to pár sekúnd.</p><div><button class="btn" data-a="gen">Vytvoriť jedálniček</button></div></div>`;return}
+  if(!plan){v.innerHTML=`<div class="card pad stack"><h2>Ešte nemáte jedálniček</h2><p class="muted">Vytvorte ho podľa vašich nastavení. Trvá to pár sekúnd.</p><div class="row"><button class="btn" data-a="genweek">Týždeň jedným klikom</button><button class="ghost" data-a="gen">Vytvoriť na mesiac</button></div></div>`;return}
   const dates=sim.dates,T=sim.T,days=dates.length,ppl=pf.people.length;
   const rd=dates.filter(x=>x>=today()).length||1,budget=pf.budget*ppl*rd/daysIn(plan.month),over=sim.total>budget;
   const weeks=[];dates.forEach(d=>{const k=addD(d,-((dow(d)+6)%7));let w=weeks.find(x=>x.k===k);if(!w)weeks.push(w={k,d:[]});w.d.push(d)});
@@ -2687,17 +2717,18 @@ function viewNakup(sim){
   if(UI.period>=sim.periods.length)UI.period=0;
   const P=sim.periods[UI.period],checks=S.state.checks||{},key=id=>P.from+"|"+id;
   const buy=P.items.filter(x=>x.packs>0),home=P.items.filter(x=>!x.packs);
-  const byStore={};buy.forEach(x=>{const k=x.deal?x.deal.store:"";(byStore[k]=byStore[k]||[]).push(x)});
+  const main=sim.stores[0]||(pf.stores||[])[0]||"",byStore={};buy.forEach(x=>{const k=x.deal?x.deal.store:main;(byStore[k]=byStore[k]||[]).push(x)});
+  const order=[...new Set([...sim.stores,main].filter(k=>byStore[k]))],sub=a=>a.reduce((t,x)=>t+x.cost,0),stockSave=P.items.reduce((t,x)=>t+(x.have>0?x.have*x.packPrice/x.pack:0),0);
   const row=x=>{const I=ING[x.id],done=!!checks[key(x.id)];return`<div class="item ${done?"done":""}"><input type="checkbox" data-chk="${x.id}" ${done?"checked":""} aria-label="Kúpené: ${I.name}">${ico(x.id)}<div class="t"><b>${I.name}</b><small>${x.packs} × ${amt(x.id,x.pack/(x.deal?Math.max(1,+x.deal.min||1):1))}${x.deal&&+x.deal.min>1?" (akcia od "+esc(x.deal.min)+" ks)":""} · potrebné ${amt(x.id,x.need)}${x.have>0?" · doma "+amt(x.id,x.have):""}${x.deal?` · ${esc(x.deal.product||"")}${x.deal.card?" · "+esc(x.deal.card):""} · do ${dm(x.deal.to)}`:""}</small></div><span class="cost ${x.deal?"price":""}">${eur(x.cost)}</span></div>`};
   const sorted=a=>a.slice().sort((x,y)=>Object.keys(CAT).indexOf(ING[x.id].cat)-Object.keys(CAT).indexOf(ING[y.id].cat)||ING[x.id].name.localeCompare(ING[y.id].name,"sk"));
   const left=buy.filter(x=>!checks[key(x.id)]).length;
   let h=dealsBanner()+`<div class="seg" role="group" aria-label="Nákup">${sim.periods.map((p,i)=>`<button class="chip" data-period="${i}" aria-pressed="${i===UI.period}">${i+1}. nákup · ${dm(p.from)}</button>`).join("")}</div>
-  <div class="stats" style="margin:14px 0"><div class="stat"><small>Na dni</small><b>${dm(P.from)}–${dm(P.to)}</b></div><div class="stat"><small>Cena nákupu</small><b>${eur(P.cost)}</b></div><div class="stat"><small>Zostáva kúpiť</small><b>${left} z ${buy.length}</b></div><div class="stat"><small>Celý mesiac</small><b>${eur(sim.total)}</b></div></div><div class="stack">`;
-  for(const st of sim.stores){const a=byStore[st];if(!a)continue;h+=`<div class="card"><div class="ghd"><span class="badge">${esc(st[0])}</span><h3>${esc(st)} · akcie</h3><span class="cost num">${eur(a.reduce((t,x)=>t+x.cost,0))}</span></div><div class="gbody">${sorted(a).map(row).join("")}</div></div>`}
-  const rest=byStore[""]||[];
-  if(rest.length){h+=`<div class="card"><div class="ghd"><span class="badge">✓</span><h3>${sim.stores.length?"Ostatné, v ktoromkoľvek obchode":"Nákup"}</h3><span class="cost num">${eur(rest.reduce((t,x)=>t+x.cost,0))}</span></div><div class="gbody">`;
-    let cat="";for(const x of sorted(rest)){const c=ING[x.id].cat;if(c!==cat){cat=c;h+=`<div class="eyebrow" style="padding-top:14px">${CAT[c]}</div>`}h+=row(x)}h+=`</div></div>`}
-  if(home.length)h+=`<div class="card pad"><h3>Máte doma, netreba kupovať</h3><p class="muted" style="margin:6px 0 0">${sorted(home).map(x=>ING[x.id].name+" ("+amt(x.id,x.need)+")").join(", ")}</p></div>`;
+  <div class="stats" style="margin:14px 0"><div class="stat"><small>Na dni</small><b>${dm(P.from)}–${dm(P.to)}</b></div><div class="stat"><small>Cena nákupu</small><b>${eur(P.cost)}</b></div><div class="stat"><small>Zostáva kúpiť</small><b>${left} z ${buy.length}</b></div><div class="stat"><small>Zo zásob ušetríte</small><b>${eur(stockSave)}</b></div><div class="stat"><small>Celý mesiac</small><b>${eur(sim.total)}</b></div></div><div class="stack">`;
+  if(order.length)h+=`<div class="card pad stack"><h3>Nákup podľa obchodov</h3>${order.map(st=>`<div class="ing"><span><b>${esc(st||"Nákup")}</b><small>${byStore[st].length} ${byStore[st].length===1?"položka":byStore[st].length<5?"položky":"položiek"}</small></span><b class="num">${eur(sub(byStore[st]))}</b></div>`).join("")}<div class="ing"><span><b>Spolu</b></span><b class="num">${eur(P.cost)}</b></div></div>`;
+  for(const st of order){const a=byStore[st];h+=`<div class="card"><div class="ghd"><span class="badge">${esc((st||"✓")[0])}</span><h3>${esc(st||"Nákup")}${st===main&&a.some(x=>!x.deal)?"":" · akcie"}</h3><span class="cost num">${eur(sub(a))}</span></div><div class="gbody">`;
+    let cat="";for(const x of sorted(a)){const c=ING[x.id].cat;if(c!==cat){cat=c;h+=`<div class="eyebrow" style="padding-top:14px">${CAT[c]}</div>`}h+=row(x)}h+=`</div></div>`}
+  const used=P.items.filter(x=>x.have>0);
+  h+=`<div class="card pad stack"><h3>Zásoby doma (chladnička a špajza)</h3>${used.length?`<p class="muted" style="margin:0">Plán aj nákup s nimi počítajú, preto ich nekupujete znova. Zo zásob sa použije ${used.length} ${used.length===1?"surovina":"surovín"}, ušetríte asi <b>${eur(stockSave)}</b>.</p><p class="muted" style="margin:0">${sorted(used).map(x=>ING[x.id].name+" ("+amt(x.id,x.have)+(x.packs?" z "+amt(x.id,x.need):", netreba kupovať")+")").join(", ")}</p>`:`<p class="muted" style="margin:0">V zásobách zatiaľ nič nie je, preto sa kupuje všetko. Čo máte doma, pridajte v časti Zásoby a plán aj nákup to hneď započítajú.</p>`}<div><button class="ghost" data-go="chladnicka">Upraviť zásoby</button></div></div>`;
   const ex=Object.entries(S.items).map(([id,v])=>({id,...v})).sort((a,b)=>a.done-b.done||a.at-b.at);
   h+=`<div class="card"><div class="ghd"><span class="badge">+</span><h3>Ďalšie veci</h3></div><div class="gbody">${ex.map(i=>`<div class="item ${i.done?"done":""}"><input type="checkbox" data-ex="${esc(i.id)}" ${i.done?"checked":""} aria-label="Kúpené"><div class="t"><b>${esc(i.name)}</b>${i.qty>1?`<small>${esc(i.qty)} ks</small>`:""}</div><button class="link" data-del="${esc(i.id)}" aria-label="Odstrániť">Odstrániť</button></div>`).join("")}
   <form id="addx" style="padding:12px 0 16px"><input id="xname" class="grow" placeholder="Napr. toaletný papier" aria-label="Ďalšia vec"><button class="btn">Pridať</button></form></div></div>`;
@@ -2803,13 +2834,13 @@ function viewCiele(sim){
   <div class="stack" style="gap:2px"><label>Kuchyne (nič = všetky)</label><div class="chips">${Object.keys(CUIS).map(k=>q("cuisines","arr",k,(pf.cuisines||[]).includes(k),CUIS[k])).join("")}</div></div>
   <div class="stack" style="gap:2px"><label>Alergie a intolerancie</label><div class="chips">${Object.keys(AL).map(k=>q("allergens","arr",k,(pf.allergens||[]).includes(k),AL[k])).join("")}</div></div>
   <div class="stack" style="gap:2px"><label>Čo nejete</label><div class="chips">${Object.keys(DISLIKE).map(k=>q("dislikes","arr",k,(pf.dislikes||[]).includes(k),DISLIKE[k][0])).join("")}</div></div></div>
-  <div class="row sect"><button class="btn" data-a="gen">Vytvoriť nový jedálniček</button>${S.state.mealplan?`<button class="ghost" data-a="gennext">Jedálniček na ${monthName(nextMonth(S.state.mealplan.month))}</button>`:""}<button class="ghost" data-a="wiz">Všetko krok za krokom (sprievodca)</button><button class="ghost" data-go="nastavenia">Nákup a rozpočet</button></div>
+  <div class="row sect"><button class="btn" data-a="genweek">Týždeň jedným klikom</button><button class="ghost" data-a="gen">Vytvoriť nový jedálniček</button>${S.state.mealplan?`<button class="ghost" data-a="gennext">Jedálniček na ${monthName(nextMonth(S.state.mealplan.month))}</button>`:""}<button class="ghost" data-a="wiz">Všetko krok za krokom (sprievodca)</button><button class="ghost" data-go="nastavenia">Nákup a rozpočet</button></div>
   <p class="muted" style="margin:0">Rozpočet ${eur(pf.budget)}/osoba/mesiac · ${pf.shopEvery<7?"nákup 2× týždenne":"nákup raz týždenne"} · ${(pf.stores||[]).join(", ")}. Ciele sú výpočet podľa rovnice Mifflin-St Jeor a slúžia na orientáciu. Pri zdravotných ťažkostiach, tehotenstve alebo u detí sa poraďte s lekárom alebo nutričným terapeutom.</p></section>`;
   v.innerHTML=h}
 
 function viewDennik(sim){
   const v=$("v-dennik"),plan=S.state.mealplan;
-  if(!sim){v.innerHTML=`<div class="card pad stack"><h2>Ešte nemáte jedálniček</h2><p class="muted">Najprv ho vytvorte, potom tu budete odškrtávať, čo ste zjedli.</p><div><button class="btn" data-a="gen">Vytvoriť jedálniček</button></div></div>`;return}
+  if(!sim){v.innerHTML=`<div class="card pad stack"><h2>Ešte nemáte jedálniček</h2><p class="muted">Najprv ho vytvorte, potom tu budete odškrtávať, čo ste zjedli.</p><div class="row"><button class="btn" data-a="genweek">Týždeň jedným klikom</button><button class="ghost" data-a="gen">Vytvoriť na mesiac</button></div></div>`;return}
   const dates=sim.dates,d=UI.day&&plan.days[UI.day]?UI.day:plan.days[today()]?today():dates[0];UI.day=d;
   const i=dates.indexOf(d),e=plan.days[d],T=sim.T,P=Math.min(UI.person,T.length-1),t=T[P],nx=plan.days[addD(d,1)];
   const slots=SLOTS.filter(s=>s in sim.sh&&RX[e[s]]),eat={kcal:0,p:0,c:0,f:0};
@@ -2875,7 +2906,7 @@ function ring(v,t,size,label){const pc=t?Math.min(1,v/t):0,sw=size<60?5:9,r=size
 function viewDomov(sim){
   const v=$("v-domov"),plan=S.state.mealplan,pf=S.state.profile,t0=today();
   const go=`<div class="row"><button class="ghost" data-go="recepty">Prezrieť recepty</button><button class="ghost" data-go="chladnicka">Doplniť zásoby</button><button class="ghost" data-a="wiz">Upraviť preferencie</button></div>`;
-  if(!sim){v.innerHTML=`<div class="card pad stack"><h2>Ešte nemáte jedálniček</h2><p class="muted">Vytvorte ho podľa vašich nastavení. Trvá to pár sekúnd.</p><div><button class="btn" data-a="gen">Vytvoriť jedálniček</button></div></div><div style="margin-top:14px">${go}</div>`;return}
+  if(!sim){v.innerHTML=`<div class="card pad stack"><h2>Ešte nemáte jedálniček</h2><p class="muted">Vytvorte ho podľa vašich nastavení. Trvá to pár sekúnd.</p><div class="row"><button class="btn" data-a="genweek">Týždeň jedným klikom</button><button class="ghost" data-a="gen">Vytvoriť na mesiac</button></div></div><div style="margin-top:14px">${go}</div>`;return}
   const T=sim.T,P=Math.min(UI.person,T.length-1),t=T[P],e=plan.days[t0];
   let h=T.length>1?`<div class="seg" role="group" aria-label="Osoba" style="margin-bottom:14px">${T.map((x,k)=>`<button class="chip" data-person="${k}" aria-pressed="${k===P}">${esc(x.name)}</button>`).join("")}</div>`:"";
   h+=`<div class="dash">`;
@@ -3034,11 +3065,16 @@ function viewNastavenia(sim){const v=$("v-nastavenia"),pf=S.state.profile,plan=S
   <section class="card pad stack"><h2>Profily</h2>${profileCard().replace('class="card pad row" style="margin-bottom:14px;','class="row" style="')}<div><button class="ghost" data-a="demo">${Object.values(PR.list).some(p=>p.demo)?"Otvoriť ukážkový profil":"Pridať ukážkový profil"}</button></div></section>`;
   if(pf){h+=`<section class="card pad stack"><h2>Časy jedál</h2><p class="muted" style="margin:0">Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.</p>
   ${SLOTS.filter(k=>k==="l"||k==="d"||(k==="b"&&pf.breakfast)||(k==="s"&&pf.snack)||(k==="o"&&olov(pf))).map(k=>`<label class="lbl">${SLN[k]}<input type="time" data-mt="${k}" value="${mtime(pf,k)}" required></label>`).join("")}</section>
+  <section class="card pad stack"><h2>Pripomienky</h2><p class="muted" style="margin:0">Hlásenie sa ukáže v aplikácii a ako oznámenie prehliadača, kým je stránka otvorená.</p>
+  <div class="chips">${[["meal","Čas jedla"],["water","Pitný režim"],["prep","Deň meal prepu"],["shop","Nákupný deň"]].map(([k,l])=>`<button class="chip" data-rm="${k}" aria-pressed="${!!(pf.remind||{})[k]}">${l}</button>`).join("")}</div>
+  <div><label>Pripomenúť jedlo vopred</label><div class="chips">${[0,10,30].map(n=>`<button class="chip" data-rmv="lead" data-v="${n}" aria-pressed="${((pf.remind||{}).lead??10)===n}">${n?n+" min":"V čase jedla"}</button>`).join("")}</div></div>
+  <div><label>Pitie vody každých</label><div class="chips">${[60,90,120].map(n=>`<button class="chip" data-rmv="waterEvery" data-v="${n}" aria-pressed="${((pf.remind||{}).waterEvery??90)===n}">${n} min</button>`).join("")}</div></div>
+  <div class="row"><button class="ghost" data-a="rmnotif">Povoliť oznámenia prehliadača</button><button class="ghost" data-a="rmtest">Vyskúšať pripomienku</button></div></section>
   <section class="card pad stack"><h2>Nákup</h2><div><label>Obchody, v ktorých nakupujete</label><div class="chips">${STORES.map(st=>ch("stores",st,st,pf.stores.includes(st))).join("")}</div></div>
   <div><label>Najviac obchodov na jeden nákup</label><div class="chips">${[1,2,3].map(n=>ch("maxStores",n,n===1?"1 obchod":n+" obchody",(pf.maxStores||2)===n)).join("")}</div></div>
   <div><label>Ako často nakupujete</label><div class="chips">${ch("shopEvery",7,"Raz týždenne",pf.shopEvery===7)}${ch("shopEvery",3.5,"Dvakrát týždenne",pf.shopEvery!==7)}</div></div>
   <label class="lbl">Mesačný rozpočet na osobu<span class="numf"><input id="set-budget" data-set="budget" type="number" min="20" max="2000" step="5" value="${pf.budget}"><small>€</small></span></label></section>
-  <section class="card pad stack"><h2>Jedálniček</h2><p class="muted" style="margin:0">${sumOf(pf)}</p><div class="row"><button class="btn" data-a="wiz">Upraviť preferencie</button><button class="ghost" data-a="gen">Vytvoriť nový jedálniček</button>${plan?`<button class="ghost" data-a="gennext">Jedálniček na ${monthName(nextMonth(plan.month))}</button>`:""}</div>
+  <section class="card pad stack"><h2>Jedálniček</h2><p class="muted" style="margin:0">${sumOf(pf)}</p><div class="row"><button class="btn" data-a="wiz">Upraviť preferencie</button><button class="ghost" data-a="genweek">Týždeň jedným klikom</button><button class="ghost" data-a="gen">Vytvoriť nový jedálniček</button>${plan?`<button class="ghost" data-a="gennext">Jedálniček na ${monthName(nextMonth(plan.month))}</button>`:""}</div>
   <small class="muted">Zmena obchodov a nakupovania sa prejaví hneď v nákupnom zozname. Rozpočet a preferencie sa použijú pri ďalšom jedálničku.</small></section>`}
   h+=`<section class="card pad stack"><h2>Vlastné ingrediencie a recepty</h2><div class="ing"><span>Vlastné ingrediencie</span><b class="num">${own[0]}</b></div><div class="ing"><span>Vlastné recepty</span><b class="num">${own[1]}</b></div>
   <div class="row"><button class="ghost" data-a="newing">+ Nová ingrediencia</button><button class="ghost" data-a="newrec">+ Nový recept</button></div><small class="muted">${PM==="db"?"Ukladajú sa do vášho účtu a môžete ich použiť vo všetkých profiloch.":"Ukladajú sa v tomto prehliadači a môžete ich použiť vo všetkých profiloch."}</small></section>
@@ -3110,7 +3146,7 @@ function render(){
   const veT=UI.view==="plan"&&plan?monthName(plan.month):UI.view==="nakup"&&sim?sim.periods.length+" nákupov do konca mesiaca":UI.view==="dennik"?"Čo ste zjedli":UI.view==="historia"?"Reporty a grafy":UI.view==="chladnicka"?"Zásoby doma":UI.view==="ingrediencie"?"Databáza surovín":UI.view==="nastavenia"?"Stravovanie":UI.view==="admin"?"Všetky účty a profily":UI.view==="domov"?DN[dow(today())]+" "+dm(today())+" "+today().slice(0,4):"Stravovanie";
   if(UI.view==="domov")$("ve").innerHTML=`<span class="vei">${ICO_CAL}<span>${esc(veT)}</span></span><span class="vei">${ICO_CLK}<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span></span>`;else $("ve").textContent=veT;
   const pn=PR.list[PR.active]?.name||"Profil";
-  $("vtop").innerHTML=(UI.view==="domov"?"":`<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span>`)+tools()+(UI.view==="plan"&&plan?`<button class="ghost" data-a="gen">Nový jedálniček</button>`:"")+(UI.view==="recepty"?`<button class="btn" data-a="newrec">+ Nový recept</button>`:"")+`<button class="ghost pbtn" data-go="ciele" aria-label="Profil ${esc(pn)}, otvoriť sekciu Profil">${avat(PR.active,pn)}<span>${esc(pn)}</span></button>`;
+  $("vtop").innerHTML=(UI.view==="domov"?"":`<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span>`)+tools()+(UI.view==="plan"&&plan?`<button class="ghost" data-a="genweek">Týždeň jedným klikom</button><button class="ghost" data-a="gen">Nový jedálniček</button>`:"")+(UI.view==="recepty"?`<button class="btn" data-a="newrec">+ Nový recept</button>`:"")+`<button class="ghost pbtn" data-go="ciele" aria-label="Profil ${esc(pn)}, otvoriť sekciu Profil">${avat(PR.active,pn)}<span>${esc(pn)}</span></button>`;
   if(UI.view==="domov")viewDomov(sim);if(UI.view==="dennik")viewDennik(sim);if(UI.view==="historia")viewHistoria();if(UI.view==="chladnicka")viewChladnicka();if(UI.view==="plan")viewPlan(sim);if(UI.view==="nakup")viewNakup(sim);if(UI.view==="recepty")viewRecepty();if(UI.view==="ciele")viewCiele(sim);if(UI.view==="ingrediencie")viewIng();if(UI.view==="nastavenia")viewNastavenia(sim);if(UI.view==="admin")viewAdmin();
   if(UI.sheet)renderSheet(sim);tickClocks()}
 
@@ -3191,6 +3227,9 @@ async function wizDone(){const d=W.d;d.people=d.people.map(p=>({...p,name:p.name
   const name=(W.name.trim()||"Môj profil").slice(0,40),isNew=W.mode==="new"||!PR.active;$("wiz").hidden=true;W.d=null;W.saving=true;
   if(isNew)await createProfile(name,sumOf(d));else await setProfileDoc(PR.active,{...PR.list[PR.active],name,sum:sumOf(d)});
   await put("state","profile",d);makePlan(month);W.saving=false;UI.view="plan";UI.week=null;render();toast(isNew?"Profil „"+name+"“ je uložený":"Zmeny v profile sú uložené")}
+function makeWeekPlan(){const pf=S.state.profile;if(!pf)return;const t=today(),dates=[];for(let i=0;i<7;i++)dates.push(addD(t,i));const seed=Math.floor(Math.random()*1e9);
+  put("state","mealplan",{month:ym(t),seed,week:true,days:generate(pf,dates,seed),created:new Date().toISOString()});put("state","checks",{});UI.week=null;UI.period=0;UI.view="plan";render();
+  try{const sim=simulate(S.state.mealplan,pf),bud=pf.budget*pf.people.length*7/daysIn(ym(t));toast("Týždeň je hotový: nákup asi "+eur(sim.total)+" z rozpočtu "+eur(bud))}catch(e){toast("Týždeň je hotový")}}
 function makePlan(month){const pf=S.state.profile,dates=monthDates(month),seed=Math.floor(Math.random()*1e9);
   put("state","mealplan",{month,seed,days:generate(pf,dates,seed),created:new Date().toISOString()});put("state","checks",{});UI.week=null;UI.period=0}
 
@@ -3232,6 +3271,10 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");
   if(t.dataset.themeset){THEME=t.dataset.themeset==="system"?null:t.dataset.themeset;try{THEME?localStorage.setItem("st_theme",THEME):localStorage.removeItem("st_theme")}catch(x){}savePrefs();applyTheme();return render()}
   if(t.dataset.frmore){$("fh").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(t.dataset.ing)return openSheet({kind:"ing",id:t.dataset.ing});
+  if(t.dataset.rm){const pf=S.state.profile;if(!pf)return;const k=t.dataset.rm,r={...(pf.remind||{})};r[k]=!r[k];if(r[k]&&typeof Notification!=="undefined"&&Notification.permission==="default")try{Notification.requestPermission()}catch(e){}put("state","profile",{...pf,remind:r});return}
+  if(t.dataset.rmv){const pf=S.state.profile;if(!pf)return;put("state","profile",{...pf,remind:{...(pf.remind||{}),[t.dataset.rmv]:+t.dataset.v}});return}
+  if(a==="rmtest")return showRemind("Takto bude vyzerať pripomienka. Dobrú chuť!");
+  if(a==="rmnotif"){if(typeof Notification==="undefined")return toast("Tento prehliadač oznámenia nepodporuje.");Notification.requestPermission().then(p=>toast(p==="granted"?"Oznámenia sú povolené":"Oznámenia nie sú povolené"));return}
   if(t.dataset.setc){const pf=S.state.profile;if(!pf)return;const k=t.dataset.setc,v=t.dataset.v;let nv=k==="stores"?(pf.stores.includes(v)?pf.stores.filter(x=>x!==v):[...pf.stores,v]):+v;
     if(k==="stores"&&!nv.length)return toast("Vyberte aspoň jeden obchod.");put("state","profile",{...pf,[k]:nv});return}
   if(a==="newing"){if(UI.sheet?.kind==="recf"){const f=document.createDocumentFragment(),si=$("sheet-in");while(si.firstChild)f.appendChild(si.firstChild);UI.stash={sheet:UI.sheet,f}}return openSheet({kind:"ingf"})}
@@ -3266,6 +3309,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");
   if(t.dataset.pnodel){UI.sheet.del=null;return render()}
   if(t.dataset.pdel2)return deleteProfile(t.dataset.pdel2);
   if(!ready)return;
+  if(a==="genweek")return makeWeekPlan();
   if(a==="gen")return makePlan(S.state.mealplan?.month&&S.state.mealplan.month>=ym(today())?S.state.mealplan.month:ym(today()));
   if(a==="gennext"){makePlan(nextMonth(S.state.mealplan.month));UI.view="plan";return render()}
   if(t.dataset.day!==undefined){if(t.dataset.day)UI.day=t.dataset.day;return render()}
@@ -3453,7 +3497,7 @@ const hash=async p=>{try{return[...new Uint8Array(await crypto.subtle.digest("SH
 const users=()=>{try{return JSON.parse(st.get(K))||{}}catch(e){return{}}};
 const save=u=>st.set(K,JSON.stringify(u));
 async function seed(){const u=users();if(!u.admin){u.admin={name:"admin",hash:await hash("admin"),admin:true,created:Date.now()};save(u)}}
-let mode="in";const VER=(window.APP_VERSION||"v0.4.0-pre-alpha");
+let mode="in";const VER=(window.APP_VERSION||"v0.5.0-pre-alpha");
 function chip(me){let c=$("#demo-chip");if(!me){c&&c.remove();window.appLogout=null;return}
   const out=()=>{ses.set(null);chip(null);show();window.render?.()};window.appLogout=out;
   if(!c){c=document.createElement("div");c.id="demo-chip";document.body.appendChild(c);const sy=document.createElement("style");sy.textContent="#demo-chip{position:fixed;right:12px;bottom:84px;z-index:30;background:var(--card);color:var(--fg);border:2px solid var(--acc);border-radius:999px;padding:5px 5px 5px 14px;font:13px system-ui;display:flex;gap:10px;align-items:center;box-shadow:0 2px 8px #0004}#demo-chip button{border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:var(--acc);color:var(--accfg);font:700 14px system-ui}@media (min-width:900px){#demo-chip{right:auto;left:14px;bottom:14px}}";document.head.appendChild(sy)}
