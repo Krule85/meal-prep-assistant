@@ -40,6 +40,7 @@ Tabuľky netreba zakladať, aplikácia si ich vytvorí sama pri prvom otvorení.
 Súbor `web/config.php` otvorte v Poznámkovom bloku a doplňte:
 
 - `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`: údaje databázy z kroku 3.
+- `ADMIN_NAME` a `ADMIN_PASSWORD`: meno a heslo správcu (aspoň 8 znakov), ktoré si vymyslíte. Účet správcu sa vytvorí sám pri prvom otvorení stránky. Potom heslo z `config.php` zmažte, zmeníte ho v aplikácii. Keď to nevyplníte, správcom sa stane ten, kto sa zaregistruje ako prvý.
 - `FAMILY_CODE`: rodinný kód, ktorý si vymyslíte, napríklad `slivka-2027`. Bez neho sa nikto ďalší nezaregistruje. Prvý účet (váš) ho nepotrebuje.
 - `AI_KEY`: nepovinné. Ak chcete vyhľadávanie akcií cez AI, vytvorte si kľúč na console.anthropic.com a vložte ho sem. Platí sa podľa použitia. Keď ostane prázdny, tlačidlo vyhľadávania sa nezobrazí a akcie môžete zadávať ručne z letákov.
 
@@ -55,7 +56,7 @@ Na serveri uvidíte priečinky `logs`, `web` a `sub`. **Celý obsah priečinka `
 
 ## 6. Vytvorte si účet
 
-Otvorte `https://vasadomena.sk`. Aplikácia vás vyzve vytvoriť prvý účet. Ten bude **správcom**. Potom prejdete sprievodcom a vytvoríte si profil a jedálniček.
+Otvorte `https://vasadomena.sk`. Aplikácia je zamknutá a bez prihlásenia sa nedá používať. Ak ste vyplnili `ADMIN_NAME` a `ADMIN_PASSWORD`, prihláste sa ako správca. Inak vás aplikácia vyzve vytvoriť prvý účet a ten bude **správcom**. Ostatní sa zaregistrujú s rodinným kódom. Potom prejdete sprievodcom a vytvoríte si profil a jedálniček.
 
 Ak sa namiesto prihlásenia ukáže chyba databázy, skontrolujte údaje v `config.php`.
 

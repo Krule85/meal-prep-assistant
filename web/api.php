@@ -34,6 +34,16 @@ function schema(): void {
     "CREATE TABLE IF NOT EXISTS ln_limits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)",
   ];
   foreach ($q as $s) $pdo->exec($s);
+  seedAdmin();
+}
+// Správca z config.php: vytvorí sa sám pri prvom otvorení stránky, keď ešte neexistuje žiadny účet.
+// Vďaka tomu sa nemôže stať správcom ten, kto stránku otvorí prvý.
+function seedAdmin(): void {
+  global $pdo, $NOW;
+  $n = defined('ADMIN_NAME') ? trim((string)ADMIN_NAME) : ''; $p = defined('ADMIN_PASSWORD') ? (string)ADMIN_PASSWORD : '';
+  if ($n === '' || strlen($p) < 8 || mb_strlen($n) < 2 || mb_strlen($n) > 40) return;
+  if (one('SELECT id FROM ln_users LIMIT 1')) return;
+  try { run('INSERT INTO ln_users(login,name,pass,admin,created) VALUES(?,?,?,1,?)', [mb_strtolower($n), $n, password_hash($p, PASSWORD_DEFAULT), $NOW]); } catch (Throwable $e) {}
 }
 function one(string $sql, array $p = []) { global $pdo; $s = $pdo->prepare($sql); $s->execute($p); return $s->fetch(); }
 function run(string $sql, array $p = []): void { global $pdo; $pdo->prepare($sql)->execute($p); }
