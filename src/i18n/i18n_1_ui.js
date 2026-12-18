@@ -280,6 +280,7 @@ Pikantné jedlá|Spicy food|매운 음식
 Radšej nie|Rather not|아니요
 Koľko času na varenie|Time for cooking|요리 시간
 Nezáleží|Doesn't matter|상관없음
+Všetky práva vyhradené|All rights reserved|판권 소유
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.

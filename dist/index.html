@@ -1144,6 +1144,7 @@ Pikantné jedlá|Spicy food|매운 음식
 Radšej nie|Rather not|아니요
 Koľko času na varenie|Time for cooking|요리 시간
 Nezáleží|Doesn't matter|상관없음
+Všetky práva vyhradené|All rights reserved|판권 소유
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
@@ -2650,7 +2651,7 @@ function viewNastavenia(sim){const v=$("v-nastavenia"),pf=S.state.profile,plan=S
   h+=`<section class="card pad stack"><h2>Vlastné ingrediencie a recepty</h2><div class="ing"><span>Vlastné ingrediencie</span><b class="num">${own[0]}</b></div><div class="ing"><span>Vlastné recepty</span><b class="num">${own[1]}</b></div>
   <div class="row"><button class="ghost" data-a="newing">+ Nová ingrediencia</button><button class="ghost" data-a="newrec">+ Nový recept</button></div><small class="muted">${PM==="db"?"Ukladajú sa do vášho účtu a môžete ich použiť vo všetkých profiloch.":"Ukladajú sa v tomto prehliadači a môžete ich použiť vo všetkých profiloch."}</small></section>
   ${window.HOSTED?`<section class="setacct">${HOSTED.accountHtml().replace('style="margin-top:14px"',"")}</section>`:""}
-  <section class="card pad stack"><h2>O aplikácii</h2><p style="margin:0"><b>Stravovanie · ${Object.values(ING).filter(I=>!I.deleted).length} ingrediencií · ${REC.length} receptov</b></p><p style="margin:0"><b>Verzia ${APP_VERSION}</b> <span class="muted">· kódové meno „${APP_CODENAME}“</span></p><p class="muted" style="margin:0"><span>Autor</span>: © 2026 by Michal Dulovic · <a href="mailto:michal.dulovic@gmail.com">michal.dulovic@gmail.com</a></p>
+  <section class="card pad stack"><h2>O aplikácii</h2><p style="margin:0"><b>Stravovanie · ${Object.values(ING).filter(I=>!I.deleted).length} ingrediencií · ${REC.length} receptov</b></p><p style="margin:0"><b>Verzia ${APP_VERSION}</b> <span class="muted">· kódové meno „${APP_CODENAME}“</span></p><p class="muted" style="margin:0"><span>Autor</span>: © 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com">michal.dulovic@gmail.com</a> · <span>Všetky práva vyhradené</span></p>
   <p class="muted" style="margin:0">Nutričné hodnoty sú orientačné, na 100 g alebo 100 ml suroviny. Ceny sú odhady, akcie z letákov ich spresnia.</p><p class="muted" style="margin:0">Ciele sú výpočet podľa rovnice Mifflin-St Jeor. Pri zdravotných ťažkostiach sa poraďte s lekárom alebo nutričným terapeutom.</p></section></div>`;
   v.innerHTML=h}
 function fstep(id){if(UNIT[id]==="ks")return PIECE[id];const p=ING[id].pack;return p<=150?25:p<=300?50:100}
@@ -3034,7 +3035,7 @@ function show(msg=""){let el=$("#demo-login");if(!el){el=document.createElement(
      <label style="font-weight:600">Heslo${up?" (aspoň 5 znakov)":""}<input id="d-p" type="password" minlength="${up?5:1}" required autocomplete="${up?"new-password":"current-password"}" ${IN}></label>
      <p id="d-e" role="alert" style="color:#b3261e;margin:0;min-height:1.2em;font-weight:600">${ESC(msg)}</p>
      <button style="padding:14px;border-radius:12px;border:0;background:#1d6847;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form></div>
-   <footer style="margin-top:28px;text-align:center;font-size:13px;color:#5a6f62;line-height:1.6">Meal Prep Assistant <b>${VER}</b><br>© 2026 by Michal Dulovic · <a href="mailto:michal.dulovic@gmail.com" style="color:#1d6847">michal.dulovic@gmail.com</a></footer></div></div>`;
+   <footer style="margin-top:28px;text-align:center;font-size:13px;color:#5a6f62;line-height:1.6">Meal Prep Assistant <b>${VER}</b><br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com" style="color:#1d6847">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
   el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;show()});
   $("#d-n").focus();
   $("#df").onsubmit=async e=>{e.preventDefault();const n=$("#d-n").value.trim(),p=$("#d-p").value,k=n.toLowerCase(),u=users();
