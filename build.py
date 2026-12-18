@@ -17,7 +17,8 @@ SKEL = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport conte
         ':root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
         'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}'
         'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
-open(P("dist", "index.html"), "w", encoding="utf-8").write(SKEL + app + "\n</body></html>\n")
+demo = rd("src/demo-login.js")  # TESTOVACIA ukážka prihlásenia, len v artifacte (dist/), nie vo web/
+open(P("dist", "index.html"), "w", encoding="utf-8").write(SKEL + app + "\n<script>\n" + demo + "</script>\n</body></html>\n")
 
 s = re.sub(r'<meta name="claude:[^>]*>\n?', "", app)
 h = s.index("</style>") + len("</style>"); i = s.index("<script>")
