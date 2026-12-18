@@ -345,9 +345,9 @@ textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid va
 :root[data-accent="frog"]{--acc:#2f7d1e;--accfg:#fff;--soft:#e1f0d6;--bg:#eef5e8;--card:#fff;--line:#d3e2c8}
 @media (prefers-color-scheme:dark){:root[data-accent="frog"]:not([data-theme="light"]){--acc:#8fd45f;--accfg:#102a06;--soft:#1f3016;--bg:#0f160c;--card:#172212;--line:#2a3c20}}
 :root[data-accent="frog"][data-theme="dark"]{--acc:#8fd45f;--accfg:#102a06;--soft:#1f3016;--bg:#0f160c;--card:#172212;--line:#2a3c20}
-:root[data-accent="cat"]{--acc:#1c1c22;--accfg:#fff;--soft:#f6e6ec;--bg:#f6f6f8;--card:#fff;--line:#e5e2e6}
-@media (prefers-color-scheme:dark){:root[data-accent="cat"]:not([data-theme="light"]){--acc:#f1f1f4;--accfg:#121216;--soft:#3b2a33;--bg:#0f0f12;--card:#19191d;--line:#2f2d34}}
-:root[data-accent="cat"][data-theme="dark"]{--acc:#f1f1f4;--accfg:#121216;--soft:#3b2a33;--bg:#0f0f12;--card:#19191d;--line:#2f2d34}
+:root[data-accent="cat"]{--acc:#1c1c22;--accfg:#fff;--soft:#ececef;--bg:#f6f6f7;--card:#fff;--line:#e2e2e5}
+@media (prefers-color-scheme:dark){:root[data-accent="cat"]:not([data-theme="light"]){--acc:#f1f1f4;--accfg:#121216;--soft:#2a2a30;--bg:#0f0f12;--card:#19191d;--line:#303035}}
+:root[data-accent="cat"][data-theme="dark"]{--acc:#f1f1f4;--accfg:#121216;--soft:#2a2a30;--bg:#0f0f12;--card:#19191d;--line:#303035}
 :root[data-accent="rat"]{--acc:#666a75;--accfg:#fff;--soft:#f6e4ea;--bg:#f1f1f3;--card:#fff;--line:#e2dde0}
 @media (prefers-color-scheme:dark){:root[data-accent="rat"]:not([data-theme="light"]){--acc:#bcc0cb;--accfg:#1a1b20;--soft:#3b2a32;--bg:#131316;--card:#1e1e22;--line:#34313a}}
 :root[data-accent="rat"][data-theme="dark"]{--acc:#bcc0cb;--accfg:#1a1b20;--soft:#3b2a32;--bg:#131316;--card:#1e1e22;--line:#34313a}
@@ -400,9 +400,10 @@ const ACTS=[[1.2,"Takmer bez pohybu","sedavá práca"],[1.375,"Ľahký pohyb","1
 const CUIS={sk:"Slovenská",it:"Talianska",med:"Stredomorská",asia:"Ázijská",mex:"Mexická",intl:"Medzinárodná"};
 const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby",[],["fish"]],morske:["Morské plody",[],["sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
 const ICO_CAL='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg>',ICO_CLK='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
-const APP_VERSION="v0.3.0-pre-alpha",APP_CODENAME="Brokolička";window.APP_VERSION=APP_VERSION;
+const APP_VERSION="v0.3.1-pre-alpha",APP_CODENAME="Hlávkový šalát";window.APP_VERSION=APP_VERSION;
 /* change log, newest first; each version gets a vegetable code name */
 const CHANGELOG=[
+["0.3.1","Hlávkový šalát","2026-12-18",["Téma Micín je čisto čierno-biela a sivá, ružové ostali len uši, nos a labky na mačičkách"]],
 ["0.3.0","Brokolička","2026-12-18",["Profilová fotka: nahranie, zmena a zmazanie pri profile (zobrazí sa v hlavičke aj v zozname profilov)","Nová farebná téma Micín podľa kocúra Felixa: čierno-biela s ružovými prvkami a tapetou s malými mačičkami"]],
 ["0.2.6","Špenát","2026-12-18",["Tapety Žaby a Potkany: menšie zvieratká rovnomerne rozložené, pozadie je pokojnejšie"]],
 ["0.2.5","Šalát","2026-12-18",["Tapety Žaby a Potkany: len zvieratká, bez lekien a syra","Téma Potkany je teraz sivá s ružovými prvkami"]],
