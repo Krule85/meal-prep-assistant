@@ -48,6 +48,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;st
 
 .card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
 .pad{padding:16px}
+small.seccnt{display:inline;margin-left:2px;opacity:.75;font-size:inherit;color:inherit}
 .stack{display:flex;flex-direction:column;gap:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
@@ -1197,6 +1198,12 @@ Odobrať správcu|Remove admin|관리자 해제
 Urobiť správcom|Make admin|관리자로 지정
 Naozaj zmazať účet|Really delete account|계정을 정말 삭제
 Zmazať účet|Delete account|계정 삭제
+Testovacie jedlá|Test meals|테스트 식사
+Kulturistické jedlá|Bodybuilding meals|보디빌딩 식사
+Jedlá na chudnutie|Weight-loss meals|다이어트 식사
+Testovacie|Test|테스트
+Táto sekcia je zatiaľ prázdna|This section is empty for now|이 섹션은 아직 비어 있습니다
+Vyladené recepty sem pridáme neskôr. Zatiaľ si môžete pozrieť testovacie jedlá.|We will add polished recipes here later. For now you can look at the test meals.|다듬어진 레시피는 나중에 추가됩니다. 지금은 테스트 식사를 확인해 보세요.
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
@@ -2183,14 +2190,14 @@ function recFlags(r){const k=r.kinds;r.meat=k.has("pork")||k.has("beef")||k.has(
 const RX={},REC=RAW_REC.map(([id,name,meal,cu,time,spicy,ings,steps])=>RX[id]=mkRec(id,name,meal,cu,time,spicy,ings.split(" ").map(x=>{const[i,g]=x.split(":");return[i,+g]}),steps.split("|")));
 /* ---------- own ingredients and recipes (per account, shared by all its profiles) ---------- */
 const LIB={ing:{},rec:{},pic:{}};
-const TAG_EX="Príklad",TAG_OWNR="Vlastný recept",TAG_OWNI="Vlastná ingrediencia";
+const TAG_EX="Testovacie",TAG_EXI="Príklad",TAG_OWNR="Vlastný recept",TAG_OWNI="Vlastná ingrediencia";
 const cleanTags=a=>Array.isArray(a)?[...new Set(a.map(t=>String(t).replace(/\s+/g," ").trim().slice(0,30)).filter(Boolean))].slice(0,12):null;
 let ORIG=null;
 function libApply(){
   if(!ORIG){ORIG={ing:{},emo:{},unit:{},rec:{}};for(const id in ING)if(!ING[id].custom){ORIG.ing[id]={...ING[id]};ORIG.emo[id]=EMO[id];ORIG.unit[id]=UNIT[id]}
     for(const r of REC)if(!r.custom)ORIG.rec[r.id]={name:r.name,meal:r.meal,cu:r.cu,time:r.time,spicy:r.spicy,ings:r.ings,steps:r.steps}}
   for(const id in ING)if(ING[id].custom){delete ING[id];delete EMO[id];delete UNIT[id]}
-  for(const id in ORIG.ing){for(const k in ING[id])delete ING[id][k];Object.assign(ING[id],ORIG.ing[id],{tags:[TAG_EX],edited:false});EMO[id]=ORIG.emo[id];if(ORIG.unit[id])UNIT[id]=ORIG.unit[id];else delete UNIT[id]}
+  for(const id in ORIG.ing){for(const k in ING[id])delete ING[id][k];Object.assign(ING[id],ORIG.ing[id],{tags:[TAG_EXI],edited:false});EMO[id]=ORIG.emo[id];if(ORIG.unit[id])UNIT[id]=ORIG.unit[id];else delete UNIT[id]}
   for(let i=REC.length-1;i>=0;i--)if(REC[i].custom)REC.splice(i,1);for(const id in RX)if(RX[id].custom)delete RX[id];
   for(const[k,v]of Object.entries(LIB.ing)){if(!v||!v.name)continue;
     if(v.of){const I=ING[v.of];if(!I||!ORIG.ing[v.of])continue;
@@ -2206,7 +2213,7 @@ function libApply(){
       r.kinds=new Set(m.diet==="vegan"?[]:m.diet==="veg"?["dairy"]:m.diet==="pesc"?["fish"]:["pork"]);recFlags(r)}
     return Object.assign(r,{mode:man?"man":"ing",emo:v.emo||"",noplan:v.plan===false,portions:+v.portions||1,ownText:true})};
   for(const[k,v]of Object.entries(LIB.rec)){if(!v||!v.name)continue;
-    if(v.of){const r=RX[v.of];if(!r||!ORIG.rec[v.of])continue;const n=build(v.of,v);for(const x in r)delete r[x];Object.assign(r,n,{edited:true,tags:cleanTags(v.tags)||[TAG_EX]});continue}
+    if(v.of){const r=RX[v.of];if(!r||!ORIG.rec[v.of])continue;const n=build(v.of,v);for(const x in r)delete r[x];Object.assign(r,n,{edited:true,tags:(cleanTags(v.tags)||[TAG_EX]).map(t=>t==="Príklad"?TAG_EX:t)});continue}
     const id="u_"+k,r=build(id,v);
     Object.assign(r,{custom:true,deleted:!!v.deleted,created:v.created||0,src:k,tags:cleanTags(v.tags)||[TAG_OWNR]});
     RX[id]=r;if(!r.deleted)REC.push(r)}}
@@ -2365,7 +2372,7 @@ function dayNutrition(e,T,sh){const out=T.map(()=>({kcal:0,p:0,c:0,f:0}));for(co
 
 /* ---------- storage: saved profiles are private to each viewer (data/users/<id>/p_<pid>/...), deals (offers) are shared ---------- */
 const S={items:{},offers:{},state:{},fridge:{},eaten:{}},PCOLS=["state","fridge","eaten","items"];
-const UI={view:"domov",day:null,fq:"",fcat:"",week:null,person:0,period:0,f:{fit:false,q:"",meal:"m",diet:"",al:[],cu:[],time:999,hp:false,lc:false,mine:true,sort:"cost",own:false,tag:""},ig:{q:"",cat:"",own:false,sort:"name",tag:""},sheet:null,lay:{rec:"grid",ing:"grid"}};
+const UI={view:"domov",day:null,fq:"",fcat:"",week:null,person:0,period:0,f:{sec:"",fit:false,q:"",meal:"m",diet:"",al:[],cu:[],time:999,hp:false,lc:false,mine:true,sort:"cost",own:false,tag:""},ig:{q:"",cat:"",own:false,sort:"name",tag:""},sheet:null,lay:{rec:"grid",ing:"grid"}};
 try{Object.assign(UI.lay,JSON.parse(localStorage.getItem("st_lay"))||{})}catch(x){}
 const LAYI={grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',rows:'<rect x="4" y="4.5" width="4" height="4" rx="1"/><rect x="4" y="15.5" width="4" height="4" rx="1"/><path d="M11 6.5h9M11 17.5h9M11 12h9M4 12h4"/>'};
 const laySel=k=>`<div class="lays" role="group" aria-label="Zobrazenie">${[["grid","Mriežka"],["rows","Zoznam"]].map(([m,l])=>`<button type="button" class="ghost lay" data-lay="${k}:${m}" aria-pressed="${UI.lay[k]===m}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${LAYI[m]}</svg><span>${l}</span></button>`).join("")}</div>`;
@@ -2518,14 +2525,15 @@ function viewNakup(sim){
   <select id="o-store" aria-label="Obchod">${STORES.map(s=>`<option>${s}</option>`).join("")}</select><input id="o-price" inputmode="decimal" placeholder="Cena €" style="width:110px" required aria-label="Cena"><input id="o-pack" placeholder="Balenie, napr. 250 g" class="grow" required aria-label="Balenie"><label class="lbl">Platí do<input id="o-to" type="date" required></label><button class="btn">Uložiť akciu</button></form></div></details></div>`;
   v.innerHTML=h}
 
+const SECS=[["test","Testovacie jedlá"],["bulk","Kulturistické jedlá"],["cut","Jedlá na chudnutie"],["own","⭐ Moje recepty"]],secOf=r=>r.custom?"own":(r.sec||"test");
 function recipeList(){
-  const f=UI.f,pf=S.state.profile;let list=REC.filter(r=>(!f.own||r.custom)&&(!f.tag||(r.tags||[]).includes(f.tag))&&(!f.fit||FIT.has(r.id))&&(!f.meal||r.meal===f.meal)&&(!f.q||norm(r.name).includes(norm(f.q)))&&(!f.diet||dietOk(r,f.diet))&&!f.al.some(a=>r.al.has(a))&&(!f.cu.length||f.cu.includes(r.cu))&&r.time<=f.time&&(!f.hp||r.hp)&&(!f.lc||r.lc)&&(!f.mine||!pf||allowed({...r,noplan:false},pf)));
+  const f=UI.f,pf=S.state.profile;let list=REC.filter(r=>(!f.sec||secOf(r)===f.sec)&&(!f.tag||(r.tags||[]).includes(f.tag))&&(!f.fit||FIT.has(r.id))&&(!f.meal||r.meal===f.meal)&&(!f.q||norm(r.name).includes(norm(f.q)))&&(!f.diet||dietOk(r,f.diet))&&!f.al.some(a=>r.al.has(a))&&(!f.cu.length||f.cu.includes(r.cu))&&r.time<=f.time&&(!f.hp||r.hp)&&(!f.lc||r.lc)&&(!f.mine||!pf||allowed({...r,noplan:false},pf)));
   const by={cost:r=>r.cost,p:r=>-r.p/r.kcal,kcal:r=>r.kcal,time:r=>r.time}[f.sort];list.sort((a,b)=>by(a)-by(b));return list}
 function viewRecepty(){
   const v=$("v-recepty"),f=UI.f;
   if(!v.dataset.built){v.dataset.built=1;
     const c=(g,val,l)=>`<button class="chip" data-f="${g}" data-v="${val}">${l}</button>`,fi=p=>`<svg class="mi" viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;color:var(--acc)">${p}</svg>`;
-    v.innerHTML=`<div class="seg" role="group" aria-label="Sekcia receptov" style="margin-bottom:12px"><button class="chip" data-fit="0">Všetky</button><button class="chip" data-fit="1">💪 Fitness a kulturistika</button><button class="chip" data-own="1">⭐ Moje recepty</button></div><div class="chips tagrow" id="rtagrow"></div><div id="fitintro" class="card pad" style="margin-bottom:14px" hidden><h3>Fitness a kulturistika</h3><p class="muted" style="margin:6px 0 0">Jedlá s veľa bielkovinami, odmeranými prílohami a menej tukom. Hodia sa na budovanie svalov aj na chudnutie. Nájdete tu aj shaky a desiaty pred tréningom a po ňom. V jedálničku sa porcie prepočítajú podľa cieľa každého človeka.</p></div><div class="card pad filters"><div class="row"><input id="fq" class="grow" type="search" placeholder="Hľadať recept" aria-label="Hľadať recept" style="flex:1 1 200px"><select id="fsort" aria-label="Zoradiť"><option value="cost">Najlacnejšie</option><option value="p">Najviac bielkovín</option><option value="kcal">Najmenej kalórií</option><option value="time">Najrýchlejšie</option></select><span id="rlay"></span></div><details id="fdet"><summary>Filtre <span id="fcount" class="tag"></span></summary><div class="filters" style="margin-top:12px">
+    v.innerHTML=`<div class="seg" role="group" aria-label="Sekcia receptov" style="margin-bottom:12px;flex-wrap:wrap;height:auto"><button class="chip" data-sec="">Všetky<small class="seccnt" data-seccnt=""></small></button>${SECS.map(([k,l])=>`<button class="chip" data-sec="${k}">${l}<small class="seccnt" data-seccnt="${k}"></small></button>`).join("")}</div><div class="chips tagrow" id="rtagrow"></div><div id="fitintro" class="card pad" style="margin-bottom:14px" hidden><h3>Fitness a kulturistika</h3><p class="muted" style="margin:6px 0 0">Jedlá s veľa bielkovinami, odmeranými prílohami a menej tukom. Hodia sa na budovanie svalov aj na chudnutie. Nájdete tu aj shaky a desiaty pred tréningom a po ňom. V jedálničku sa porcie prepočítajú podľa cieľa každého človeka.</p></div><div class="card pad filters"><div class="row"><input id="fq" class="grow" type="search" placeholder="Hľadať recept" aria-label="Hľadať recept" style="flex:1 1 200px"><select id="fsort" aria-label="Zoradiť"><option value="cost">Najlacnejšie</option><option value="p">Najviac bielkovín</option><option value="kcal">Najmenej kalórií</option><option value="time">Najrýchlejšie</option></select><span id="rlay"></span></div><details id="fdet"><summary>Filtre <span id="fcount" class="tag"></span></summary><div class="filters" style="margin-top:12px">
     <div><label>${fi('<path d="M6 3v7a2 2 0 0 0 2 2v9M8 3v6M10 3v7a2 2 0 0 1-2 2M18 21V3c-2.2 1.2-3.5 4-3.5 8.5H18"/>')}Jedlo</label><div class="chips">${c("meal","b","Raňajky")}${c("meal","s","Desiata a olovrant")}${c("meal","m","Obed a večera")}</div></div>
     <div><label>${fi('<path d="M5 20c-.5-9 5.5-15 15-15 .5 9.5-5.5 15.5-15 15z"/><path d="M5 20l8-8"/>')}Strava</label><div class="chips">${c("diet","veg","Vegetariánske")}${c("diet","vegan","Vegánske")}${c("diet","pesc","Bez mäsa, s rybami")}${c("hp","1","Veľa bielkovín")}${c("lc","1","Málo sacharidov")}</div></div>
     <div><label>${fi('<path d="M12 3l7 3v5c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V6z"/><path d="M9 12l2 2 4-4"/>')}Bez alergénu</label><div class="chips">${Object.entries(AL).map(([k,l])=>c("al",k,"Bez: "+l.toLowerCase())).join("")}</div></div>
@@ -2533,10 +2541,10 @@ function viewRecepty(){
     <div><label>${fi('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/>')}Čas prípravy</label><div class="chips">${c("time","20","Do 20 min")}${c("time","30","Do 30 min")}${c("time","45","Do 45 min")}</div></div>
     <div class="row">${c("mine","1","Len recepty podľa môjho profilu")}</div></div></details></div><p id="rcount" class="muted"></p>${LEG}<div id="rlist" class="grid" style="margin-top:12px"></div>`}
   v.querySelectorAll("[data-f]").forEach(b=>{const g=b.dataset.f,x=b.dataset.v,on=Array.isArray(f[g])?f[g].includes(x):typeof f[g]==="boolean"?f[g]:String(f[g])===x;b.setAttribute("aria-pressed",on)});
-  v.querySelectorAll("[data-fit]").forEach(b=>b.setAttribute("aria-pressed",String(!f.own&&f.fit===(b.dataset.fit==="1"))));v.querySelector("[data-own]").setAttribute("aria-pressed",String(f.own));$("fitintro").hidden=!f.fit;$("fcount").textContent=(f.meal?1:0)+(f.diet?1:0)+f.al.length+f.cu.length+(f.time<999?1:0)+(f.hp?1:0)+(f.lc?1:0)+(f.mine?1:0)+" aktívne";
+  v.querySelectorAll("[data-sec]").forEach(b=>{const k=b.dataset.sec;b.setAttribute("aria-pressed",String(f.sec===k));b.querySelector("[data-seccnt]").textContent=" "+(k?REC.filter(r=>secOf(r)===k).length:REC.length)});$("fitintro").hidden=!f.fit;$("fcount").textContent=(f.meal?1:0)+(f.diet?1:0)+f.al.length+f.cu.length+(f.time<999?1:0)+(f.hp?1:0)+(f.lc?1:0)+(f.mine?1:0)+" aktívne";
   $("rtagrow").innerHTML=tagRow(REC,f.tag,"data-rtag");$("rlay").innerHTML=laySel("rec");const rows=UI.lay.rec==="rows";$("rlist").className=rows?"rowlist":"grid";
   const list=recipeList(),n=list.length;$("rcount").textContent=n+(n===1?" recept":n>1&&n<5?" recepty":" receptov");
-  $("rlist").innerHTML=list.map(r=>rows?`<button class="card rrow" data-open="${r.id}"><span class="rth">${dishPic(r)}</span><span class="rt"><span class="eyebrow">${{b:"Raňajky",m:"Hlavné jedlo",s:"Desiata a olovrant"}[r.meal]} · ${r.time} min</span><b>${r.name}</b>${utags(r,TAG_EX)?`<span class="tags">${utags(r,TAG_EX)}</span>`:""}<span class="num rm">${fmt(r.kcal)} kcal · B ${fmt(r.p)} g · S ${fmt(r.c)} g · T ${fmt(r.f)} g</span></span><span class="rr num"><b>${eur(r.cost)}</b><small>za porciu</small></span></button>`:`<button class="card rc" data-open="${r.id}">${dishPic(r)}<span class="eyebrow">${{b:"Raňajky",m:"Hlavné jedlo",s:"Desiata a olovrant"}[r.meal]} · ${CUIS[r.cu]} · ${r.time} min</span><h3>${r.name}</h3>${utags(r,TAG_EX)?`<span class="tags">${utags(r,TAG_EX)}</span>`:""}${split(r)}<span class="num"><b>${fmt(r.kcal)} kcal</b> · B ${fmt(r.p)} g · S ${fmt(r.c)} g · T ${fmt(r.f)} g</span><span class="row" style="gap:6px">${rtags(r).map(t=>`<span class="tag${t==="Fitness"?" fit":""}">${t}</span>`).join("")}</span><span class="muted">${eur(r.cost)} za porciu</span></button>`).join("")||(f.own?`<div class="card pad stack"><p style="margin:0">Zatiaľ nemáte vlastný recept. Zložte ho z ingrediencií alebo zadajte hodnoty ručne.</p><div><button class="btn" data-a="newrec">+ Nový recept</button></div></div>`:`<p class="card pad">Žiadny recept nevyhovuje filtrom.</p>`)}
+  $("rlist").innerHTML=list.map(r=>rows?`<button class="card rrow" data-open="${r.id}"><span class="rth">${dishPic(r)}</span><span class="rt"><span class="eyebrow">${{b:"Raňajky",m:"Hlavné jedlo",s:"Desiata a olovrant"}[r.meal]} · ${r.time} min</span><b>${r.name}</b>${utags(r,TAG_EX)?`<span class="tags">${utags(r,TAG_EX)}</span>`:""}<span class="num rm">${fmt(r.kcal)} kcal · B ${fmt(r.p)} g · S ${fmt(r.c)} g · T ${fmt(r.f)} g</span></span><span class="rr num"><b>${eur(r.cost)}</b><small>za porciu</small></span></button>`:`<button class="card rc" data-open="${r.id}">${dishPic(r)}<span class="eyebrow">${{b:"Raňajky",m:"Hlavné jedlo",s:"Desiata a olovrant"}[r.meal]} · ${CUIS[r.cu]} · ${r.time} min</span><h3>${r.name}</h3>${utags(r,TAG_EX)?`<span class="tags">${utags(r,TAG_EX)}</span>`:""}${split(r)}<span class="num"><b>${fmt(r.kcal)} kcal</b> · B ${fmt(r.p)} g · S ${fmt(r.c)} g · T ${fmt(r.f)} g</span><span class="row" style="gap:6px">${rtags(r).map(t=>`<span class="tag${t==="Fitness"?" fit":""}">${t}</span>`).join("")}</span><span class="muted">${eur(r.cost)} za porciu</span></button>`).join("")||(f.sec==="bulk"||f.sec==="cut"?`<div class="card pad stack"><h3>Táto sekcia je zatiaľ prázdna</h3><p class="muted" style="margin:0">Vyladené recepty sem pridáme neskôr. Zatiaľ si môžete pozrieť testovacie jedlá.</p><div><button class="ghost" data-sec="test">Testovacie jedlá</button></div></div>`:f.own?`<div class="card pad stack"><p style="margin:0">Zatiaľ nemáte vlastný recept. Zložte ho z ingrediencií alebo zadajte hodnoty ručne.</p><div><button class="btn" data-a="newrec">+ Nový recept</button></div></div>`:`<p class="card pad">Žiadny recept nevyhovuje filtrom.</p>`)}
 
 function donut(t){const k=[t.p*4,t.c*4,t.f*9],sum=k.reduce((a,b)=>a+b),C=2*Math.PI*42;let o=0;
   return`<svg viewBox="0 0 120 120" width="130" height="130" role="img" aria-label="Rozdelenie makroživín">${k.map((v,i)=>{const len=v/sum*C,s=`<circle cx="60" cy="60" r="42" fill="none" stroke="var(${["--pro","--carb","--fat"][i]})" stroke-width="16" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-o}" transform="rotate(-90 60 60)"/>`;o+=len;return s}).join("")}<text x="60" y="58" text-anchor="middle" font-size="20" font-weight="800" fill="var(--fg)">${fmt(t.kcal)}</text><text x="60" y="76" text-anchor="middle" font-size="11" fill="var(--mut)">kcal/deň</text></svg>`}
@@ -2649,7 +2657,7 @@ function tagBox(){return`<div class="card pad stack"><h3>Štítky</h3><div id="t
 function tagDraw(){const sh=UI.sheet,s=sh.tags,box=$("tg-box");if(!box)return;
   box.innerHTML=s.map((t,i)=>`<span class="tag ut">${esc(t)}<button type="button" class="tgx" data-tgdel="${i}" aria-label="Odobrať štítok: ${esc(t)}">✕</button></span>`).join("")||`<span class="muted">Bez štítkov</span>`;
   const pool=sh.kind==="recf"?REC:Object.values(ING).filter(I=>!I.deleted);
-  $("tg-sug").innerHTML=allTags(pool).map(([t])=>t).concat([TAG_EX,sh.kind==="recf"?TAG_OWNR:TAG_OWNI]).filter((t,i,a)=>a.indexOf(t)===i&&!s.includes(t)).slice(0,14).map(t=>`<button type="button" class="chip" data-tgsug="${esc(t)}">+ ${esc(t)}</button>`).join("")}
+  $("tg-sug").innerHTML=allTags(pool).map(([t])=>t).concat(sh.kind==="recf"?[TAG_EX,TAG_OWNR]:[TAG_EXI,TAG_OWNI]).filter((t,i,a)=>a.indexOf(t)===i&&!s.includes(t)).slice(0,14).map(t=>`<button type="button" class="chip" data-tgsug="${esc(t)}">+ ${esc(t)}</button>`).join("")}
 function tagAdd(){const i=$("tg-in"),t=cleanTags([i.value])?.[0];i.value="";if(t&&!UI.sheet.tags.includes(t)&&UI.sheet.tags.length<12)UI.sheet.tags.push(t);tagDraw();i.focus()}
 function renderIngForm(){const sh=UI.sheet,id=sh.id,I=id&&ING[id],k=I?.custom?id.slice(2):null;
   const v=k?LIB.ing[k]||{}:I?{name:I.name,cat:I.cat,kind:I.kind,emo:EMO[id],kcal:I.kcal,p:I.p,c:I.c,f:I.f,unit:UNIT[id]||"g",pack:I.pack,eur:I.eur,shelf:I.shelf,al:I.al}:{},unit=v.unit||"g";
@@ -2955,8 +2963,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");
   if(t.dataset.week){UI.week=+t.dataset.week;return render()}
   if(t.dataset.person){UI.person=+t.dataset.person;return render()}
   if(t.dataset.period){UI.period=+t.dataset.period;return render()}
-  if(t.dataset.own){UI.f.own=true;UI.f.fit=false;UI.f.meal="";return viewRecepty()}
-  if(t.dataset.fit!==undefined){const on=t.dataset.fit==="1";UI.f.own=false;UI.f.fit=on;UI.f.meal=on?"":"m";UI.f.sort=on?"p":"cost";$("fsort").value=UI.f.sort;return viewRecepty()}
+  if(t.dataset.sec!==undefined){UI.f.sec=t.dataset.sec;UI.f.own=UI.f.sec==="own";UI.f.fit=false;UI.f.meal="";return viewRecepty()}
   if(t.dataset.f){const g=t.dataset.f,v=t.dataset.v,f=UI.f;if(Array.isArray(f[g]))f[g]=f[g].includes(v)?f[g].filter(x=>x!==v):[...f[g],v];else if(typeof f[g]==="boolean")f[g]=!f[g];else if(g==="time")f.time=f.time===+v?999:+v;else f[g]=f[g]===v?"":v;return viewRecepty()}
   if(t.dataset.del)put("items",t.dataset.del,null);
   if(t.dataset.off)put("offers",t.dataset.off,null)});

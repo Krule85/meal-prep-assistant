@@ -332,6 +332,12 @@ Odobrať správcu|Remove admin|관리자 해제
 Urobiť správcom|Make admin|관리자로 지정
 Naozaj zmazať účet|Really delete account|계정을 정말 삭제
 Zmazať účet|Delete account|계정 삭제
+Testovacie jedlá|Test meals|테스트 식사
+Kulturistické jedlá|Bodybuilding meals|보디빌딩 식사
+Jedlá na chudnutie|Weight-loss meals|다이어트 식사
+Testovacie|Test|테스트
+Táto sekcia je zatiaľ prázdna|This section is empty for now|이 섹션은 아직 비어 있습니다
+Vyladené recepty sem pridáme neskôr. Zatiaľ si môžete pozrieť testovacie jedlá.|We will add polished recipes here later. For now you can look at the test meals.|다듬어진 레시피는 나중에 추가됩니다. 지금은 테스트 식사를 확인해 보세요.
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
