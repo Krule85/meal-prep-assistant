@@ -17,7 +17,8 @@ SKEL = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport conte
         ':root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
         'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}'
         'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
-demo = rd("src/demo-login.js")  # TESTOVACIA ukážka prihlásenia, len v artifacte (dist/), nie vo web/
+HERO = rd("src/login-hero.js")
+demo = HERO + rd("src/demo-login.js")  # TESTOVACIA ukážka prihlásenia, len v artifacte (dist/), nie vo web/
 open(P("dist", "index.html"), "w", encoding="utf-8").write(SKEL + app + "\n<script>\n" + demo + "</script>\n</body></html>\n")
 
 URL = "https://krule85.github.io/meal-prep-assistant/"
@@ -36,7 +37,7 @@ head = '''<!doctype html>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 '''
-web = head + s[:h] + "\n</head><body>\n" + s[h:i] + "<script>\n" + rd("web/hosted.js") + "</script>\n" + s[i:] + "\n</body></html>\n"
+web = head + s[:h] + "\n</head><body>\n" + s[h:i] + "<script>\n" + HERO + rd("web/hosted.js") + "</script>\n" + s[i:] + "\n</body></html>\n"
 open(P("web", "index.html"), "w", encoding="utf-8").write(web)
 json.dump({"name": "Meal Prep Assistant", "short_name": "Meal Prep", "start_url": ".", "display": "standalone", "background_color": "#f3f4ef", "theme_color": "#1d6847",
            "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]},

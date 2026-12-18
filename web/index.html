@@ -388,6 +388,18 @@ textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid va
 <div id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="sh-t" id="sheet-in"></div></div>
 
 <script>
+/* illustration for the sign-in screen (shared by the artifact demo login and the hosted login) */
+const LOGIN_HERO=`<svg viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><defs><linearGradient id="dlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8f62"/><stop offset="1" stop-color="#14543a"/></linearGradient></defs>
+<rect width="600" height="520" fill="url(#dlg)"/><circle cx="520" cy="60" r="150" fill="#fff" fill-opacity=".06"/><circle cx="60" cy="470" r="170" fill="#fff" fill-opacity=".06"/>
+<g fill="#8fd49a" fill-opacity=".55"><path d="M60 90q40-50 80 0q-40 50-80 0z"/><path d="M470 440q40-50 80 0q-40 50-80 0z" transform="rotate(30 510 440)"/><path d="M500 170q30-35 60 0q-30 35-60 0z" transform="rotate(-25 530 170)"/><path d="M30 300q30-35 60 0q-30 35-60 0z" transform="rotate(20 60 300)"/></g>
+<ellipse cx="305" cy="318" rx="205" ry="30" fill="#000" fill-opacity=".18"/>
+<circle cx="300" cy="260" r="200" fill="#f6f3ea"/><circle cx="300" cy="260" r="158" fill="#fff" stroke="#d8d3c4" stroke-width="10"/>
+<g><path d="M222 190c-32 18-40 76-8 112c26 28 66 12 72-30c6-44-14-98-64-82z" fill="#6f9d2f"/><path d="M226 208c-20 14-24 62-4 88c16 18 42 8 46-22c4-34-10-76-42-66z" fill="#cfe58a"/><circle cx="236" cy="262" r="22" fill="#8a5a2b"/><circle cx="230" cy="256" r="6" fill="#fff" fill-opacity=".35"/></g>
+<g><circle cx="372" cy="214" r="54" fill="#e5483a"/><ellipse cx="354" cy="194" rx="14" ry="9" fill="#fff" fill-opacity=".35" transform="rotate(-30 354 194)"/><path d="M372 164l-14 12 14-4 14 4z" fill="#3b8f3a"/><path d="M372 160v-12" stroke="#3b8f3a" stroke-width="6" stroke-linecap="round"/></g>
+<g><path d="M330 318c-40-4-60-34-30-52c26-16 70-8 82 16c12 28-18 40-52 36z" fill="#fff" stroke="#e6e2d6" stroke-width="3"/><circle cx="346" cy="294" r="26" fill="#f5b81c"/><circle cx="338" cy="286" r="8" fill="#fff" fill-opacity=".5"/></g>
+<g><rect x="244" y="322" width="16" height="34" rx="6" fill="#9bc15a"/><circle cx="226" cy="322" r="22" fill="#3f9b4a"/><circle cx="252" cy="306" r="24" fill="#47a653"/><circle cx="276" cy="324" r="22" fill="#3f9b4a"/><circle cx="252" cy="330" r="20" fill="#4fb05a"/></g>
+<g fill="#f08a1c"><circle cx="410" cy="300" r="16"/><circle cx="436" cy="274" r="13"/></g><g fill="#fbb15a"><circle cx="410" cy="300" r="7"/><circle cx="436" cy="274" r="5"/></g>
+<g fill="#fff"><path d="M82 330v-120M62 210v54c0 18 8 26 20 26s20-8 20-26v-54M72 210v50M92 210v50" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/><rect x="520" y="200" width="22" height="150" rx="11"/><path d="M531 200c-30 0-34 60 0 70z" /></g></svg>`;
 /* Stravovanie on your own hosting: replaces Claude's storage, sign-in and AI search with api.php */
 (()=>{
 const API="api.php",ESC=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -433,23 +445,33 @@ window.claude={use:async n=>{await gate;return n==="db"?db:n==="user"?user:n==="
 
 /* sign-in screen */
 const st=document.createElement("style");
-st.textContent=`#login{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 40px) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
-#login .box{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:16px}#login form{display:flex;flex-direction:column;gap:12px}#login .lbl input{width:100%}#login .err:empty{display:none}`;
+st.textContent=`#login{position:fixed;inset:0;z-index:40;background:#eef3ea;color:#14291f;color-scheme:light;overflow:auto;font:16px system-ui,sans-serif}
+#login :focus-visible{outline:3px solid #1d6847;outline-offset:2px}#login input:focus{border-color:#1d6847}
+#login .lwrap{display:flex;flex-wrap:wrap;min-height:100%}#login .hero{position:relative;flex:1 1 420px;min-height:340px;overflow:hidden;color:#fff;display:flex;align-items:flex-end}
+#login .cap{position:relative;padding:60px 32px 26px;background:linear-gradient(0deg,#0b3524f0 45%,#0b352400);width:100%;box-sizing:border-box}
+#login .side{flex:1 1 420px;display:flex;flex-direction:column;justify-content:space-between;padding:28px 24px;box-sizing:border-box;min-height:420px}
+#login .box{max-width:400px;width:100%;margin:auto;display:flex;flex-direction:column;gap:16px}#login form{display:flex;flex-direction:column;gap:14px}
+#login label{font-weight:600}#login input{width:100%;box-sizing:border-box;padding:13px 14px;margin-top:6px;font:inherit;background:#fff;color:#14291f;border:2px solid #b9c9b9;border-radius:12px}
+#login .tabs{display:flex;gap:10px}#login .tab{flex:1;padding:12px;border-radius:12px;border:2px solid #1d6847;cursor:pointer;font:inherit;font-weight:700;background:#fff;color:#1d6847}#login .tab[aria-pressed=true]{background:#1d6847;color:#fff}
+#login .go{padding:14px;border-radius:12px;border:0;background:#1d6847;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}#login .go:disabled{opacity:.6}
+#login .err{color:#b3261e;margin:0;min-height:1.2em;font-weight:600}#login .err:empty{display:block}#login .info{background:#fff;border:1px solid #d3e0d3;border-radius:12px;padding:12px 14px;margin:0}
+#login footer{margin-top:28px;text-align:center;font-size:13px;color:#5a6f62;line-height:1.6}#login footer a{color:#1d6847}`;
 document.head.appendChild(st);
 let mode="in";
 function showLogin(msg=""){let el=document.getElementById("login");if(!el){el=document.createElement("div");el.id="login";document.body.appendChild(el)}
-  if(INFO.first)mode="up";const up=mode==="up";
-  const LG=typeof logoMark==="function",LS_=typeof tools==="function"?tools():"";
-  el.innerHTML=`<div class="box">${LS_?`<div style="display:flex;justify-content:flex-end">${LS_}</div>`:""}<div>${LG?`<div class="lockup big">${logoMark(56)}${typeof WM==="string"?WM:"<h1 style=\"margin:0\">Meal Prep Assistant</h1>"}</div>`:"<h1>Stravovanie</h1>"}<p class="muted" style="margin:6px 0 0">Jedálniček a nákup pre rodinu</p></div>
-  ${INFO.first?`<p class="card pad" style="margin:0">Vytvorte prvý účet. Bude správcom a ďalší členovia rodiny sa pridajú s rodinným kódom z config.php.</p>`:INFO.registration?`<div class="seg" role="group" aria-label="Prihlásenie"><button class="chip" type="button" data-lt="in" aria-pressed="${!up}">Prihlásiť sa</button><button class="chip" type="button" data-lt="up" aria-pressed="${up}">Nový účet</button></div>`:""}
-  <form id="lf" class="card pad"><label class="lbl">Meno<input id="l-name" autocomplete="username" maxlength="40" required></label>
-  <label class="lbl">Heslo${up?" (aspoň 5 znakov)":""}<input id="l-pass" type="password" autocomplete="${up?"new-password":"current-password"}" ${up?'minlength="5"':""} required></label>
-  ${up&&!INFO.first?`<label class="lbl">Rodinný kód<input id="l-code" autocomplete="off" required></label>`:""}
-  <p class="err" id="l-err" role="alert" style="margin:0">${ESC(msg)}</p><button class="btn">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form>
-  ${up?`<p class="muted" style="margin:0">Heslo si zapamätajte. Ak ho zabudnete, správca vám nastaví nové.</p>`:""}</div>`;
+  if(INFO.first)mode="up";const up=mode==="up",V=window.APP_VERSION||"";
+  el.innerHTML=`<div class="lwrap"><div class="hero">${LOGIN_HERO}<div class="cap"><div style="font-size:34px;font-weight:800;line-height:1.1">Meal Prep Assistant</div><div style="font-size:17px;opacity:.92;margin-top:6px">Jedálniček, nákup a zásoby pre celú rodinu</div></div></div>
+  <div class="side"><div class="box"><div><h1 style="margin:0;font-size:30px;color:#14291f">${INFO.first?"Vytvorte prvý účet":up?"Vytvorte si účet":"Vitajte späť"}</h1><p style="margin:6px 0 0;color:#4a5f52">${up?"Pár sekúnd a môžete plánovať.":"Prihláste sa a pokračujte v plánovaní jedál."}</p></div>
+  ${INFO.first?`<p class="info">Prvý účet bude správcom. Ďalší členovia rodiny sa pridajú s rodinným kódom.</p>`:INFO.registration?`<div class="tabs" role="group" aria-label="Prihlásenie"><button class="tab" type="button" data-lt="in" aria-pressed="${!up}">Prihlásiť sa</button><button class="tab" type="button" data-lt="up" aria-pressed="${up}">Nový účet</button></div>`:""}
+  <form id="lf"><label>Meno<input id="l-name" autocomplete="username" maxlength="40" required></label>
+  <label>Heslo${up?" (aspoň 5 znakov)":""}<input id="l-pass" type="password" autocomplete="${up?"new-password":"current-password"}" ${up?'minlength="5"':""} required></label>
+  ${up&&!INFO.first?`<label>Rodinný kód<input id="l-code" autocomplete="off" required></label>`:""}
+  <p class="err" id="l-err" role="alert">${ESC(msg)}</p><button class="go">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form>
+  ${up?`<p style="margin:0;color:#4a5f52;font-size:14px">Heslo si zapamätajte. Ak ho zabudnete, správca vám nastaví nové.</p>`:""}</div>
+  <footer>Meal Prep Assistant <b>${ESC(V)}</b><br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
   el.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{mode=b.dataset.lt;showLogin()});
   const f=el.querySelector("#lf");if(!f)return;el.querySelector("#l-name").focus();
-  f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector(".btn");btn.disabled=true;
+  f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector(".go");btn.disabled=true;
     try{const j=await call(up?"register":"login",{name:f.querySelector("#l-name").value,password:f.querySelector("#l-pass").value,code:f.querySelector("#l-code")?.value||""});
       ME=j.user;el.remove();open()}
     catch(err){btn.disabled=false;el.querySelector("#l-err").textContent=err.message||"Nepodarilo sa."}}}

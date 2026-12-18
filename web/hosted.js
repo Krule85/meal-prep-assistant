@@ -43,23 +43,33 @@ window.claude={use:async n=>{await gate;return n==="db"?db:n==="user"?user:n==="
 
 /* sign-in screen */
 const st=document.createElement("style");
-st.textContent=`#login{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 40px) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
-#login .box{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:16px}#login form{display:flex;flex-direction:column;gap:12px}#login .lbl input{width:100%}#login .err:empty{display:none}`;
+st.textContent=`#login{position:fixed;inset:0;z-index:40;background:#eef3ea;color:#14291f;color-scheme:light;overflow:auto;font:16px system-ui,sans-serif}
+#login :focus-visible{outline:3px solid #1d6847;outline-offset:2px}#login input:focus{border-color:#1d6847}
+#login .lwrap{display:flex;flex-wrap:wrap;min-height:100%}#login .hero{position:relative;flex:1 1 420px;min-height:340px;overflow:hidden;color:#fff;display:flex;align-items:flex-end}
+#login .cap{position:relative;padding:60px 32px 26px;background:linear-gradient(0deg,#0b3524f0 45%,#0b352400);width:100%;box-sizing:border-box}
+#login .side{flex:1 1 420px;display:flex;flex-direction:column;justify-content:space-between;padding:28px 24px;box-sizing:border-box;min-height:420px}
+#login .box{max-width:400px;width:100%;margin:auto;display:flex;flex-direction:column;gap:16px}#login form{display:flex;flex-direction:column;gap:14px}
+#login label{font-weight:600}#login input{width:100%;box-sizing:border-box;padding:13px 14px;margin-top:6px;font:inherit;background:#fff;color:#14291f;border:2px solid #b9c9b9;border-radius:12px}
+#login .tabs{display:flex;gap:10px}#login .tab{flex:1;padding:12px;border-radius:12px;border:2px solid #1d6847;cursor:pointer;font:inherit;font-weight:700;background:#fff;color:#1d6847}#login .tab[aria-pressed=true]{background:#1d6847;color:#fff}
+#login .go{padding:14px;border-radius:12px;border:0;background:#1d6847;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}#login .go:disabled{opacity:.6}
+#login .err{color:#b3261e;margin:0;min-height:1.2em;font-weight:600}#login .err:empty{display:block}#login .info{background:#fff;border:1px solid #d3e0d3;border-radius:12px;padding:12px 14px;margin:0}
+#login footer{margin-top:28px;text-align:center;font-size:13px;color:#5a6f62;line-height:1.6}#login footer a{color:#1d6847}`;
 document.head.appendChild(st);
 let mode="in";
 function showLogin(msg=""){let el=document.getElementById("login");if(!el){el=document.createElement("div");el.id="login";document.body.appendChild(el)}
-  if(INFO.first)mode="up";const up=mode==="up";
-  const LG=typeof logoMark==="function",LS_=typeof tools==="function"?tools():"";
-  el.innerHTML=`<div class="box">${LS_?`<div style="display:flex;justify-content:flex-end">${LS_}</div>`:""}<div>${LG?`<div class="lockup big">${logoMark(56)}${typeof WM==="string"?WM:"<h1 style=\"margin:0\">Meal Prep Assistant</h1>"}</div>`:"<h1>Stravovanie</h1>"}<p class="muted" style="margin:6px 0 0">Jedálniček a nákup pre rodinu</p></div>
-  ${INFO.first?`<p class="card pad" style="margin:0">Vytvorte prvý účet. Bude správcom a ďalší členovia rodiny sa pridajú s rodinným kódom z config.php.</p>`:INFO.registration?`<div class="seg" role="group" aria-label="Prihlásenie"><button class="chip" type="button" data-lt="in" aria-pressed="${!up}">Prihlásiť sa</button><button class="chip" type="button" data-lt="up" aria-pressed="${up}">Nový účet</button></div>`:""}
-  <form id="lf" class="card pad"><label class="lbl">Meno<input id="l-name" autocomplete="username" maxlength="40" required></label>
-  <label class="lbl">Heslo${up?" (aspoň 5 znakov)":""}<input id="l-pass" type="password" autocomplete="${up?"new-password":"current-password"}" ${up?'minlength="5"':""} required></label>
-  ${up&&!INFO.first?`<label class="lbl">Rodinný kód<input id="l-code" autocomplete="off" required></label>`:""}
-  <p class="err" id="l-err" role="alert" style="margin:0">${ESC(msg)}</p><button class="btn">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form>
-  ${up?`<p class="muted" style="margin:0">Heslo si zapamätajte. Ak ho zabudnete, správca vám nastaví nové.</p>`:""}</div>`;
+  if(INFO.first)mode="up";const up=mode==="up",V=window.APP_VERSION||"";
+  el.innerHTML=`<div class="lwrap"><div class="hero">${LOGIN_HERO}<div class="cap"><div style="font-size:34px;font-weight:800;line-height:1.1">Meal Prep Assistant</div><div style="font-size:17px;opacity:.92;margin-top:6px">Jedálniček, nákup a zásoby pre celú rodinu</div></div></div>
+  <div class="side"><div class="box"><div><h1 style="margin:0;font-size:30px;color:#14291f">${INFO.first?"Vytvorte prvý účet":up?"Vytvorte si účet":"Vitajte späť"}</h1><p style="margin:6px 0 0;color:#4a5f52">${up?"Pár sekúnd a môžete plánovať.":"Prihláste sa a pokračujte v plánovaní jedál."}</p></div>
+  ${INFO.first?`<p class="info">Prvý účet bude správcom. Ďalší členovia rodiny sa pridajú s rodinným kódom.</p>`:INFO.registration?`<div class="tabs" role="group" aria-label="Prihlásenie"><button class="tab" type="button" data-lt="in" aria-pressed="${!up}">Prihlásiť sa</button><button class="tab" type="button" data-lt="up" aria-pressed="${up}">Nový účet</button></div>`:""}
+  <form id="lf"><label>Meno<input id="l-name" autocomplete="username" maxlength="40" required></label>
+  <label>Heslo${up?" (aspoň 5 znakov)":""}<input id="l-pass" type="password" autocomplete="${up?"new-password":"current-password"}" ${up?'minlength="5"':""} required></label>
+  ${up&&!INFO.first?`<label>Rodinný kód<input id="l-code" autocomplete="off" required></label>`:""}
+  <p class="err" id="l-err" role="alert">${ESC(msg)}</p><button class="go">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form>
+  ${up?`<p style="margin:0;color:#4a5f52;font-size:14px">Heslo si zapamätajte. Ak ho zabudnete, správca vám nastaví nové.</p>`:""}</div>
+  <footer>Meal Prep Assistant <b>${ESC(V)}</b><br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
   el.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{mode=b.dataset.lt;showLogin()});
   const f=el.querySelector("#lf");if(!f)return;el.querySelector("#l-name").focus();
-  f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector(".btn");btn.disabled=true;
+  f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector(".go");btn.disabled=true;
     try{const j=await call(up?"register":"login",{name:f.querySelector("#l-name").value,password:f.querySelector("#l-pass").value,code:f.querySelector("#l-code")?.value||""});
       ME=j.user;el.remove();open()}
     catch(err){btn.disabled=false;el.querySelector("#l-err").textContent=err.message||"Nepodarilo sa."}}}
