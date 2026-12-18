@@ -358,6 +358,15 @@ varíte raz týždenne|you cook once a week|주 1회 요리
 z mrazničky|from the freezer|냉동실에서
 V tento deň nakúpite a uvaríte obedy a večere na|On this day you shop and cook lunches and dinners for|이 날 장을 보고 점심과 저녁을 요리합니다 ·
 Kórejské jedlá|Korean dishes|한국 요리
+Morské plody|Seafood|해산물
+Na dva dni|For two days|이틀치
+Večera vystačí aj na zajtrajší obed|Dinner also covers tomorrow's lunch|저녁이 내일 점심까지 됩니다
+Dvakrát týždenne|Twice a week|주 2회
+Uvaríte na 3 až 4 dni, potom znova|Cook for 3 to 4 days, then again|3~4일치를 요리하고 다시 요리
+Obedy vopred, večere čerstvé|Lunches ahead, fresh dinners|점심은 미리, 저녁은 신선하게
+Raz týždenne uvaríte obedy do krabičiek, večere varíte denne|Cook lunches into boxes once a week, cook dinners daily|점심은 주 1회 도시락으로, 저녁은 매일 요리
+Nakupujete v dňoch varenia, preto sa na frekvenciu nákupu nepýtame.|You shop on cooking days, so we don't ask how often.|요리하는 날 장을 보므로 빈도는 묻지 않습니다.
+varíte dvakrát týždenne|you cook twice a week|주 2회 요리
 Zoznam zmien|Change log|변경 내역
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간

@@ -137,6 +137,7 @@ ol.steps{padding-left:22px;margin:0}ol.steps li{margin-bottom:8px}
 .fields input,.lbl input,.lbl select{width:100%}
 .fields label,.lbl{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .err{color:var(--bad);font-weight:600}
+input[type=range]{accent-color:var(--acc)}
 .hero-list{display:grid;gap:12px;margin:22px 0}
 .hero-list div{display:flex;gap:14px;align-items:flex-start}
 .hero-list .badge{width:44px;height:44px;font-size:20px}
@@ -1377,6 +1378,15 @@ varíte raz týždenne|you cook once a week|주 1회 요리
 z mrazničky|from the freezer|냉동실에서
 V tento deň nakúpite a uvaríte obedy a večere na|On this day you shop and cook lunches and dinners for|이 날 장을 보고 점심과 저녁을 요리합니다 ·
 Kórejské jedlá|Korean dishes|한국 요리
+Morské plody|Seafood|해산물
+Na dva dni|For two days|이틀치
+Večera vystačí aj na zajtrajší obed|Dinner also covers tomorrow's lunch|저녁이 내일 점심까지 됩니다
+Dvakrát týždenne|Twice a week|주 2회
+Uvaríte na 3 až 4 dni, potom znova|Cook for 3 to 4 days, then again|3~4일치를 요리하고 다시 요리
+Obedy vopred, večere čerstvé|Lunches ahead, fresh dinners|점심은 미리, 저녁은 신선하게
+Raz týždenne uvaríte obedy do krabičiek, večere varíte denne|Cook lunches into boxes once a week, cook dinners daily|점심은 주 1회 도시락으로, 저녁은 매일 요리
+Nakupujete v dňoch varenia, preto sa na frekvenciu nákupu nepýtame.|You shop on cooking days, so we don't ask how often.|요리하는 날 장을 보므로 빈도는 묻지 않습니다.
+varíte dvakrát týždenne|you cook twice a week|주 2회 요리
 Zoznam zmien|Change log|변경 내역
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
@@ -2386,11 +2396,13 @@ const DIETS={all:["Jem všetko","Mäso, ryby aj bezmäsité jedlá"],flex:["Flex
 const GOALS={lose:["Schudnúť","Mierny deficit, viac bielkovín"],keep:["Udržať váhu","Vyvážená strava"],muscle:["Nabrať svaly","Mierny prebytok, veľa bielkovín"],gain:["Pribrať","Viac energie"]};
 const ACTS=[[1.2,"Takmer bez pohybu","sedavá práca"],[1.375,"Ľahký pohyb","1–3× týždenne"],[1.55,"Stredný pohyb","3–5× týždenne"],[1.725,"Veľa pohybu","6–7× týždenne"],[1.9,"Náročná práca alebo šport","denne"]];
 const CUIS={sk:"Slovenská",it:"Talianska",med:"Stredomorská",asia:"Ázijská",mex:"Mexická",intl:"Medzinárodná"};
-const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby a morské plody",[],["fish","sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
+const DISLIKE={huby:["Huby",["sam"]],bravcove:["Bravčové",[],["pork"]],hovadzie:["Hovädzie",[],["beef"]],hydina:["Hydina",[],["poultry"]],ryby:["Ryby",[],["fish"]],morske:["Morské plody",[],["sea"]],strukoviny:["Strukoviny",["sos","cic","faz","hrl"]],kapusta:["Kapusta",["kap","kys"]],tofu:["Tofu",["tof"]],kokos:["Kokos",["kok"]],cuketa:["Cuketa",["cuk"]],brokolica:["Brokolica",["bro"]],bryndza:["Bryndza",["bry"]]};
 const ICO_CAL='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg>',ICO_CLK='<svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
-const APP_VERSION="v0.2.1-pre-alpha",APP_CODENAME="Kaleráb";window.APP_VERSION=APP_VERSION;
+const APP_VERSION="v0.2.3-pre-alpha",APP_CODENAME="Fenikel";window.APP_VERSION=APP_VERSION;
 /* change log, newest first; each version gets a vegetable code name */
 const CHANGELOG=[
+["0.2.3","Fenikel","2026-12-18",["Nové tapety Žaby a Potkany: nakreslené zvieratká (žaby s leknami, potkany so syrom) namiesto prekrývajúcich sa kruhov"]],
+["0.2.2","Paprika","2026-12-18",["Viac možností varenia: každý deň, na dva dni, dvakrát týždenne, raz týždenne alebo len obedy vopred","V sprievodcovi sa pri meal prepe už nepýta na častosť nákupu","Ryby a morské plody sú v preferenciách samostatne (kto je ryby, no nie krevety)","Posuvník rozpočtu má farbu témy"]],
 ["0.2.1","Kaleráb","2026-12-18",["Zoznam zmien (changelog) pod účtom správcu","Verzia aplikácie sa zobrazuje aj v prihlásení a v Nastaveniach"]],
 ["0.2.0","Cuketa","2026-12-18",["Nová sekcia Kórejské jedlá s 20 receptami (bibimbap, bulgogi, kimchi jjigae, japchae a ďalšie)","Nové suroviny: gochujang, gochugaru, kimchi, sezamový olej, ryžové koláčiky, sklenené rezance, nori","Režim „meal prep raz týždenne“: varenie a nákup v jeden deň, krabičky do chladničky a mrazničky","Panel „Akcie a ceny“ v nákupe s dátumom posledného overenia","Všetky doterajšie recepty majú štítok Testovacie"]],
 ["0.1.1","Petržlen","2026-12-18",["Admin pohľad „Správa“: všetky účty a profily, zmena roly, reset hesla, zmazanie, otvorenie ako používateľ","Sekcie receptov: Testovacie, Kulturistické, Na chudnutie, Moje recepty"]],
@@ -2519,12 +2531,12 @@ function priceOf(id,date,stores){
     if(kg<best.eurKg)best={eurKg:kg,pack:pk,packPrice:pp,deal:o}}
   return best}
 /* meal prep: one cook+shop day per week; periods start on the chosen cook day */
-function batchPeriods(dates,cd){const out=[];let cur=null;
+function batchPeriods(dates,cd,ev){const out=[];let cur=null;
   dates.forEach(d=>{const k=addD(d,-((dow(d)-cd+7)%7));if(!cur||cur.k!==k){cur={k,from:d,to:d,dates:[]};out.push(cur)}cur.dates.push(d);cur.to=d});
   if(out.length>1&&out[0].dates.length<3){const f=out.shift();out[0].dates.unshift(...f.dates);out[0].from=f.from}
   if(out.length>1&&out[out.length-1].dates.length<3){const l=out.pop(),p=out[out.length-1];p.dates.push(...l.dates);p.to=l.to}
-  return out.map(({from,to,dates})=>({from,to,dates}))}
-const perOf=(dates,pf)=>pf.cookMode==="batch"?batchPeriods(dates,+pf.cookDay||0):periodsOf(dates,pf.shopEvery);
+  const o=out.map(({from,to,dates})=>({from,to,dates}));return ev&&ev<7?o.flatMap(p=>periodsOf(p.dates,3.5)):o}
+const perOf=(dates,pf)=>pf.cookMode==="batch"?batchPeriods(dates,+pf.cookDay||0,+pf.batchEvery||7):periodsOf(dates,pf.shopEvery);
 const mainIng=r=>r.ings.reduce((a,b)=>b[1]>a[1]?b:a)[0];
 function chooseBatch(pf,per,sh,T,pool,R){
   const K=Math.max(2,Math.min(8,+pf.batchDishes||4)),rem={},last={},bx={};
@@ -2532,7 +2544,7 @@ function chooseBatch(pf,per,sh,T,pool,R){
   const mu=(r,srv)=>T.reduce((t,x)=>t+(fac(x,"l",r,sh)+fac(x,"d",r,sh))/2,0)*srv;
   per.forEach((p,pi)=>{
     if(pi>0)for(const id in rem)if(ING[id].shelf==="f")rem[id]=0;
-    const n=p.dates.length,k=Math.min(K,2*n),srv=2*n/k,ch=[];
+    const BS=pf.batchSlots==="l"?["l"]:["l","d"],n=p.dates.length,k=Math.min(K,BS.length*n),srv=BS.length*n/k,ch=[];
     for(let j=0;j<k;j++){let best=null,bs=Infinity;
       for(const pass of[0,1]){for(const r of pool.m){
         if(ch.includes(r))continue;const gap=last[r.id]===undefined?99:(pi-last[r.id])*7;if(!pass&&gap<14)continue;
@@ -2543,7 +2555,7 @@ function chooseBatch(pf,per,sh,T,pool,R){
       if(!best)break;ch.push(best);last[best.id]=pi;
       const mult=mu(best,srv);for(const[id,g]of best.ings){const need=g*mult,pr=priceOf(id,p.from,pf.stores),have=rem[id]||0;rem[id]=have+(need>have?Math.ceil((need-have)/pr.pack-1e-9)*pr.pack:0)-need}}
     if(!ch.length)return;let idx=0;
-    p.dates.forEach(d=>{bx[d]={};for(const s of["l","d"]){bx[d][s]=ch[idx%ch.length];idx++}})});
+    p.dates.forEach(d=>{bx[d]={};for(const s of BS){bx[d][s]=ch[idx%ch.length];idx++}})});
   return bx}
 function periodsOf(dates,every){const sizes=every<7?[4,3]:[7],out=[];let i=0,k=0;while(i<dates.length){const ds=dates.slice(i,i+sizes[k%sizes.length]);const last=out[out.length-1];if(last&&ds.length<3){last.dates.push(...ds);last.to=ds[ds.length-1]}else out.push({from:ds[0],to:ds[ds.length-1],dates:ds});i+=ds.length;k++}return out}
 
@@ -2563,7 +2575,7 @@ function generate(pf,dates,seed){
     if(pOf[date]!==cur){if(cur>=0)for(const id in rem)if(ING[id].shelf==="f")rem[id]=0;cur=pOf[date]}
     const from=per[cur].from,e={},prev=days[dates[i-1]];
     for(const slot of SLOTS){if(!(slot in sh))continue;
-      if(bx&&(slot==="l"||slot==="d")){const r=bx[date]&&bx[date][slot];if(r){const mult=T.reduce((t,p)=>t+fac(p,slot,r,sh),0);for(const[id,g]of r.ings){const need=g*mult,pi=priceOf(id,from,pf.stores),have=rem[id]||0;rem[id]=have+(need>have?Math.ceil((need-have)/pi.pack-1e-9)*pi.pack:0)-need}last[r.id]=i;e[slot]=r.id}continue}
+      if(bx&&(slot==="l"||slot==="d")){const r=bx[date]&&bx[date][slot];if(r){const mult=T.reduce((t,p)=>t+fac(p,slot,r,sh),0);for(const[id,g]of r.ings){const need=g*mult,pi=priceOf(id,from,pf.stores),have=rem[id]||0;rem[id]=have+(need>have?Math.ceil((need-have)/pi.pack-1e-9)*pi.pack:0)-need}last[r.id]=i;e[slot]=r.id;continue}}
       if(slot==="l"&&pf.leftovers&&prev&&prev.d){e.l=prev.d;e.lo=true;continue}
       const two=slot==="d"&&pf.leftovers&&i<dates.length-1&&!bx,list=pool[MEALOF[slot]];
       let best=null,bs=Infinity;
@@ -2734,10 +2746,10 @@ function rtags(r){const t=FIT.has(r.id)?["Fitness"]:[];if(r.custom)t.unshift("Vl
 function prepCards(pf,plan,dates,wk,T,sh){
   if(pf.cookMode!=="batch")return"";let h="";
   for(const p of perOf(dates,pf).filter(p=>p.dates.some(d=>wk.includes(d)))){const m={};
-    p.dates.forEach(d=>{for(const s of["l","d"]){const id=plan.days[d]&&plan.days[d][s];if(!id||!RX[id])continue;const o=Math.round((D(d)-D(p.from))/864e5),x=m[id]||(m[id]={r:RX[id],fr:0,fz:0});if(o>=4)x.fz+=T.length;else x.fr+=T.length}});
+    p.dates.forEach(d=>{for(const s of pf.batchSlots==="l"?["l"]:["l","d"]){const id=plan.days[d]&&plan.days[d][s];if(!id||!RX[id])continue;const o=Math.round((D(d)-D(p.from))/864e5),x=m[id]||(m[id]={r:RX[id],fr:0,fz:0});if(o>=4)x.fz+=T.length;else x.fr+=T.length}});
     const L=Object.values(m);if(!L.length)continue;const mins=L.reduce((t,x)=>t+(+x.r.time||0),0);
     h+=`<section class="card pad stack" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h3>Deň varenia: ${DN[dow(p.from)]} ${dm(p.from)}</h3><span class="tag">${L.length} jedál · asi ${mins} min</span></div>
-    <p class="muted" style="margin:0">V tento deň nakúpite a uvaríte obedy a večere na ${p.dates.length} dní. Rozdeľte do krabičiek: čo sa nezje do 3 dní, patrí do mrazničky.</p>
+    <p class="muted" style="margin:0">V tento deň nakúpite a uvaríte ${pf.batchSlots==="l"?"obedy":"obedy a večere"} na ${p.dates.length} dní. Rozdeľte do krabičiek: čo sa nezje do 3 dní, patrí do mrazničky.</p>
     <div>${L.map(x=>`<div class="ing"><span><b>${x.r.name}</b><small>${x.fr?x.fr+" porcií do chladničky":""}${x.fr&&x.fz?" · ":""}${x.fz?x.fz+" porcií do mrazničky":""}</small></span><span class="num">${x.fr+x.fz} ×</span></div>`).join("")}</div></section>`}
   return h}
 function viewPlan(sim){
@@ -2750,7 +2762,7 @@ function viewPlan(sim){
   const P=Math.min(UI.person,T.length-1),t=T[P],bz=pf.cookMode==="batch"?perOf(dates,pf):null,offs=d=>{const p=bz&&bz.find(x=>x.dates.includes(d));return p?Math.round((D(d)-D(p.from))/864e5):0};
   let h=`<div class="stats"><div class="stat"><small>Obdobie</small><b>${dm(dates[0])}–${dm(dates[dates.length-1])}</b><small>${days} dní · ${ppl} ${ppl===1?"osoba":ppl<5?"osoby":"osôb"}</small></div>
   <div class="stat ${over?"warn":""}"><small>Zostáva nakúpiť</small><b>${eur(sim.total)}</b><small>rozpočet na ${rd} dní ${eur(budget)}</small></div>
-  <div class="stat"><small>Na osobu a deň</small><b>${eur(sim.total/rd/ppl)}</b><small>${pf.cookMode==="batch"?"varíte raz týždenne":pf.leftovers?"varíte raz denne":"varíte dvakrát denne"}</small></div>
+  <div class="stat"><small>Na osobu a deň</small><b>${eur(sim.total/rd/ppl)}</b><small>${pf.cookMode==="batch"?(+pf.batchEvery<7?"varíte dvakrát týždenne":"varíte raz týždenne"):pf.leftovers?"varíte raz denne":"varíte dvakrát denne"}</small></div>
   <div class="stat"><small>Nevyužité čerstvé suroviny</small><b>${eur(sim.waste)}</b><small>zvyšky z balení, mäso sa dá zamraziť</small></div></div>`;
   if(over)h+=`<p class="card pad" style="margin-top:12px">Plán je o ${eur(sim.total-budget)} nad rozpočtom. Vytvorte nový jedálniček alebo v preferenciách povoľte viac obchodov či kuchýň.</p>`;
   h+=`<div class="row" style="justify-content:space-between;margin:20px 0 10px"><div class="seg" role="group" aria-label="Týždeň">${weeks.map((w,i)=>`<button class="chip" data-week="${i}" aria-pressed="${i===UI.week}">${dm(w.d[0])}–${dm(w.d[w.d.length-1])}</button>`).join("")}</div>
@@ -2760,7 +2772,7 @@ function viewPlan(sim){
   for(const d of weeks[UI.week].d){const e=plan.days[d],n=dayNutrition(e,T,sim.sh)[P],nx=plan.days[addD(d,1)];
     h+=`<article class="card day ${d===today()?"today":""}"><div class="date">${DA[dow(d)]}<b>${+d.slice(8)}</b><small style="color:inherit">${MN[+d.slice(5,7)-1].slice(0,3)}</small></div><div class="meals">`;
     for(const s of SLOTS){if(!(s in sim.sh))continue;const r=RX[e[s]];
-      h+=r?`<button class="meal" data-open="${r.id}" data-date="${d}" data-slot="${s}"><span class="thumb">${dishPic(r)}</span><span class="mn"><span class="sl">${SLN[s]}${S.eaten[d+"_"+s]?' · <span class="ate">✓ zjedené</span>':""}</span>${r.name}${s==="l"&&e.lo?` <span class="tag">zo včera</span>`:""}${bz&&(s==="l"||s==="d")&&offs(d)>=4?` <span class="tag w">z mrazničky</span>`:""}${s==="d"&&nx&&nx.lo&&nx.l===r.id?` <span class="tag w">aj na zajtra</span>`:""}</span><span class="kc num">${fmt(r.kcal*fac(t,s,r,sim.sh))} kcal</span></button>`
+      h+=r?`<button class="meal" data-open="${r.id}" data-date="${d}" data-slot="${s}"><span class="thumb">${dishPic(r)}</span><span class="mn"><span class="sl">${SLN[s]}${S.eaten[d+"_"+s]?' · <span class="ate">✓ zjedené</span>':""}</span>${r.name}${s==="l"&&e.lo?` <span class="tag">zo včera</span>`:""}${bz&&(s==="l"||(s==="d"&&pf.batchSlots!=="l"))&&offs(d)>=4?` <span class="tag w">z mrazničky</span>`:""}${s==="d"&&nx&&nx.lo&&nx.l===r.id?` <span class="tag w">aj na zajtra</span>`:""}</span><span class="kc num">${fmt(r.kcal*fac(t,s,r,sim.sh))} kcal</span></button>`
         :`<div class="meal"><span class="sl">${SLN[s]}</span><span class="mn muted">Žiadny recept nevyhovuje filtrom</span></div>`}
     h+=`<div class="bars">${bar("kcal",n.kcal,t.kcal,"var(--acc)")}${bar("B g",n.p,t.p,"var(--pro)")}${bar("S g",n.c,t.c,"var(--carb)")}${bar("T g",n.f,t.f,"var(--fat)")}</div></div></article>`}
   v.innerHTML=h+`</div>`}
@@ -3124,7 +3136,7 @@ const W={step:0,d:null,err:""};
 const STEPS=["vitaj","ludia","ciel","strava","alergie","chute","nakup","suhrn"];
 const blankPerson=n=>({name:"Osoba "+n,sex:"z",age:"",h:"",w:"",act:1.375,goal:"keep"});
 function openWiz(mode="edit"){const pf=mode==="edit"?S.state.profile:null,n=Object.keys(PR.list).length;W.mode=mode;W.d=pf?structuredClone(pf):{people:[blankPerson(1)],diet:"all",highprot:false,lowcarb:false,allergens:[],dislikes:[],cuisines:[],spicy:true,maxTime:45,breakfast:true,snack:true,olovrant:true,leftovers:true,budget:150,stores:STORES.slice(),maxStores:2,shopEvery:7,month:"this"};
-  if(!W.d.month)W.d.month="this";if(!W.d.cookMode)W.d.cookMode="daily";if(typeof W.d.batchDishes!=="number")W.d.batchDishes=4;if(typeof W.d.cookDay!=="number")W.d.cookDay=0;if(typeof W.d.fitness!=="boolean")W.d.fitness=false;if(typeof W.d.olovrant!=="boolean")W.d.olovrant=olov(W.d);W.name=mode==="edit"&&PR.active?PR.list[PR.active]?.name||"Môj profil":n?"Profil "+(n+1):"Môj profil";W.step=mode==="new"&&!n?0:1;W.err="";$("wiz").hidden=false;renderWiz()}
+  if(!W.d.month)W.d.month="this";if(!W.d.cookMode)W.d.cookMode="daily";if(!W.d.cookStyle)W.d.cookStyle=W.d.cookMode==="batch"?"batch1":W.d.leftovers?"two":"daily";if(!W.d.batchEvery)W.d.batchEvery=7;if(!W.d.batchSlots)W.d.batchSlots="ld";if(typeof W.d.batchDishes!=="number")W.d.batchDishes=4;if(typeof W.d.cookDay!=="number")W.d.cookDay=0;if(typeof W.d.fitness!=="boolean")W.d.fitness=false;if(typeof W.d.olovrant!=="boolean")W.d.olovrant=olov(W.d);W.name=mode==="edit"&&PR.active?PR.list[PR.active]?.name||"Môj profil":n?"Profil "+(n+1):"Môj profil";W.step=mode==="new"&&!n?0:1;W.err="";$("wiz").hidden=false;renderWiz()}
 function personOk(p){return p.name.trim()&&+p.age>=14&&+p.age<=100&&+p.h>=120&&+p.h<=220&&+p.w>=35&&+p.w<=250}
 function renderWiz(){
   const d=W.d,st=STEPS[W.step],ch=(g,v,l,on)=>`<button type="button" class="chip" data-w="${g}" data-v="${v}" aria-pressed="${!!on}">${l}</button>`,
@@ -3144,13 +3156,13 @@ function renderWiz(){
   if(st==="chute"){title="Chute a varenie";h=`<h3 style="margin:6px 0 10px">Obľúbené kuchyne</h3><p class="muted" style="margin-top:0">Nevyberiete nič? Budeme striedať všetky.</p><div class="chips">${Object.entries(CUIS).map(([k,l])=>ch("cuisines",k,l,d.cuisines.includes(k))).join("")}</div>
     <h3 style="margin:22px 0 10px">Pikantné jedlá</h3><div class="chips">${ch("spicy","1","Áno, kľudne",d.spicy)}${ch("spicy","0","Radšej nie",!d.spicy)}</div>
     <h3 style="margin:22px 0 10px">Koľko času na varenie</h3><div class="chips">${[[20,"Do 20 min"],[30,"Do 30 min"],[45,"Do 45 min"],[999,"Nezáleží"]].map(([v,l])=>ch("maxTime",v,l,d.maxTime===v)).join("")}</div>
-    <h3 style="margin:22px 0 10px">Jedlá počas dňa</h3><div class="tiles">${tile("breakfast","t","Raňajky","Plánovať aj raňajky",d.breakfast)}${tile("snack","t","Desiata","Malé jedlo dopoludnia",d.snack)}${tile("olovrant","t","Olovrant","Malé jedlo popoludní",d.olovrant)}${d.cookMode==="batch"?"":tile("leftovers","t","Variť na dva dni","Večera vystačí aj na zajtrajší obed",d.leftovers)}</div>
-    <h3 style="margin:22px 0 10px">Ako často varíte</h3><div class="tiles">${tile("cookMode","daily","Každý deň","Čerstvé jedlo, varíte denne",d.cookMode!=="batch")}${tile("cookMode","batch","Raz týždenne (meal prep)","Uvaríte naraz na celý týždeň a rozdelíte do krabičiek",d.cookMode==="batch")}</div>
+    <h3 style="margin:22px 0 10px">Jedlá počas dňa</h3><div class="tiles">${tile("breakfast","t","Raňajky","Plánovať aj raňajky",d.breakfast)}${tile("snack","t","Desiata","Malé jedlo dopoludnia",d.snack)}${tile("olovrant","t","Olovrant","Malé jedlo popoludní",d.olovrant)}</div>
+    <h3 style="margin:22px 0 10px">Ako často varíte</h3><div class="tiles">${tile("cookStyle","daily","Každý deň","Čerstvé jedlo, varíte denne",d.cookStyle==="daily")}${tile("cookStyle","two","Na dva dni","Večera vystačí aj na zajtrajší obed",d.cookStyle==="two")}${tile("cookStyle","batch2","Dvakrát týždenne","Uvaríte na 3 až 4 dni, potom znova",d.cookStyle==="batch2")}${tile("cookStyle","batch1","Raz týždenne (meal prep)","Uvaríte naraz na celý týždeň a rozdelíte do krabičiek",d.cookStyle==="batch1")}${tile("cookStyle","lunch","Obedy vopred, večere čerstvé","Raz týždenne uvaríte obedy do krabičiek, večere varíte denne",d.cookStyle==="lunch")}</div>
     ${d.cookMode==="batch"?`<h3 style="margin:22px 0 10px">Koľko rôznych jedál na týždeň</h3><div class="chips">${[3,4,5,6].map(n=>ch("batchDishes",n,String(n),d.batchDishes===n)).join("")}</div><p class="muted">Menej jedál je menej varenia, ale viac opakovania. Obedy a večere sa opakujú počas týždňa.</p><h3 style="margin:22px 0 10px">Ktorý deň varíte a nakupujete</h3><div class="chips">${[[1,"Pondelok"],[2,"Utorok"],[3,"Streda"],[4,"Štvrtok"],[5,"Piatok"],[6,"Sobota"],[0,"Nedeľa"]].map(([v,l])=>ch("cookDay",v,l,d.cookDay===v)).join("")}</div><p class="muted">Pri meal prepe nakupujete raz týždenne, v deň varenia.</p>`:""}`}
   if(st==="nakup"){title="Rozpočet a nákupy";h=`<label class="lbl">Rozpočet na jedlo na osobu a mesiac: <b id="bval" style="color:var(--fg)">${eur(d.budget)}</b><input id="w-budget" data-wi="budget" type="range" min="60" max="400" step="10" value="${d.budget}" style="padding:0"></label>
     <h3 style="margin:22px 0 10px">Kam chodíte nakupovať</h3><div class="chips">${STORES.map(s=>ch("stores",s,s,d.stores.includes(s))).join("")}</div>
     <h3 style="margin:22px 0 10px">Najviac obchodov na jeden nákup</h3><div class="chips">${[1,2,3].map(n=>ch("maxStores",n,n===1?"1 obchod":n+" obchody",d.maxStores===n)).join("")}</div>
-    <h3 style="margin:22px 0 10px">Ako často nakupujete</h3><div class="tiles">${tile("shopEvery","7","Raz týždenne","Menej ciest, viac trvanlivých surovín",d.shopEvery===7)}${tile("shopEvery","3.5","Dvakrát týždenne","Čerstvejšie, menej zvyškov",d.shopEvery<7)}</div>
+    ${d.cookMode==="batch"?`<p class="muted" style="margin-top:22px">Nakupujete v dňoch varenia, preto sa na frekvenciu nákupu nepýtame.</p>`:`<h3 style="margin:22px 0 10px">Ako často nakupujete</h3><div class="tiles">${tile("shopEvery","7","Raz týždenne","Menej ciest, viac trvanlivých surovín",d.shopEvery===7)}${tile("shopEvery","3.5","Dvakrát týždenne","Čerstvejšie, menej zvyškov",d.shopEvery<7)}</div>`}
     <h3 style="margin:22px 0 10px">Na ktorý mesiac</h3><div class="tiles">${tile("month","this",monthName(ym(today())),"Od dnes do konca mesiaca",d.month==="this")}${tile("month","next",monthName(nextMonth(ym(today()))),"Celý mesiac",d.month==="next")}</div>`}
   if(st==="suhrn"){title="Všetko je pripravené";const T=d.people.map(p=>target(p,d));h=`<div class="grid">${T.map((t,i)=>`<div class="card pad"><div class="eyebrow">${GOALS[d.people[i].goal][0]}</div><h3>${esc(t.name)}</h3><p class="num" style="margin:6px 0 0"><b style="font-size:24px;font-family:var(--fd)">${fmt(t.kcal)} kcal</b><br>Bielkoviny ${t.p} g · Sacharidy ${t.c} g · Tuky ${t.f} g</p></div>`).join("")}</div>
     <div class="card pad" style="margin-top:14px"><p style="margin:0">${DIETS[d.diet][0]}${d.allergens.length?", bez: "+d.allergens.map(a=>AL[a].toLowerCase()).join(", "):""}. ${REC.filter(r=>allowed(r,d)).length} receptov vyhovuje vašim filtrom.</p></div>
@@ -3159,6 +3171,7 @@ function renderWiz(){
   $("wiz").innerHTML=`<div class="wrap"><div class="row" style="justify-content:space-between"><span class="eyebrow">${W.step?`Krok ${W.step} z ${n-1}`:"Sprievodca"}</span><span class="row" style="gap:8px">${tools()}${S.state.profile?`<button class="link" data-a="wclose">Zrušiť</button>`:""}</span></div><div class="prog"><i style="width:${W.step/(n-1)*100}%"></i></div>${st==="vitaj"?`<div class="lockup big">${logoMark(72)}${WM}</div>`:""}<h1 style="margin-bottom:14px">${title}</h1>${h}${W.err?`<p class="err" role="alert">${W.err}</p>`:""}</div>
   <div class="wfoot"><div class="row">${W.step?`<button class="ghost" data-a="wback">Späť</button>`:`<button class="ghost" data-a="demo">Vyskúšať s ukážkou</button>`}<button class="btn" data-a="${last?"wdone":"wnext"}">${W.step===0?"Začať":last?(W.mode==="new"?"Uložiť profil":"Uložiť zmeny"):"Ďalej"}</button></div></div>`;
   $("wiz").scrollTop=0}
+function applyCookStyle(d){const s=d.cookStyle;d.cookMode=(s==="batch1"||s==="batch2"||s==="lunch")?"batch":"daily";d.leftovers=s==="two";d.batchEvery=s==="batch2"?3.5:7;d.batchSlots=s==="lunch"?"l":"ld";if(d.cookMode==="batch")d.shopEvery=7}
 function wizNext(){const st=STEPS[W.step],d=W.d;W.err="";
   if(st==="ludia"&&!d.people.every(personOk))W.err="Doplňte meno, vek (14–100 rokov), výšku (120–220 cm) a hmotnosť (35–250 kg) pre každého.";
   if(st==="ludia"&&!W.name.trim())W.err="Zadajte názov profilu.";
@@ -3182,7 +3195,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");
     if(/^(sex|goal)-/.test(g)){const[k,i]=g.split("-");d.people[+i][k]=v}
     else if(Array.isArray(d[g]))d[g]=d[g].includes(v)?d[g].filter(x=>x!==v):[...d[g],v];
     else if(typeof d[g]==="boolean")d[g]=v==="t"?!d[g]:v==="1";
-    else if(typeof d[g]==="number")d[g]=+v;else d[g]=v;renderWiz();return}
+    else if(typeof d[g]==="number")d[g]=+v;else d[g]=v;if(g==="cookStyle")applyCookStyle(d);renderWiz();return}
   if(a==="wnext")return wizNext();if(a==="wback"){W.step--;W.err="";return renderWiz()}if(a==="wdone")return wizDone();
   if(a==="wclose"){$("wiz").hidden=true;W.d=null;return}
   if(a==="addp"){W.d.people.push(blankPerson(W.d.people.length+1));return renderWiz()}
@@ -3304,10 +3317,15 @@ const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
 const ACCENTS={green:["Zelená","#1d6847"],blue:["Modrá","#1f5fbf"],violet:["Fialová","#6a3fb5"],rose:["Ružová","#b8325f"],orange:["Oranžová","#b4541a"],teal:["Tyrkysová","#0f7470"],slate:["Sivá","#3d4a5c"],sb:["S&B","linear-gradient(135deg,#000 50%,#ff6600 50%)"],frog:["Žaby","linear-gradient(135deg,#2f7d1e 50%,#8fd45f 50%)"],rat:["Potkany","linear-gradient(135deg,#8c5a6a 50%,#e8a5b5 50%)"]};
 /* wallpapers: a tiled SVG of frogs or rats behind the whole page */
-const FROG=(x,y,r,k)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><ellipse cx="0" cy="6" rx="22" ry="17"/><circle cx="-13" cy="-9" r="9"/><circle cx="13" cy="-9" r="9"/></g><g transform="translate(${x} ${y}) rotate(${r}) scale(${k})" fill="#fff"><circle cx="-13" cy="-9" r="5.2"/><circle cx="13" cy="-9" r="5.2"/><path d="M-12 11q12 9 24 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(${x} ${y}) rotate(${r}) scale(${k})" fill="#000"><circle cx="-13" cy="-9" r="2.6"/><circle cx="13" cy="-9" r="2.6"/></g>`;
-const RAT=(x,y,r,k)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><circle cx="-17" cy="-14" r="10"/><circle cx="17" cy="-14" r="10"/><ellipse cx="0" cy="2" rx="19" ry="21"/></g><g transform="translate(${x} ${y}) rotate(${r}) scale(${k})" fill="#fff"><circle cx="-17" cy="-14" r="5.5"/><circle cx="17" cy="-14" r="5.5"/><circle cx="-8" cy="-3" r="2.8"/><circle cx="8" cy="-3" r="2.8"/><circle cx="0" cy="13" r="3.6"/><path d="M-6 16l-20 3M-6 19l-19 8M6 16l20 3M6 19l19 8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g>`;
-function wallpaper(k,d){if(k!=="frog"&&k!=="rat")return"none";const f=k==="frog"?FROG:RAT,c=k==="frog"?(d?"#8fd45f":"#2f7d1e"):(d?"#e8a5b5":"#8c5a6a"),
-  svg=`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220"><g fill="${c}" fill-opacity="${d?.13:.14}">${f(55,50,-14,1)+f(165,95,18,.8)+f(70,170,12,.9)+f(190,200,-20,.6)}</g></svg>`;
+/* wallpapers: every animal is one flattened group (group opacity), so overlapping parts never show through each other */
+const FROG=(x,y,r,k,c,o)=>`<g opacity="${o}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><g fill="${c}"><ellipse cx="-29" cy="24" rx="19" ry="10" transform="rotate(-28 -29 24)"/><ellipse cx="29" cy="24" rx="19" ry="10" transform="rotate(28 29 24)"/><ellipse cx="-40" cy="36" rx="11" ry="4.5"/><ellipse cx="40" cy="36" rx="11" ry="4.5"/><ellipse cx="0" cy="8" rx="30" ry="25"/><ellipse cx="0" cy="-7" rx="29" ry="18"/><circle cx="-17" cy="-24" r="11"/><circle cx="17" cy="-24" r="11"/><rect x="-21" y="26" width="9" height="12" rx="4.5"/><rect x="12" y="26" width="9" height="12" rx="4.5"/></g><ellipse cx="0" cy="20" rx="16" ry="13" fill="#fff" fill-opacity=".55"/><circle cx="-17" cy="-24" r="7" fill="#fff"/><circle cx="17" cy="-24" r="7" fill="#fff"/><ellipse cx="-17" cy="-24" rx="2.6" ry="5" fill="#000"/><ellipse cx="17" cy="-24" rx="2.6" ry="5" fill="#000"/><path d="M-19 -3q19 14 38 0" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/><circle cx="-5" cy="-12" r="1.4" fill="#000"/><circle cx="5" cy="-12" r="1.4" fill="#000"/></g>`;
+const RAT=(x,y,r,k,c,o)=>`<g opacity="${o}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M-30 14C-52 14-60 -4-72 -10" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/><g fill="${c}"><ellipse cx="-4" cy="8" rx="33" ry="19"/><ellipse cx="26" cy="2" rx="17" ry="13"/><path d="M38 -5L58 8L38 14Z"/><circle cx="19" cy="-12" r="9.5"/><ellipse cx="-16" cy="26" rx="8" ry="4.5"/><ellipse cx="14" cy="26" rx="8" ry="4.5"/></g><circle cx="19" cy="-12" r="5.5" fill="#fff" fill-opacity=".7"/><ellipse cx="-4" cy="14" rx="20" ry="8" fill="#fff" fill-opacity=".35"/><circle cx="33" cy="0" r="2.6" fill="#000"/><circle cx="58" cy="8" r="3.2" fill="#000"/><path d="M45 9l16 -5M45 11l17 3M45 7l14 -10" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round"/></g>`;
+const CHEESE=(x,y,r,k,c,o)=>`<g opacity="${o}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M-22 12L22 12L22 -2Q4 -6-22 12Z" fill="${c}"/><circle cx="-6" cy="8" r="2.6" fill="#fff"/><circle cx="9" cy="5" r="2" fill="#fff"/></g>`;
+const LILY=(x,y,r,k,c,o)=>`<g opacity="${o}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M0 0L22 -7A23 23 0 1 1 7 -22Z" fill="${c}"/></g>`;
+function wallpaper(k,d){if(k!=="frog"&&k!=="rat")return"none";const fr=k==="frog",c=fr?(d?"#8fd45f":"#2f7d1e"):(d?"#e8a5b5":"#8c5a6a"),o=fr?(d?.2:.18):(d?.32:.26),x=fr?LILY:CHEESE,A=fr?FROG:RAT,
+  body=fr?A(62,72,-8,.85,c,o)+A(196,60,10,.7,c,o)+A(70,190,8,.7,c,o)+A(190,200,-12,.9,c,o)+x(140,130,20,1,c,o*.7)+x(20,125,0,.8,c,o*.7)+x(130,235,-30,.9,c,o*.7):
+    A(80,50,-4,.62,c,o)+`<g transform="translate(260 0) scale(-1 1)">${A(110,110,6,.6,c,o)}</g>`+A(75,175,4,.6,c,o)+`<g transform="translate(260 0) scale(-1 1)">${A(110,230,-5,.6,c,o)}</g>`+x(190,35,15,.9,c,o*.8)+x(40,120,-20,.8,c,o*.8)+x(210,180,-8,.9,c,o*.8),
+  svg=`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">${body}</svg>`;
   return`url("data:image/svg+xml,${encodeURIComponent(svg)}")`}
 
 let ACC="green";try{ACC=localStorage.getItem("st_accent")||"green"}catch(x){}if(!ACCENTS[ACC])ACC="green";
