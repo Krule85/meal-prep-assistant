@@ -33,8 +33,14 @@ const db={
 setInterval(()=>{if(document.visibilityState==="visible")L.forEach(l=>refresh(l))},45000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")L.forEach(l=>refresh(l))});
 
-const user={id:async()=>ME?.id||null,can:async()=>true,isOwner:async()=>!!ME?.admin,canEdit:async()=>!!ME?.admin,
-  me:async()=>({id:ME?.id||null,name:ME?.name||"",isOwner:!!ME?.admin,canEdit:!!ME?.admin})};
+/* admin can work inside another account: its id replaces his own for the data paths (the server allows it only for admins) */
+const AS=(()=>{try{return sessionStorage.getItem("adm_as")||""}catch(e){return""}})(),eff=()=>(ME?.admin&&AS)||ME?.id||null;
+const user={id:async()=>eff(),can:async()=>true,isOwner:async()=>!!ME?.admin,canEdit:async()=>!!ME?.admin,
+  me:async()=>({id:eff(),name:ME?.name||"",isOwner:!!ME?.admin,canEdit:!!ME?.admin})};
+window.ADMIN={hosted:true,enabled:()=>!!ME?.admin,me:()=>ME?.id,asId:()=>ME?.admin?AS:"",overview:()=>call("adm_overview",{}),
+  setPassword:(u,pw)=>call("reset",{user:u,password:pw}),setAdmin:(u,v)=>call("adm_role",{user:u,admin:v?"1":"0"}),delUser:u=>call("adm_deluser",{user:u}),
+  delProfile:(u,p)=>call("adm_delprofile",{user:u,profile:p}),export:u=>call("adm_export",{user:u}),
+  openAs:u=>{try{sessionStorage.setItem("adm_as",u)}catch(e){}location.reload()},back:()=>{try{sessionStorage.removeItem("adm_as")}catch(e){}location.reload()}};
 function parseJSON(t){try{return JSON.parse(t)}catch(e){}const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)try{return JSON.parse(m[1])}catch(e){}
   const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf("]"),t.lastIndexOf("}"));if(a>=0&&b>a)try{return JSON.parse(t.slice(a,b+1))}catch(e){}}
 const sample=async(input,o={})=>{const prompt=typeof input==="string"?input:input.map(m=>m.content).join("\n\n"),r=await call("ai",{prompt},{signal:o.signal});return{text:r.text||"",truncated:false}};

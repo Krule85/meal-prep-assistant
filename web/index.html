@@ -380,6 +380,7 @@ textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid va
     <section id="v-ingrediencie" hidden></section>
     <section id="v-ciele" hidden></section>
     <section id="v-nastavenia" hidden></section>
+    <section id="v-admin" hidden></section>
   </div>
 </div>
 </div>
@@ -439,8 +440,14 @@ const db={
 setInterval(()=>{if(document.visibilityState==="visible")L.forEach(l=>refresh(l))},45000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")L.forEach(l=>refresh(l))});
 
-const user={id:async()=>ME?.id||null,can:async()=>true,isOwner:async()=>!!ME?.admin,canEdit:async()=>!!ME?.admin,
-  me:async()=>({id:ME?.id||null,name:ME?.name||"",isOwner:!!ME?.admin,canEdit:!!ME?.admin})};
+/* admin can work inside another account: its id replaces his own for the data paths (the server allows it only for admins) */
+const AS=(()=>{try{return sessionStorage.getItem("adm_as")||""}catch(e){return""}})(),eff=()=>(ME?.admin&&AS)||ME?.id||null;
+const user={id:async()=>eff(),can:async()=>true,isOwner:async()=>!!ME?.admin,canEdit:async()=>!!ME?.admin,
+  me:async()=>({id:eff(),name:ME?.name||"",isOwner:!!ME?.admin,canEdit:!!ME?.admin})};
+window.ADMIN={hosted:true,enabled:()=>!!ME?.admin,me:()=>ME?.id,asId:()=>ME?.admin?AS:"",overview:()=>call("adm_overview",{}),
+  setPassword:(u,pw)=>call("reset",{user:u,password:pw}),setAdmin:(u,v)=>call("adm_role",{user:u,admin:v?"1":"0"}),delUser:u=>call("adm_deluser",{user:u}),
+  delProfile:(u,p)=>call("adm_delprofile",{user:u,profile:p}),export:u=>call("adm_export",{user:u}),
+  openAs:u=>{try{sessionStorage.setItem("adm_as",u)}catch(e){}location.reload()},back:()=>{try{sessionStorage.removeItem("adm_as")}catch(e){}location.reload()}};
 function parseJSON(t){try{return JSON.parse(t)}catch(e){}const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)try{return JSON.parse(m[1])}catch(e){}
   const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf("]"),t.lastIndexOf("}"));if(a>=0&&b>a)try{return JSON.parse(t.slice(a,b+1))}catch(e){}}
 const sample=async(input,o={})=>{const prompt=typeof input==="string"?input:input.map(m=>m.content).join("\n\n"),r=await call("ai",{prompt},{signal:o.signal});return{text:r.text||"",truncated:false}};
@@ -1289,6 +1296,28 @@ Stlačte zelené tlačidlo „Vytvoriť účet“.|Press the green "Create accou
 Ešte nemáte účet? Ťuknite hore na „Nový účet“.|No account yet? Tap "New account" at the top.|계정이 없나요? 위의 "새 계정"을 누르세요.
 Už máte účet? Ťuknite hore na „Prihlásiť sa“.|Already have an account? Tap "Sign in" at the top.|이미 계정이 있나요? 위의 "로그인"을 누르세요.
 Zabudli ste heslo? Požiadajte správcu, nastaví vám nové.|Forgot your password? Ask the admin, they will set a new one.|비밀번호를 잊으셨나요? 관리자에게 요청하면 새로 설정해 줍니다.
+Správa|Admin|관리
+Všetky účty a profily|All accounts and profiles|모든 계정과 프로필
+Testovacia ukážka.|Test preview.|테스트 미리보기.
+V artifacte patria všetky profily jednému účtu Claude. Skutočné zobrazenie všetkých používateľov s ich vlastnými profilmi funguje na serveri.|In the artifact all profiles belong to one Claude account. The real view of all users with their own profiles works on the server.|아티팩트에서는 모든 프로필이 하나의 Claude 계정에 속합니다. 사용자별 프로필의 실제 보기는 서버에서 작동합니다.
+Práve pracujete v účte|You are now working in the account of|현재 작업 중인 계정
+Späť na môj účet|Back to my account|내 계정으로 돌아가기
+účtov|accounts|계정
+profilov|profiles|프로필
+Obnoviť|Refresh|새로고침
+správca|admin|관리자
+to ste vy|that's you|나
+Účet vytvorený|Account created|계정 생성일
+Otvoriť ako tento používateľ|Open as this user|이 사용자로 열기
+Stiahnuť údaje|Download data|데이터 내려받기
+Zatiaľ žiadny profil.|No profile yet.|아직 프로필이 없습니다.
+Naozaj zmazať|Really delete|정말 삭제
+Zmazať profil|Delete profile|프로필 삭제
+Nastaviť heslo|Set password|비밀번호 설정
+Odobrať správcu|Remove admin|관리자 해제
+Urobiť správcom|Make admin|관리자로 지정
+Naozaj zmazať účet|Really delete account|계정을 정말 삭제
+Zmazať účet|Delete account|계정 삭제
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
@@ -2505,8 +2534,46 @@ async function deleteProfile(pid){const name=PR.list[pid]?.name||"";
   if(!PR.active)closeSheet();else if(UI.sheet)UI.sheet.del=null;render();toast("Profil „"+name+"“ je zmazaný")}
 const sumOf=d=>d.people.map(p=>p.name).join(", ")+" · "+DIETS[d.diet][0]+(d.fitness?" · fitness":"");
 
+/* ---------- admin: all accounts and profiles (needs window.ADMIN from hosted.js or the demo login) ---------- */
+const admOn=()=>!!window.ADMIN?.enabled?.();
+const ADM={data:null,loading:false,err:"",pw:{},ask:null,msg:""};
+function admLoad(force){if(ADM.loading||(ADM.data&&!force))return;ADM.loading=true;ADM.err="";
+  Promise.resolve(ADMIN.overview()).then(d=>{ADM.data=d}).catch(e=>{ADM.err=e?.message||"Nepodarilo sa načítať."}).finally(()=>{ADM.loading=false;if(UI.view==="admin")render()})}
+const fdate=t=>t?new Date(t).toLocaleDateString(LOC,{day:"numeric",month:"numeric",year:"numeric"}):"";
+const fkb=b=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" kB";
+function viewAdmin(){const v=$("v-admin");if(!admOn()){v.innerHTML="";return}admLoad();
+  const D=ADM.data,me=ADMIN.me?.(),as=ADMIN.asId?.();
+  let h="";
+  if(ADMIN.demo)h+=`<p class="card pad" style="margin:0 0 14px"><b>Testovacia ukážka.</b> <span>V artifacte patria všetky profily jednému účtu Claude. Skutočné zobrazenie všetkých používateľov s ich vlastnými profilmi funguje na serveri.</span></p>`;
+  if(as)h+=`<p class="card pad" style="margin:0 0 14px"><span>Práve pracujete v účte</span> <b>${esc(D?.users.find(u=>u.id===as)?.name||as)}</b>. <button class="ghost" data-adm="back">Späť na môj účet</button></p>`;
+  if(ADM.err)h+=`<p class="card pad err" role="alert">${esc(ADM.err)}</p>`;
+  if(!D){v.innerHTML=h+`<p class="card pad muted">Načítavam…</p>`;return}
+  const np=D.users.reduce((t,u)=>t+u.profiles.length,0);
+  h+=`<div class="card pad row" style="justify-content:space-between;margin-bottom:14px"><div><b class="big num">${D.users.length}</b> <span class="muted">účtov</span> · <b class="big num">${np}</b> <span class="muted">profilov</span></div><button class="ghost" data-adm="reload">Obnoviť</button></div>
+  ${ADM.msg?`<p class="card pad" role="status" style="margin:0 0 14px">${esc(ADM.msg)}</p>`:""}<div class="stack">`;
+  for(const u of D.users){const self=u.id===me,ak=k=>ADM.ask===u.id+"|"+k;
+    h+=`<article class="card pad stack" style="gap:12px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><b style="font-size:19px">${esc(u.name)}</b> ${u.admin?`<span class="tag">správca</span>`:""} ${self?`<span class="tag w">to ste vy</span>`:""}<br><small class="muted"><span>Účet vytvorený</span> ${fdate(u.created)}</small></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${self||ADMIN.demo?"":`<button class="btn" data-adm="as" data-u="${esc(u.id)}">Otvoriť ako tento používateľ</button>`}<button class="ghost" data-adm="export" data-u="${esc(u.id)}">Stiahnuť údaje</button></div></div>
+    <div class="stack" style="gap:6px"><label>Profily</label>${u.profiles.length?u.profiles.map(p=>`<div class="ing"><span><b>${esc(p.name||"Profil")}</b><small>${esc(p.sum||"")}${p.created?" · "+fdate(p.created):""}${p.bytes?" · "+fkb(p.bytes):""}</small></span>${ak("p"+p.id)?`<span class="row" style="gap:6px"><button class="btn" data-adm="delp" data-u="${esc(u.id)}" data-p="${esc(p.id)}">Naozaj zmazať</button><button class="ghost" data-adm="cancel">Zrušiť</button></span>`:`<button class="ghost" data-adm="askp" data-u="${esc(u.id)}" data-p="${esc(p.id)}">Zmazať profil</button>`}</div>`).join(""):`<small class="muted">Zatiaľ žiadny profil.</small>`}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><form data-adm-form="pw" data-u="${esc(u.id)}" class="row" style="gap:8px;flex:1 1 260px"><input type="password" placeholder="Nové heslo" aria-label="Nové heslo pre ${esc(u.name)}" minlength="5" required autocomplete="new-password" style="flex:1 1 140px"><button class="ghost">Nastaviť heslo</button></form>
+    ${self?"":`<button class="ghost" data-adm="role" data-u="${esc(u.id)}" data-v="${u.admin?0:1}">${u.admin?"Odobrať správcu":"Urobiť správcom"}</button>${ak("u")?`<span class="row" style="gap:6px"><button class="btn" data-adm="deluser" data-u="${esc(u.id)}">Naozaj zmazať účet</button><button class="ghost" data-adm="cancel">Zrušiť</button></span>`:`<button class="ghost" data-adm="asku" data-u="${esc(u.id)}">Zmazať účet</button>`}`}</div></article>`}
+  v.innerHTML=h+`</div>`}
+async function admRun(fn,okMsg){ADM.msg="";try{await fn();ADM.msg=okMsg||"";ADM.ask=null;admLoad(true)}catch(e){ADM.msg=e?.message||"Nepodarilo sa.";ADM.ask=null}render()}
+document.addEventListener("click",e=>{const t=e.target.closest?.("[data-adm]");if(!t)return;e.preventDefault();const a=t.dataset.adm,u=t.dataset.u;
+  if(a==="reload")return admLoad(true)||render();
+  if(a==="cancel"){ADM.ask=null;return render()}
+  if(a==="askp"){ADM.ask=u+"|p"+t.dataset.p;return render()}
+  if(a==="asku"){ADM.ask=u+"|u";return render()}
+  if(a==="delp")return admRun(()=>ADMIN.delProfile(u,t.dataset.p),"Profil je zmazaný.");
+  if(a==="deluser")return admRun(()=>ADMIN.delUser(u),"Účet je zmazaný.");
+  if(a==="role")return admRun(()=>ADMIN.setAdmin(u,t.dataset.v==="1"),"Rola je zmenená.");
+  if(a==="as")return ADMIN.openAs(u);
+  if(a==="back")return ADMIN.back();
+  if(a==="export")return admRun(async()=>{const d=await ADMIN.export(u),b=new Blob([JSON.stringify(d,null,1)],{type:"application/json"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="meal-prep-"+u+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000)},"Údaje sú stiahnuté.")},true);
+document.addEventListener("submit",e=>{const f=e.target;if(f.dataset?.admForm!=="pw")return;e.preventDefault();admRun(()=>ADMIN.setPassword(f.dataset.u,f.querySelector("input").value),"Nové heslo je nastavené.")},true);
+
 /* ---------- views ---------- */
-const ICONS={domov:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',dennik:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',chladnicka:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9 6.5v1.5M9 13v3"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',nakup:'<path d="M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01"/>',recepty:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',ciele:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+const ICONS={admin:'<path d="M12 3l8 3v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',domov:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',dennik:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',chladnicka:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9 6.5v1.5M9 13v3"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',nakup:'<path d="M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01"/>',recepty:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',ciele:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
 const VIEWS={domov:"Dashboard",chladnicka:"Zásoby",nakup:"Nákup",plan:"Jedálniček",dennik:"Denný tracker",recepty:"Recepty",ingrediencie:"Ingrediencie",ciele:"Profil",nastavenia:"Nastavenia"};
 const MAINV=["domov","chladnicka","nakup","plan","dennik"];
 Object.assign(ICONS,{ingrediencie:'<path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15zM5 19l8-8"/>',nastavenia:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'});
@@ -2847,6 +2914,7 @@ function renderProfiles(){const ids=Object.keys(PR.list).sort(byCreated),sh=UI.s
     <div class="row" style="gap:4px 16px;padding:0 0 12px 54px;border-bottom:1px solid var(--line)">${ed?`<button class="link" data-pren="">Zrušiť</button>`:del?`<span class="err">Zmazať profil aj s jedálničkom a chladničkou?</span><button class="ghost" data-pdel2="${id}">Áno, zmazať</button><button class="link" data-pnodel="1">Nie</button>`:`<button class="link" data-pren="${id}">Premenovať</button><button class="link" data-pdel="${id}" style="color:var(--bad)">Zmazať</button>`}</div>`}
   $("sheet-in").innerHTML=h+`</div></div><div class="row" style="margin-top:14px"><button class="btn" data-a="newprof">+ Nový profil</button><button class="ghost" data-a="demo">${Object.values(PR.list).some(p=>p.demo)?"Otvoriť ukážkový profil":"Pridať ukážkový profil"}</button></div>`+(window.HOSTED?HOSTED.accountHtml():"")}
 function render(){
+  if(admOn())VIEWS.admin=VIEWS.admin||"Správa";else{delete VIEWS.admin;if(UI.view==="admin")UI.view="domov"}
   nav();const pf=S.state.profile;$("demo").hidden=!(ready&&pf&&PR.list[PR.active]?.demo);
   for(const k of Object.keys(VIEWS))$("v-"+k).hidden=k!==UI.view||!ready;
   if(!ready)return;
@@ -2856,11 +2924,11 @@ function render(){
   const plan=S.state.mealplan,sim=plan&&plan.days?simulate(plan,pf):null;
     const gn=UI.view==="domov"?String(PR.list[PR.active]?.name||"").trim():"";
   if(UI.view==="domov"){$("vt").innerHTML=greetIco()+`<span>${greet()}${gn?", "+esc(gn):""}!</span>`;$("vt").className="greet"}else{$("vt").textContent=VIEWS[UI.view];$("vt").className=""}
-  const veT=UI.view==="plan"&&plan?monthName(plan.month):UI.view==="nakup"&&sim?sim.periods.length+" nákupov do konca mesiaca":UI.view==="dennik"?"Čo ste zjedli":UI.view==="chladnicka"?"Zásoby doma":UI.view==="ingrediencie"?"Databáza surovín":UI.view==="nastavenia"?"Stravovanie":UI.view==="domov"?DN[dow(today())]+" "+dm(today())+" "+today().slice(0,4):"Stravovanie";
+  const veT=UI.view==="plan"&&plan?monthName(plan.month):UI.view==="nakup"&&sim?sim.periods.length+" nákupov do konca mesiaca":UI.view==="dennik"?"Čo ste zjedli":UI.view==="chladnicka"?"Zásoby doma":UI.view==="ingrediencie"?"Databáza surovín":UI.view==="nastavenia"?"Stravovanie":UI.view==="admin"?"Všetky účty a profily":UI.view==="domov"?DN[dow(today())]+" "+dm(today())+" "+today().slice(0,4):"Stravovanie";
   if(UI.view==="domov")$("ve").innerHTML=`<span class="vei">${ICO_CAL}<span>${esc(veT)}</span></span><span class="vei">${ICO_CLK}<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span></span>`;else $("ve").textContent=veT;
   const pn=PR.list[PR.active]?.name||"Profil";
   $("vtop").innerHTML=(UI.view==="domov"?"":`<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span>`)+tools()+(UI.view==="plan"&&plan?`<button class="ghost" data-a="gen">Nový jedálniček</button>`:"")+(UI.view==="recepty"?`<button class="btn" data-a="newrec">+ Nový recept</button>`:"")+`<button class="ghost pbtn" data-a="profiles" aria-label="Profil ${esc(pn)}, zmeniť profil"><span class="av">${esc(initial(pn))}</span><span>${esc(pn)}</span></button>`;
-  if(UI.view==="domov")viewDomov(sim);if(UI.view==="dennik")viewDennik(sim);if(UI.view==="chladnicka")viewChladnicka();if(UI.view==="plan")viewPlan(sim);if(UI.view==="nakup")viewNakup(sim);if(UI.view==="recepty")viewRecepty();if(UI.view==="ciele")viewCiele(sim);if(UI.view==="ingrediencie")viewIng();if(UI.view==="nastavenia")viewNastavenia(sim);
+  if(UI.view==="domov")viewDomov(sim);if(UI.view==="dennik")viewDennik(sim);if(UI.view==="chladnicka")viewChladnicka();if(UI.view==="plan")viewPlan(sim);if(UI.view==="nakup")viewNakup(sim);if(UI.view==="recepty")viewRecepty();if(UI.view==="ciele")viewCiele(sim);if(UI.view==="ingrediencie")viewIng();if(UI.view==="nastavenia")viewNastavenia(sim);if(UI.view==="admin")viewAdmin();
   if(UI.sheet)renderSheet(sim);tickClocks()}
 
 /* ---------- recipe sheet ---------- */

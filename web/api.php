@@ -77,6 +77,8 @@ function checkPath(string $p, bool $doc, string $uid): void {
   if (strlen($p) > 255 || count($s) > 16) fail(400, 'invalid_argument', 'Cesta je príliš dlhá.');
   foreach ($s as $x) if (!preg_match('/^[A-Za-z0-9_\-.~:@+]{1,200}$/', $x) || $x === '.' || $x === '..') fail(400, 'invalid_argument', 'Neplatná cesta.');
   if ((count($s) % 2 === 0) !== $doc) fail(400, 'invalid_argument', $doc ? 'Cesta nie je dokument.' : 'Cesta nie je kolekcia.');
+  global $U;
+  if (!empty($U['admin']) && $s[0] === 'data' && ($s[1] ?? '') === 'users' && isset($s[2]) && preg_match('/^u[0-9]+$/', $s[2])) return; // správca smie všetky účty
   $own = 'data/users/' . $uid;
   if (!($s[0] === 'offers' || $p === $own || str_starts_with($p, $own . '/'))) fail(403, 'forbidden', 'Sem nemáte prístup.');
 }
@@ -170,6 +172,47 @@ switch ($a) {
     run('UPDATE ln_users SET pass=? WHERE id=?', [password_hash($str('password'), PASSWORD_DEFAULT), $id]);
     run('DELETE FROM ln_sessions WHERE user_id=?', [$id]);
     out(['ok' => true]);
+  case 'adm_overview':
+    if (!$U['admin']) fail(403, 'forbidden');
+    $out = [];
+    foreach ($pdo->query('SELECT id,name,admin,created FROM ln_users ORDER BY id')->fetchAll() as $r) {
+      $par = 'data/users/u' . $r['id']; $profiles = [];
+      $q = $pdo->prepare('SELECT path,data FROM ln_docs WHERE parent=? ORDER BY path'); $q->execute([$par]);
+      foreach ($q->fetchAll() as $d) {
+        $pid = substr($d['path'], strlen($par) + 1);
+        if (strncmp($pid, 'p_', 2) !== 0) continue;
+        $j = json_decode($d['data'], true) ?: [];
+        $sz = one('SELECT COALESCE(SUM(LENGTH(data)),0) AS n FROM ln_docs WHERE path=? OR SUBSTR(path,1,?)=?', [$d['path'], strlen($d['path']) + 1, $d['path'] . '/']);
+        $profiles[] = ['id' => substr($pid, 2), 'name' => (string)($j['name'] ?? ''), 'sum' => (string)($j['sum'] ?? ''), 'created' => (int)($j['created'] ?? 0), 'bytes' => (int)($sz['n'] ?? 0)];
+      }
+      $out[] = ['id' => 'u' . $r['id'], 'name' => $r['name'], 'admin' => (bool)$r['admin'], 'created' => (int)$r['created'] * 1000, 'profiles' => $profiles];
+    }
+    out(['me' => $UID, 'users' => $out]);
+  case 'adm_role':
+  case 'adm_deluser':
+  case 'adm_delprofile':
+  case 'adm_export':
+    if (!$U['admin']) fail(403, 'forbidden');
+    $tid = $str('user'); if (!preg_match('/^u[0-9]+$/', $tid)) fail(400, 'invalid_argument');
+    $n = (int)substr($tid, 1);
+    if (!one('SELECT id FROM ln_users WHERE id=?', [$n])) fail(404, 'not_found', 'Účet neexistuje.');
+    $base = 'data/users/' . $tid;
+    if ($a === 'adm_role') {
+      if ($tid === $UID) fail(400, 'self', 'Svoju rolu zmeniť nemôžete.');
+      run('UPDATE ln_users SET admin=? WHERE id=?', [$str('admin') === '1' ? 1 : 0, $n]); out(['ok' => true]);
+    }
+    if ($a === 'adm_deluser') {
+      if ($tid === $UID) fail(400, 'self', 'Svoj vlastný účet zmazať nemôžete.');
+      run('DELETE FROM ln_sessions WHERE user_id=?', [$n]); run('DELETE FROM ln_users WHERE id=?', [$n]);
+      run('DELETE FROM ln_docs WHERE path=? OR SUBSTR(path,1,?)=?', [$base, strlen($base) + 1, $base . '/']); out(['ok' => true]);
+    }
+    if ($a === 'adm_delprofile') {
+      $pid = $str('profile'); if (!preg_match('/^[A-Za-z0-9_-]{1,60}$/', $pid)) fail(400, 'invalid_argument');
+      $pp = $base . '/p_' . $pid;
+      run('DELETE FROM ln_docs WHERE path=? OR SUBSTR(path,1,?)=?', [$pp, strlen($pp) + 1, $pp . '/']); out(['ok' => true]);
+    }
+    $q = $pdo->prepare('SELECT path,data FROM ln_docs WHERE path=? OR SUBSTR(path,1,?)=? ORDER BY path'); $q->execute([$base, strlen($base) + 1, $base . '/']);
+    out(['docs' => array_map(fn($r) => ['path' => $r['path'], 'json' => $r['data']], $q->fetchAll())]);
   case 'list':
     $p = $str('path'); checkPath($p, false, $UID);
     $s = $pdo->prepare('SELECT path,data FROM ln_docs WHERE parent=? ORDER BY path'); $s->execute([$p]);

@@ -7,12 +7,12 @@ const ses={get:()=>{try{return sessionStorage.getItem(S)}catch(e){return mem[S]?
 const hash=async p=>{try{return[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("demo:"+p)))].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){return"x"+btoa(unescape(encodeURIComponent(p)))}};
 const users=()=>{try{return JSON.parse(st.get(K))||{}}catch(e){return{}}};
 const save=u=>st.set(K,JSON.stringify(u));
-async function seed(){const u=users();if(!u.admin){u.admin={name:"admin",hash:await hash("admin"),admin:true};save(u)}}
+async function seed(){const u=users();if(!u.admin){u.admin={name:"admin",hash:await hash("admin"),admin:true,created:Date.now()};save(u)}}
 let mode="in";const VER=(window.APP_VERSION||"v0.1.0-pre-alpha");
 function chip(me){let c=$("#demo-chip");if(!me){c&&c.remove();return}
   if(!c){c=document.createElement("div");c.id="demo-chip";c.style.cssText="position:fixed;left:8px;bottom:8px;z-index:30;background:#fff;color:#14291f;border:1px solid #d3e0d3;border-radius:999px;padding:4px 6px 4px 12px;font:12px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 1px 4px #0003";document.body.appendChild(c)}
   c.innerHTML=`<span>Test: ${ESC(me.name)}${me.admin?" · správca":""}</span><button style="border:0;border-radius:999px;padding:4px 10px;cursor:pointer">Odhlásiť</button>`;
-  c.querySelector("button").onclick=()=>{ses.set(null);chip(null);show()}}
+  c.querySelector("button").onclick=()=>{ses.set(null);chip(null);show();window.render?.()}}
 function show(msg=""){let el=$("#demo-login");if(!el){el=document.createElement("div");el.id="demo-login";document.body.appendChild(el)}
   el.style.cssText="position:fixed;inset:0;z-index:40;background:#eef3ea;color:#14291f;color-scheme:light;overflow:auto;font:16px system-ui,sans-serif";
   const up=mode==="up",F=(a)=>`style="${a}"`,
@@ -37,8 +37,18 @@ function show(msg=""){let el=$("#demo-login");if(!el){el=document.createElement(
   $("#d-n").focus();
   $("#df").onsubmit=async e=>{e.preventDefault();const n=$("#d-n").value.trim(),p=$("#d-p").value,k=n.toLowerCase(),u=users();
     if(up){if(n.length<2)return show("Meno musí mať aspoň 2 znaky.");if(p.length<5)return show("Heslo musí mať aspoň 5 znakov.");if(u[k])return show("Toto meno už niekto používa.");
-      u[k]={name:n,hash:await hash(p),admin:false};save(u)}
+      u[k]={name:n,hash:await hash(p),admin:false,created:Date.now()};save(u)}
     else if(!u[k]||u[k].hash!==await hash(p))return show("Nesprávne meno alebo heslo.");
-    ses.set(k);el.remove();chip(u[k])}}
+    ses.set(k);el.remove();chip(u[k]);window.render?.()}}
+/* admin view in the demo: accounts live in this browser, profiles belong to the one Claude account that owns the artifact */
+const cur=()=>{const k=ses.get(),u=users();return k&&u[k]?{key:k,...u[k]}:null};
+window.ADMIN={demo:true,enabled:()=>!!cur()?.admin,me:()=>cur()?.key,asId:()=>"",
+  overview:async()=>{const u=users(),me=cur()?.key;return{me,users:Object.entries(u).map(([k,x])=>({id:k,name:x.name,admin:!!x.admin,created:x.created||0,
+    profiles:k===me&&typeof PR!=="undefined"?Object.entries(PR.list||{}).map(([id,p])=>({id,name:p.name,sum:p.sum,created:p.created||0,bytes:0})):[]}))}},
+  setPassword:async(k,pw)=>{if(pw.length<5)throw{message:"Heslo musí mať aspoň 5 znakov."};const u=users();if(u[k]){u[k].hash=await hash(pw);save(u)}},
+  setAdmin:async(k,v)=>{const u=users();if(u[k]&&k!=="admin"){u[k].admin=v;save(u)}},
+  delUser:async k=>{if(k==="admin"||k===cur()?.key)throw{message:"Tento účet zmazať nemôžete."};const u=users();delete u[k];save(u)},
+  delProfile:async(k,p)=>{if(typeof deleteProfile==="function")await deleteProfile(p)},
+  export:async k=>({user:k,profiles:typeof PR!=="undefined"&&k===cur()?.key?PR.list:{}}),openAs:()=>{},back:()=>{}};
 seed().then(()=>{const u=users(),s=ses.get();if(s&&u[s])chip(u[s]);else show()});
 })();

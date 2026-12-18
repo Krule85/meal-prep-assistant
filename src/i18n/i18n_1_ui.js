@@ -310,6 +310,28 @@ Stlačte zelené tlačidlo „Vytvoriť účet“.|Press the green "Create accou
 Ešte nemáte účet? Ťuknite hore na „Nový účet“.|No account yet? Tap "New account" at the top.|계정이 없나요? 위의 "새 계정"을 누르세요.
 Už máte účet? Ťuknite hore na „Prihlásiť sa“.|Already have an account? Tap "Sign in" at the top.|이미 계정이 있나요? 위의 "로그인"을 누르세요.
 Zabudli ste heslo? Požiadajte správcu, nastaví vám nové.|Forgot your password? Ask the admin, they will set a new one.|비밀번호를 잊으셨나요? 관리자에게 요청하면 새로 설정해 줍니다.
+Správa|Admin|관리
+Všetky účty a profily|All accounts and profiles|모든 계정과 프로필
+Testovacia ukážka.|Test preview.|테스트 미리보기.
+V artifacte patria všetky profily jednému účtu Claude. Skutočné zobrazenie všetkých používateľov s ich vlastnými profilmi funguje na serveri.|In the artifact all profiles belong to one Claude account. The real view of all users with their own profiles works on the server.|아티팩트에서는 모든 프로필이 하나의 Claude 계정에 속합니다. 사용자별 프로필의 실제 보기는 서버에서 작동합니다.
+Práve pracujete v účte|You are now working in the account of|현재 작업 중인 계정
+Späť na môj účet|Back to my account|내 계정으로 돌아가기
+účtov|accounts|계정
+profilov|profiles|프로필
+Obnoviť|Refresh|새로고침
+správca|admin|관리자
+to ste vy|that's you|나
+Účet vytvorený|Account created|계정 생성일
+Otvoriť ako tento používateľ|Open as this user|이 사용자로 열기
+Stiahnuť údaje|Download data|데이터 내려받기
+Zatiaľ žiadny profil.|No profile yet.|아직 프로필이 없습니다.
+Naozaj zmazať|Really delete|정말 삭제
+Zmazať profil|Delete profile|프로필 삭제
+Nastaviť heslo|Set password|비밀번호 설정
+Odobrať správcu|Remove admin|관리자 해제
+Urobiť správcom|Make admin|관리자로 지정
+Naozaj zmazať účet|Really delete account|계정을 정말 삭제
+Zmazať účet|Delete account|계정 삭제
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
