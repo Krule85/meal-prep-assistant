@@ -1,5 +1,6 @@
 *.png
 !web/icon.png
+!web/og.png
 *.sqlite
 *.log
 node_modules/
