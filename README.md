@@ -10,6 +10,7 @@ Rodinný plánovač jedál: jedálniček na mesiac podľa cieľov a makier, nák
 | `src/data.js` | Ingrediencie (nutričné hodnoty, ceny) a recepty |
 | `src/i18n/` | Preklady (EN, KO) |
 | `web/` | Verzia na vlastný hosting s PHP a MySQL (Websupport): `api.php`, `config.php`, `hosted.js` |
+| `deploy/` | Skripty pre vlastný server (VPS): `vps-setup.sh` prvá inštalácia, `vps-update.sh` bezpečná aktualizácia (nemení databázu ani `config.php`) |
 | `NAVOD.md` | Návod na nahratie na Websupport |
 | `build.py` | Zostaví `dist/` a `web/index.html` |
 | `dist/index.html` | Hotová aplikácia v jednom súbore |
