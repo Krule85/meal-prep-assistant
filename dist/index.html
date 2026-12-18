@@ -329,6 +329,11 @@ textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid va
 :root[data-accent="slate"]{--acc:#3d4a5c;--accfg:#fff;--soft:#e6e9ee;--bg:#f3f4f6;--card:#fff;--line:#dfe2e7}
 @media (prefers-color-scheme:dark){:root[data-accent="slate"]:not([data-theme="light"]){--acc:#a9b6c9;--accfg:#111823;--soft:#232a35;--bg:#121418;--card:#1a1d23;--line:#2c3139}}
 :root[data-accent="slate"][data-theme="dark"]{--acc:#a9b6c9;--accfg:#111823;--soft:#232a35;--bg:#121418;--card:#1a1d23;--line:#2c3139}
+:root[data-accent="sb"]{--acc:#ff6600;--accfg:#000;--soft:#ffe6d5;--bg:#f4f4f4;--card:#fff;--line:#e2e2e2;--fg:#000;--mut:#555}
+:root[data-accent="sb"] .link,:root[data-accent="sb"] a{color:#c84f00}
+@media (prefers-color-scheme:dark){:root[data-accent="sb"]:not([data-theme="light"]){--acc:#ff6600;--accfg:#000;--soft:#2e1a0b;--bg:#0a0a0a;--card:#161616;--line:#2b2b2b;--fg:#f2f2f2;--mut:#a8a8a8}:root[data-accent="sb"]:not([data-theme="light"]) .link,:root[data-accent="sb"]:not([data-theme="light"]) a{color:#ff6600}}
+:root[data-accent="sb"][data-theme="dark"]{--acc:#ff6600;--accfg:#000;--soft:#2e1a0b;--bg:#0a0a0a;--card:#161616;--line:#2b2b2b;--fg:#f2f2f2;--mut:#a8a8a8}
+:root[data-accent="sb"][data-theme="dark"] .link,:root[data-accent="sb"][data-theme="dark"] a{color:#ff6600}
 .sw{display:inline-block;width:20px;height:20px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px #ffffff55,0 0 0 1px #0002}
 .langm .menu .sw{width:24px;height:24px}.colchip{display:inline-flex;align-items:center;gap:8px}
 .tools{gap:6px}.tools .iconbtn{width:34px;height:34px;min-height:34px}.tools .iconbtn svg{width:17px;height:17px}
@@ -2783,7 +2788,7 @@ function langSel(){return`<details class="langm" translate="no"><summary aria-la
 <div class="menu" role="menu" aria-label="${LTITLE}"><div class="mh">${GLOBE}${LTITLE}</div>${Object.entries(LANGS).map(([k,v])=>`<button type="button" role="menuitemradio" aria-checked="${k===LANG}" data-setlang="${k}" lang="${k}">${flag(k)}<span>${v}</span></button>`).join("")}</div></details>`}
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
 MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
-const ACCENTS={green:["Zelená","#1d6847"],blue:["Modrá","#1f5fbf"],violet:["Fialová","#6a3fb5"],rose:["Ružová","#b8325f"],orange:["Oranžová","#b4541a"],teal:["Tyrkysová","#0f7470"],slate:["Sivá","#3d4a5c"]};
+const ACCENTS={green:["Zelená","#1d6847"],blue:["Modrá","#1f5fbf"],violet:["Fialová","#6a3fb5"],rose:["Ružová","#b8325f"],orange:["Oranžová","#b4541a"],teal:["Tyrkysová","#0f7470"],slate:["Sivá","#3d4a5c"],sb:["Storz & Bickel","linear-gradient(135deg,#000 50%,#ff6600 50%)"]};
 let ACC="green";try{ACC=localStorage.getItem("st_accent")||"green"}catch(x){}if(!ACCENTS[ACC])ACC="green";
 const sw=k=>`<span class="sw" style="background:${ACCENTS[k][1]}" aria-hidden="true"></span>`;
 const PAL='<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/></svg>';
