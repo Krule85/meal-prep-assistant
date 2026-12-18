@@ -282,7 +282,7 @@ Koľko času na varenie|Time for cooking|요리 시간
 Nezáleží|Doesn't matter|상관없음
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
-Zostáva do jedla|Time until the meal|식사까지 남은 시간
+Do jedla zostáva|Time until the meal|식사까지 남은 시간
 Meškanie oproti plánu|Behind schedule|계획보다 늦음
 Čas jedla|Meal time|식사 시간
 Hodiny|Clock|시계
