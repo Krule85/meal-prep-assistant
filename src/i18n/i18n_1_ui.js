@@ -281,6 +281,17 @@ Radšej nie|Rather not|아니요
 Koľko času na varenie|Time for cooking|요리 시간
 Nezáleží|Doesn't matter|상관없음
 Všetky práva vyhradené|All rights reserved|판권 소유
+Vitajte späť|Welcome back|다시 오신 것을 환영합니다
+Prihláste sa a pokračujte v plánovaní jedál.|Sign in to keep planning your meals.|로그인하고 식단 계획을 이어 가세요.
+Vytvorte si účet|Create your account|계정 만들기
+Vytvorte prvý účet|Create the first account|첫 계정 만들기
+Pár sekúnd a môžete plánovať.|A few seconds and you can start planning.|몇 초면 계획을 시작할 수 있어요.
+Heslo (aspoň 5 znakov)|Password (at least 5 characters)|비밀번호 (5자 이상)
+Jedálniček, nákup a zásoby pre celú rodinu|Meal plan, shopping and pantry for the whole family|온 가족을 위한 식단, 장보기, 식재료 관리
+Toto meno už niekto používa.|This name is already taken.|이미 사용 중인 이름입니다.
+Meno musí mať aspoň 2 znaky.|The name needs at least 2 characters.|이름은 2자 이상이어야 합니다.
+Heslo musí mať aspoň 5 znakov.|The password needs at least 5 characters.|비밀번호는 5자 이상이어야 합니다.
+Prvý účet bude správcom. Ďalší členovia rodiny sa pridajú s rodinným kódom.|The first account will be the admin. Other family members join with the family code.|첫 계정이 관리자가 됩니다. 다른 가족은 가족 코드로 가입합니다.
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
 Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.|The dashboard shows when the next meal is and how much time is left.|대시보드에서 다음 식사 시간과 남은 시간을 볼 수 있습니다.
