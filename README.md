@@ -27,5 +27,6 @@ Upravujú sa súbory v `src/` a `web/hosted.js`, `web/api.php`. Súbory `dist/*`
 
 - **Bez servera:** otvorte `dist/index.html` v prehliadači. Profily sa ukladajú len v tom prehliadači.
 - **Websupport s prihlásením:** postup je v `NAVOD.md`.
+- **GitHub Pages:** v repozitári zapnite Settings → Pages → Source: **GitHub Actions**. Po každom pushi sa `dist/index.html` zverejní ako web. Pri súkromnom repozitári to vyžaduje platený plán GitHub. Táto verzia nemá prihlásenie ani databázu, profily sa ukladajú v prehliadači.
 
 > **Pozor:** `web/config.php` je v repozitári prázdna šablóna. Heslo k databáze, rodinný kód ani API kľúč sem nikdy neukladajte. Vyplňte ich až na serveri.
