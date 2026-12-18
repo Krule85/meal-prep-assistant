@@ -367,6 +367,8 @@ Obedy vopred, večere čerstvé|Lunches ahead, fresh dinners|점심은 미리, �
 Raz týždenne uvaríte obedy do krabičiek, večere varíte denne|Cook lunches into boxes once a week, cook dinners daily|점심은 주 1회 도시락으로, 저녁은 매일 요리
 Nakupujete v dňoch varenia, preto sa na frekvenciu nákupu nepýtame.|You shop on cooking days, so we don't ask how often.|요리하는 날 장을 보므로 빈도는 묻지 않습니다.
 varíte dvakrát týždenne|you cook twice a week|주 2회 요리
+Nahrať fotku|Upload photo|사진 올리기
+Zmazať fotku|Delete photo|사진 삭제
 Zoznam zmien|Change log|변경 내역
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
