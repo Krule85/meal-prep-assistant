@@ -49,29 +49,30 @@ window.claude={use:async n=>{await gate;return n==="db"?db:n==="user"?user:n==="
 
 /* sign-in screen */
 const st=document.createElement("style");
-st.textContent=`#login{position:fixed;inset:0;z-index:40;background:#eef3ea;color:#14291f;color-scheme:light;overflow:auto;font:16px system-ui,sans-serif}
-#login :focus-visible{outline:3px solid #1d6847;outline-offset:2px}#login input:focus{border-color:#1d6847}
+st.textContent=`#login{position:fixed;inset:0;z-index:40;background:#0c1712;color:#e8f3ea;color-scheme:dark;overflow:auto;font:16px system-ui,sans-serif}
+#login :focus-visible{outline:3px solid #4fb583;outline-offset:2px}#login input:focus{border-color:#4fb583}
 #login .lwrap{display:flex;flex-wrap:wrap;min-height:100%}#login .hero{position:relative;flex:1 1 420px;min-height:340px;overflow:hidden;color:#fff;display:flex;align-items:flex-end}
 #login .cap{position:relative;padding:60px 32px 26px;background:linear-gradient(0deg,#0b3524f0 45%,#0b352400);width:100%;box-sizing:border-box}
 #login .side{flex:1 1 420px;display:flex;flex-direction:column;justify-content:space-between;padding:28px 24px;box-sizing:border-box;min-height:420px}
 #login .box{max-width:400px;width:100%;margin:auto;display:flex;flex-direction:column;gap:16px}#login form{display:flex;flex-direction:column;gap:14px}
-#login label{font-weight:600}#login input{width:100%;box-sizing:border-box;padding:13px 14px;margin-top:6px;font:inherit;background:#fff;color:#14291f;border:2px solid #b9c9b9;border-radius:12px}
-#login .tabs{display:flex;gap:10px}#login .tab{flex:1;padding:12px;border-radius:12px;border:2px solid #1d6847;cursor:pointer;font:inherit;font-weight:700;background:#fff;color:#1d6847}#login .tab[aria-pressed=true]{background:#1d6847;color:#fff}
-#login .go{padding:14px;border-radius:12px;border:0;background:#1d6847;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}#login .go:disabled{opacity:.6}
-#login .err{color:#b3261e;margin:0;min-height:1.2em;font-weight:600}#login .err:empty{display:block}#login .info{background:#fff;border:1px solid #d3e0d3;border-radius:12px;padding:12px 14px;margin:0}
-#login footer{margin-top:28px;text-align:center;font-size:13px;color:#5a6f62;line-height:1.6}#login footer a{color:#1d6847}`;
+#login label{font-weight:600}#login input{width:100%;box-sizing:border-box;padding:13px 14px;margin-top:6px;font:inherit;background:#16271e;color:#e8f3ea;border:2px solid #35503f;border-radius:12px}
+#login .tabs{display:flex;gap:10px}#login .tab{flex:1;padding:12px;border-radius:12px;border:2px solid #4fb583;cursor:pointer;font:inherit;font-weight:700;background:#16271e;color:#4fb583}#login .tab[aria-pressed=true]{background:#4fb583;color:#06210f}
+#login .go{padding:14px;border-radius:12px;border:0;background:#4fb583;color:#06210f;font:inherit;font-size:17px;font-weight:700;cursor:pointer}#login .go:disabled{opacity:.6}
+#login .err{color:#ff8d75;margin:0;min-height:1.2em;font-weight:600}#login .err:empty{display:block}#login .info{background:#16271e;border:1px solid #2b4034;border-radius:12px;padding:12px 14px;margin:0}
+#login footer{margin-top:28px;text-align:center;font-size:13px;color:#8da396;line-height:1.6}#login footer a{color:#4fb583}`;
 document.head.appendChild(st);
 let mode="in";
+const dk=h=>h.replace(/#fff/g,"#16271e").replace(/#d3e0d3/g,"#2b4034").replace(/#4a5f52/g,"#a9bfb1");
 function showLogin(msg=""){let el=document.getElementById("login");if(!el){el=document.createElement("div");el.id="login";document.body.appendChild(el)}
   if(INFO.first)mode="up";const up=mode==="up",V=window.APP_VERSION||"";
   el.innerHTML=`<div class="lwrap"><div class="hero">${LOGIN_HERO}<div class="cap"><div style="font-size:34px;font-weight:800;line-height:1.1">Meal Prep Assistant</div><div style="font-size:17px;opacity:.92;margin-top:6px">Jedálniček, nákup a zásoby pre celú rodinu</div></div></div>
-  <div class="side"><div style="display:flex;justify-content:flex-end;--bg:#eef3ea;--card:#fff;--fg:#14291f;--ink:#14291f;--line:#d3e0d3;--acc:#1d6847;--accfg:#fff;--soft:#e1f0d6;--mut:#4a5f52">${typeof langSel==="function"?langSel():""}</div><div class="box"><div><h1 style="margin:0;font-size:30px;color:#14291f">${LOGIN_T[INFO.first?"first":up?"up":"in"][0]}</h1><p style="margin:6px 0 0;color:#4a5f52;font-size:17px">${LOGIN_T[INFO.first?"first":up?"up":"in"][1]}</p></div>
+  <div class="side"><div style="display:flex;justify-content:flex-end;--bg:#0c1712;--card:#16271e;--fg:#e8f3ea;--ink:#e8f3ea;--line:#2b4034;--acc:#4fb583;--accfg:#06210f;--soft:#1f3328;--mut:#a9bfb1">${typeof langSel==="function"?langSel():""}</div><div class="box"><div><h1 style="margin:0;font-size:30px;color:#e8f3ea">${LOGIN_T[INFO.first?"first":up?"up":"in"][0]}</h1><p style="margin:6px 0 0;color:#a9bfb1;font-size:17px">${LOGIN_T[INFO.first?"first":up?"up":"in"][1]}</p></div>
   ${INFO.first?`<p class="info">Prvý účet bude správcom. Ďalší členovia rodiny sa pridajú s rodinným kódom.</p>`:INFO.registration?`<div class="tabs" role="group" aria-label="Prihlásenie"><button class="tab" type="button" data-lt="in" aria-pressed="${!up}">Prihlásiť sa</button><button class="tab" type="button" data-lt="up" aria-pressed="${up}">Nový účet</button></div>`:""}
   <form id="lf"><label>Meno<input id="l-name" autocomplete="username" maxlength="40" required></label>
   <label>Heslo${up?" (aspoň 5 znakov)":""}<input id="l-pass" type="password" autocomplete="${up?"new-password":"current-password"}" ${up?'minlength="5"':""} required></label>
   ${up&&!INFO.first?`<label>Rodinný kód<input id="l-code" autocomplete="off" required></label>`:""}
   <p class="err" id="l-err" role="alert">${ESC(msg)}</p><button class="go">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form>
-  ${INFO.first||!INFO.registration?"":loginHelp(up,up&&!INFO.first)}${INFO.first?loginHelp(true,false):""}</div>
+  ${dk(INFO.first||!INFO.registration?"":loginHelp(up,up&&!INFO.first))}${dk(INFO.first?loginHelp(true,false):"")}</div>
   <footer>Meal Prep Assistant <b>${ESC(V)}</b><br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
   el.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{mode=b.dataset.lt;showLogin()});
   const f=el.querySelector("#lf");if(!f)return;el.querySelector("#l-name").focus();
