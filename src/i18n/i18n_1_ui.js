@@ -393,6 +393,8 @@ Pitie vody každých|Drink water every|물 마시는 간격
 Povoliť oznámenia prehliadača|Allow browser notifications|브라우저 알림 허용
 Vyskúšať pripomienku|Try a reminder|알림 시험
 Hlásenie sa ukáže v aplikácii a ako oznámenie prehliadača, kým je stránka otvorená.|Reminders appear in the app and as a browser notification while the page is open.|페이지가 열려 있는 동안 앱과 브라우저 알림으로 표시됩니다.
+Vyskúšať ukážku bez registrácie|Try the demo without signing up|가입 없이 체험하기
+Otvorí ukážkový profil s hotovým jedálničkom. Nič sa nezakladá, účet netreba.|Opens a sample profile with a ready meal plan. Nothing is created, no account needed.|완성된 식단이 있는 샘플 프로필을 엽니다. 계정이 필요 없습니다.
 Zoznam zmien|Change log|변경 내역
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간

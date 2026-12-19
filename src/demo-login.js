@@ -15,27 +15,29 @@ function chip(me){let c=$("#demo-chip");if(!me){c&&c.remove();window.appLogout=n
   c.innerHTML=`<span>${ESC(me.name)}${me.admin?" · správca":""}</span><button>Odhlásiť sa</button>`;
   c.querySelector("button").onclick=out}
 function show(msg=""){let el=$("#demo-login");if(!el){el=document.createElement("div");el.id="demo-login";document.body.appendChild(el)}
-  el.style.cssText="position:fixed;inset:0;z-index:40;background:#eef3ea;color:#14291f;color-scheme:light;overflow:auto;font:16px system-ui,sans-serif";
+  el.style.cssText="position:fixed;inset:0;z-index:40;background:#0c1712;color:#e8f3ea;color-scheme:dark;overflow:auto;font:16px system-ui,sans-serif";
   const up=mode==="up",F=(a)=>`style="${a}"`,
-  tab=(m,l)=>`<button type="button" data-m="${m}" style="flex:1;padding:12px;border-radius:12px;border:2px solid #1d6847;cursor:pointer;font:inherit;font-weight:700;${(m==="up")===up?"background:#1d6847;color:#fff":"background:#fff;color:#1d6847"}">${l}</button>`,
-  IN='style="width:100%;box-sizing:border-box;padding:13px 14px;margin-top:6px;font:inherit;background:#fff;color:#14291f;border:2px solid #b9c9b9;border-radius:12px"';
-  el.innerHTML=`<style>#demo-login :focus-visible{outline:3px solid #1d6847;outline-offset:2px}#demo-login input:focus{border-color:#1d6847}</style>
+  tab=(m,l)=>`<button type="button" data-m="${m}" style="flex:1;padding:12px;border-radius:12px;border:2px solid #4fb583;cursor:pointer;font:inherit;font-weight:700;${(m==="up")===up?"background:#4fb583;color:#06210f":"background:#16271e;color:#4fb583"}">${l}</button>`,
+  IN='style="width:100%;box-sizing:border-box;padding:13px 14px;margin-top:6px;font:inherit;background:#16271e;color:#e8f3ea;border:2px solid #35503f;border-radius:12px"';
+  el.innerHTML=`<style>#demo-login :focus-visible{outline:3px solid #4fb583;outline-offset:2px}#demo-login input:focus{border-color:#4fb583}</style>
   <div style="display:flex;flex-wrap:wrap;min-height:100%">
   <div style="position:relative;flex:1 1 420px;min-height:340px;overflow:hidden;color:#fff;display:flex;align-items:flex-end">${LOGIN_HERO}<div style="position:relative;padding:60px 32px 26px;background:linear-gradient(0deg,#0b3524f0 45%,#0b352400);width:100%;box-sizing:border-box"><div style="font-size:34px;font-weight:800;line-height:1.1">Meal Prep Assistant</div><div style="font-size:17px;opacity:.92;margin-top:6px">Jedálniček, nákup a zásoby pre celú rodinu</div></div></div>
   <div style="flex:1 1 420px;display:flex;flex-direction:column;justify-content:space-between;padding:28px 24px;box-sizing:border-box;min-height:420px">
-   <div style="display:flex;justify-content:flex-end;--bg:#eef3ea;--card:#fff;--fg:#14291f;--ink:#14291f;--line:#d3e0d3;--acc:#1d6847;--accfg:#fff;--soft:#e1f0d6;--mut:#4a5f52">${typeof langSel==="function"?langSel():""}</div>
+   <div style="display:flex;justify-content:flex-end;--bg:#0c1712;--card:#16271e;--fg:#e8f3ea;--ink:#e8f3ea;--line:#2b4034;--acc:#4fb583;--accfg:#06210f;--soft:#1f3328;--mut:#a9bfb1">${typeof langSel==="function"?langSel():""}</div>
    <div style="max-width:400px;width:100%;margin:auto;display:flex;flex-direction:column;gap:16px">
-    <div><h1 style="margin:0;font-size:30px;color:#14291f">${LOGIN_T[up?"up":"in"][0]}</h1><p style="margin:6px 0 0;color:#4a5f52;font-size:17px">${LOGIN_T[up?"up":"in"][1]}</p></div>
-    <div style="background:#fff3cd;color:#664d03;border:1px solid #ffda6a;border-radius:10px;padding:10px 12px;font-size:13px"><b>TESTOVACIA UKÁŽKA.</b> Nie je to skutočná ochrana, účty sú len v tomto prehliadači. Správca: meno <b>admin</b>, heslo <b>admin</b>.</div>
+    <div><h1 style="margin:0;font-size:30px;color:#e8f3ea">${LOGIN_T[up?"up":"in"][0]}</h1><p style="margin:6px 0 0;color:#a9bfb1;font-size:17px">${LOGIN_T[up?"up":"in"][1]}</p></div>
+    <div style="background:#3a3117;color:#f2d98a;border:1px solid #6b5a1e;border-radius:10px;padding:10px 12px;font-size:13px"><b>TESTOVACIA UKÁŽKA.</b> Nie je to skutočná ochrana, účty sú len v tomto prehliadači. Správca: meno <b>admin</b>, heslo <b>admin</b>.</div>
+    <button type="button" id="d-demo" style="padding:14px;border-radius:12px;border:2px dashed #4fb583;background:transparent;color:#4fb583;font:inherit;font-size:17px;font-weight:700;cursor:pointer">Vyskúšať ukážku bez registrácie</button><p style="margin:-8px 0 0;color:#a9bfb1;font-size:14px">Otvorí ukážkový profil s hotovým jedálničkom. Nič sa nezakladá, účet netreba.</p>
     <div style="display:flex;gap:10px">${tab("in","Prihlásiť sa")}${tab("up","Nový účet")}</div>
     <form id="df" style="display:flex;flex-direction:column;gap:14px">
      <label style="font-weight:600">Meno<input id="d-n" maxlength="40" required autocomplete="username" ${IN}></label>
      <label style="font-weight:600">Heslo${up?" (aspoň 5 znakov)":""}<input id="d-p" type="password" minlength="${up?5:1}" required autocomplete="${up?"new-password":"current-password"}" ${IN}></label>
-     <p id="d-e" role="alert" style="color:#b3261e;margin:0;min-height:1.2em;font-weight:600">${ESC(msg)}</p>
-     <button style="padding:14px;border-radius:12px;border:0;background:#1d6847;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form>${loginHelp(up,false)}</div>
-   <footer style="margin-top:28px;text-align:center;font-size:13px;color:#5a6f62;line-height:1.6">Meal Prep Assistant <b>${VER}</b>${window.APP_CODENAME?` „${window.APP_CODENAME}“`:""}<br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com" style="color:#1d6847">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
+     <p id="d-e" role="alert" style="color:#ff8d75;margin:0;min-height:1.2em;font-weight:600">${ESC(msg)}</p>
+     <button style="padding:14px;border-radius:12px;border:0;background:#4fb583;color:#06210f;font:inherit;font-size:17px;font-weight:700;cursor:pointer">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form>${loginHelp(up,false).replace(/#fff/g,"#16271e").replace(/#d3e0d3/g,"#2b4034").replace(/#4a5f52/g,"#a9bfb1")}</div>
+   <footer style="margin-top:28px;text-align:center;font-size:13px;color:#8da396;line-height:1.6">Meal Prep Assistant <b>${VER}</b>${window.APP_CODENAME?` „${window.APP_CODENAME}“`:""}<br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com" style="color:#4fb583">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
   el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;show()});
   $("#d-n").focus();
+  $("#d-demo").onclick=async()=>{const u=users();if(!u.host){u.host={name:"Hosť (ukážka)",hash:await hash("host-"+Math.random()),admin:false,created:Date.now()};save(u)}ses.set("host");el.remove();chip(u.host);try{await window.startDemo?.()}catch(e){window.render?.()}};
   $("#df").onsubmit=async e=>{e.preventDefault();const n=$("#d-n").value.trim(),p=$("#d-p").value,k=n.toLowerCase(),u=users();
     if(up){if(n.length<2)return show("Meno musí mať aspoň 2 znaky.");if(p.length<5)return show("Heslo musí mať aspoň 5 znakov.");if(u[k])return show("Toto meno už niekto používa.");
       u[k]={name:n,hash:await hash(p),admin:false,created:Date.now()};save(u)}
