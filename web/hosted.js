@@ -77,12 +77,16 @@ function showLogin(msg=""){let el=document.getElementById("login");if(!el){el=do
   const f=el.querySelector("#lf");if(!f)return;el.querySelector("#l-name").focus();
   f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector(".go");btn.disabled=true;
     try{const j=await call(up?"register":"login",{name:f.querySelector("#l-name").value,password:f.querySelector("#l-pass").value,code:f.querySelector("#l-code")?.value||""});
-      ME=j.user;el.remove();open()}
+      ME=j.user;el.remove();chip();open()}
     catch(err){btn.disabled=false;el.querySelector("#l-err").textContent=err.message||"Nepodarilo sa."}}}
 function showError(e){let el=document.getElementById("login");if(!el){el=document.createElement("div");el.id="login";document.body.appendChild(el)}
   el.innerHTML=`<div class="box"><h1>Stravovanie</h1><p class="card pad err" style="margin:0">${ESC(e.message)}</p><div><button class="btn" onclick="location.reload()">Skúsiť znova</button></div></div>`}
-call("me",null).then(j=>{INFO=j;if(j.user){ME=j.user;open()}else showLogin()}).catch(showError);
+call("me",null).then(j=>{INFO=j;if(j.user){ME=j.user;chip();open()}else showLogin()}).catch(showError);
 
+/* sign-out button, bottom left, only while signed in */
+function chip(){if(!ME||document.getElementById("demo-chip"))return;const out=async()=>{try{await call("logout",{})}catch(err){}location.reload()};window.appLogout=out;
+  const sy=document.createElement("style");sy.textContent="#demo-chip{position:fixed;left:12px;bottom:84px;z-index:30;background:var(--card);color:var(--fg);border:2px solid var(--acc);border-radius:999px;padding:5px 5px 5px 14px;font:13px system-ui;display:flex;gap:10px;align-items:center;box-shadow:0 2px 8px #0004}#demo-chip button{border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:var(--acc);color:var(--accfg);font:700 14px system-ui}@media (min-width:900px){#demo-chip{left:14px;bottom:14px}}";document.head.appendChild(sy);
+  const c=document.createElement("div");c.id="demo-chip";c.innerHTML=`<span>${ESC(ME.name)}${ME.admin?" · správca":""}</span><button>Odhlásiť sa</button>`;c.querySelector("button").onclick=out;document.body.appendChild(c)}
 /* account section shown at the bottom of "Moje profily" */
 let USERS=null,loading=false,MSG="";
 window.HOSTED={accountHtml(){if(!ME)return"";
