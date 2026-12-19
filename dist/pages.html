@@ -25,6 +25,7 @@ button:disabled{opacity:.55;cursor:default}
 
 #main{padding-block:0 110px;min-width:0}
 .wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#vtop{margin-left:auto}.vsub{display:block;font:600 14px var(--fb);letter-spacing:0;color:var(--mut);margin-top:2px}
 .top{padding-block:22px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700}
 #status{margin:0 0 12px}
@@ -2710,7 +2711,7 @@ function viewPlan(sim){
   const weeks=[];dates.forEach(d=>{const k=addD(d,-((dow(d)+6)%7));let w=weeks.find(x=>x.k===k);if(!w)weeks.push(w={k,d:[]});w.d.push(d)});
   if(UI.week===null||UI.week>=weeks.length){const t=today();UI.week=Math.max(0,weeks.findIndex(w=>w.d.includes(t)))}
   const P=Math.min(UI.person,T.length-1),t=T[P],bz=pf.cookMode==="batch"?perOf(dates,pf):null,offs=d=>{const p=bz&&bz.find(x=>x.dates.includes(d));return p?Math.round((D(d)-D(p.from))/864e5):0};
-  let h=`<div class="stats"><div class="stat"><small>Obdobie</small><b>${dm(dates[0])}–${dm(dates[dates.length-1])}</b><small>${days} dní · ${ppl} ${ppl===1?"osoba":ppl<5?"osoby":"osôb"}</small></div>
+  let h=`<div class="row" style="margin-bottom:14px"><button class="ghost" data-a="genweek">Týždeň jedným klikom</button><button class="ghost" data-a="gen">Nový jedálniček</button></div><div class="stats"><div class="stat"><small>Obdobie</small><b>${dm(dates[0])}–${dm(dates[dates.length-1])}</b><small>${days} dní · ${ppl} ${ppl===1?"osoba":ppl<5?"osoby":"osôb"}</small></div>
   <div class="stat ${over?"warn":""}"><small>Zostáva nakúpiť</small><b>${eur(sim.total)}</b><small>rozpočet na ${rd} dní ${eur(budget)}</small></div>
   <div class="stat"><small>Na osobu a deň</small><b>${eur(sim.total/rd/ppl)}</b><small>${pf.cookMode==="batch"?(+pf.batchEvery<7?"varíte dvakrát týždenne":"varíte raz týždenne"):pf.leftovers?"varíte raz denne":"varíte dvakrát denne"}</small></div>
   <div class="stat"><small>Nevyužité čerstvé suroviny</small><b>${eur(sim.waste)}</b><small>zvyšky z balení, mäso sa dá zamraziť</small></div></div>`;
@@ -3184,11 +3185,11 @@ function render(){
     if(FILLED!==key){FILLED=key;const np=structuredClone(S.state.mealplan);if(fillSlots(np,pf))return put("state","mealplan",np)}}
   const plan=S.state.mealplan,sim=plan&&plan.days?simulate(plan,pf):null;
     const gn=UI.view==="domov"?String(PR.list[PR.active]?.name||"").trim():"";
-  if(UI.view==="domov"){$("vt").innerHTML=greetIco()+`<span>${greet()}${gn?", "+esc(gn):""}!</span>`;$("vt").className="greet"}else{$("vt").textContent=VIEWS[UI.view];$("vt").className=""}
   const veT=UI.view==="plan"&&plan?monthName(plan.month):UI.view==="nakup"&&sim?sim.periods.length+" nákupov do konca mesiaca":UI.view==="dennik"?"Čo ste zjedli":UI.view==="historia"?"Reporty a grafy":UI.view==="chladnicka"?"Zásoby doma":UI.view==="ingrediencie"?"Databáza surovín":UI.view==="nastavenia"?"Stravovanie":UI.view==="admin"?"Všetky účty a profily":UI.view==="domov"?DN[dow(today())]+" "+dm(today())+" "+today().slice(0,4):"Stravovanie";
-  if(UI.view==="domov")$("ve").innerHTML=`<span class="vei">${ICO_CAL}<span>${esc(veT)}</span></span><span class="vei">${ICO_CLK}<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span></span>`;else $("ve").textContent=veT;
+  if(UI.view==="domov"){$("vt").innerHTML=greetIco()+`<span>${greet()}${gn?", "+esc(gn):""}!</span>`;$("vt").className="greet"}else{$("vt").innerHTML=esc(VIEWS[UI.view])+`<small class="vsub">${esc(veT)}</small>`;$("vt").className=""}
+  $("ve").innerHTML=`<span class="vei">${ICO_CAL}<span>${esc(DN[dow(today())]+" "+dm(today())+" "+today().slice(0,4))}</span></span><span class="vei">${ICO_CLK}<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span></span>`; 
   const pn=PR.list[PR.active]?.name||"Profil";
-  $("vtop").innerHTML=(UI.view==="domov"?"":`<span class="clk num" data-clk role="timer" aria-label="Hodiny">${clockNow()}</span>`)+tools()+(UI.view==="plan"&&plan?`<button class="ghost" data-a="genweek">Týždeň jedným klikom</button><button class="ghost" data-a="gen">Nový jedálniček</button>`:"")+(UI.view==="recepty"?`<button class="btn" data-a="newrec">+ Nový recept</button>`:"")+`<button class="ghost pbtn" data-go="ciele" aria-label="Profil ${esc(pn)}, otvoriť sekciu Profil">${avat(PR.active,pn)}<span>${esc(pn)}</span></button>`;
+  $("vtop").innerHTML=tools()+(UI.view==="recepty"?`<button class="btn" data-a="newrec">+ Nový recept</button>`:"")+`<button class="ghost pbtn" data-go="ciele" aria-label="Profil ${esc(pn)}, otvoriť sekciu Profil">${avat(PR.active,pn)}<span>${esc(pn)}</span></button>`;
   if(UI.view==="domov")viewDomov(sim);if(UI.view==="dennik")viewDennik(sim);if(UI.view==="historia")viewHistoria();if(UI.view==="chladnicka")viewChladnicka();if(UI.view==="plan")viewPlan(sim);if(UI.view==="nakup")viewNakup(sim);if(UI.view==="recepty")viewRecepty();if(UI.view==="ciele")viewCiele(sim);if(UI.view==="ingrediencie")viewIng();if(UI.view==="nastavenia")viewNastavenia(sim);if(UI.view==="admin")viewAdmin();
   if(UI.sheet)renderSheet(sim);tickClocks()}
 
