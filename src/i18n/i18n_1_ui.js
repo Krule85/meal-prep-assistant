@@ -403,6 +403,7 @@ Ja som|I am|나는
 Pripojiť k rodine|Join the family|가족에 연결
 Odpojiť od rodiny|Leave the family|가족에서 나가기
 Radšej nastaviť vlastný profil|Set up my own profile instead|내 프로필을 직접 설정
+Stravovanie|Meal planning|식사 관리|Ernährung
 Zoznam zmien|Change log|변경 내역
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
@@ -762,3 +763,223 @@ I18N.ko.rules.push(
 
 I18N.en.rules.push([/^\+ (.+)$/,(m,a)=>"+ "+trT(a)],[/^Odobrať štítok: (.+)$/,(m,a)=>"Remove tag: "+trT(a)]);
 I18N.ko.rules.push([/^\+ (.+)$/,(m,a)=>"+ "+trT(a)],[/^Odobrať štítok: (.+)$/,(m,a)=>"태그 삭제: "+trT(a)]);
+/* additional texts (v0.5.x): slovak|english|korean|german */
+addDict(`
+TESTOVACIA UKÁŽKA.|TEST PREVIEW.|테스트 미리보기.|TESTVORSCHAU.
+Nie je to skutočná ochrana, účty sú len v tomto prehliadači. Správca: meno|This is not real protection, accounts exist only in this browser. Admin: name|실제 보안이 아니며 계정은 이 브라우저에만 있습니다. 관리자: 이름|Das ist kein echter Schutz, die Konten gibt es nur in diesem Browser. Administrator: Name
+, heslo|, password|, 비밀번호|, Passwort
+Hosť (ukážka)|Guest (demo)|게스트 (체험)|Gast (Demo)
+Môj profil|My profile|내 프로필|Mein Profil
+Vynechať jedlo|Skip meal|식사 건너뛰기|Mahlzeit auslassen
+Jedlo vynechané, zásoby sa nemenia|Meal skipped, your stock stays unchanged|식사를 건너뛰었습니다. 재고는 그대로입니다.|Mahlzeit ausgelassen, die Vorräte bleiben unverändert
+🏷️ Akcie a ceny|🏷️ Deals and prices|🏷️ 할인 및 가격|🏷️ Angebote und Preise
+Akcie naposledy overené:|Deals last checked:|할인 마지막 확인:|Angebote zuletzt geprüft:
+Ceny z akčných ponúk platia:|Prices from deals are valid:|할인 가격 적용 기간:|Preise aus Angeboten gelten:
+Momentálne nie sú žiadne platné akcie, ceny sú orientačné odhady.|There are no valid deals at the moment, prices are estimates.|현재 유효한 할인이 없으며 가격은 추정치입니다.|Derzeit gibt es keine gültigen Angebote, die Preise sind Schätzwerte.
+Týždenná aktualizácia akcií, hľadám…|Weekly deals update, searching…|주간 할인 업데이트, 검색 중…|Wöchentliche Aktualisierung der Angebote, ich suche…
+V zásobách zatiaľ nič nie je, preto sa kupuje všetko. Čo máte doma, pridajte v časti Zásoby a plán aj nákup to hneď započítajú.|Nothing is in stock yet, so everything is bought. Add what you have at home under Food at home and the plan and shopping will count it right away.|재고에 아직 아무것도 없어 모든 것을 구매합니다. 집에 있는 것을 재고에 추가하면 식단과 장보기에 바로 반영됩니다.|In den Vorräten ist noch nichts, daher wird alles gekauft. Fügen Sie unter Vorräte hinzu, was Sie zu Hause haben, und Plan und Einkauf berücksichtigen es sofort.
+pre celú domácnosť|for the whole household|온 가족용|für den ganzen Haushalt
+Reporty a grafy|Reports and charts|리포트와 차트|Berichte und Diagramme
+História je zatiaľ prázdna|History is empty so far|아직 기록이 없습니다|Der Verlauf ist noch leer
+Keď v Denníku alebo na Dashboarde označíte jedlo ako zjedené, zapíše sa sem. Potom tu uvidíte reporty a grafy: kalórie, živiny a výdavky.|When you mark a meal as eaten in the Diary or on the Dashboard, it is recorded here. Then you will see reports and charts here: calories, nutrients and spending.|일기장이나 대시보드에서 식사를 먹은 것으로 표시하면 여기에 기록됩니다. 그러면 칼로리, 영양소, 지출 리포트와 차트를 볼 수 있습니다.|Wenn Sie im Tagebuch oder im Dashboard eine Mahlzeit als gegessen markieren, wird sie hier erfasst. Dann sehen Sie hier Berichte und Diagramme: Kalorien, Nährstoffe und Ausgaben.
+Otvoriť denný tracker|Open the daily tracker|일일 트래커 열기|Tages-Tracker öffnen
+Otvoriť tracker|Open the tracker|트래커 열기|Tracker öffnen
+7 dní|7 days|7일|7 Tage
+30 dní|30 days|30일|30 Tage
+Všetko|All|전체|Alle
+Stiahnuť CSV|Download CSV|CSV 다운로드|CSV herunterladen
+Zjedené jedlá|Meals eaten|먹은 식사|Gegessene Mahlzeiten
+Priemer kalórií|Average calories|평균 칼로리|Durchschnittliche Kalorien
+Výdavky na jedlo|Food spending|식비|Ausgaben für Essen
+Kalórie po dňoch|Calories by day|일별 칼로리|Kalorien pro Tag
+Výdavky po dňoch|Spending by day|일별 지출|Ausgaben pro Tag
+Ceny sú orientačné, podľa cien surovín v aplikácii.|Prices are estimates, based on the ingredient prices in the app.|가격은 앱의 식재료 가격 기준 추정치입니다.|Die Preise sind Richtwerte nach den Zutatenpreisen in der App.
+Podiel živín z energie|Share of energy from nutrients|에너지 중 영양소 비율|Anteil der Nährstoffe an der Energie
+bielkoviny|protein|단백질|Eiweiß
+sacharidy|carbs|탄수화물|Kohlenhydrate
+tuky|fat|지방|Fett
+Jedlá podľa času|Meals by time|시간대별 식사|Mahlzeiten nach Tageszeit
+Najčastejšie jedlá|Most frequent meals|가장 자주 먹은 식사|Häufigste Mahlzeiten
+Najdrahšie jedlá|Most expensive meals|가장 비싼 식사|Teuerste Mahlzeiten
+Zoznam zjedených jedál|List of meals eaten|먹은 식사 목록|Liste der gegessenen Mahlzeiten
+Zatiaľ nič.|Nothing yet.|아직 없습니다.|Noch nichts.
+Zatiaľ prázdne.|Empty so far.|아직 비어 있습니다.|Noch leer.
+Dátum|Date|날짜|Datum
+Jedlo (čas)|Meal (time)|식사 (시간)|Mahlzeit (Zeit)
+Bielkoviny g|Protein g|단백질 g|Eiweiß g
+Sacharidy g|Carbs g|탄수화물 g|Kohlenhydrate g
+Tuky g|Fat g|지방 g|Fett g
+Cena €|Price €|가격 €|Preis €
+Upraviť údaje|Edit details|정보 수정|Daten bearbeiten
+Zapísať miery|Log measurements|신체 치수 기록|Maße erfassen
+Zapísať meranie|Log measurement|측정 기록|Messung erfassen
+Nové meranie|New measurement|새 측정|Neue Messung
+Meranie je zapísané|Measurement logged|측정이 기록되었습니다|Messung erfasst
+Denné ciele|Daily targets|일일 목표|Tagesziele
+Cieľ|Goal|목표|Ziel
+Telo a miery|Body and measurements|몸과 신체 치수|Körper und Maße
+Základné údaje|Basic details|기본 정보|Grunddaten
+Uložiť údaje|Save details|정보 저장|Daten speichern
+Údaje sú uložené|Details saved|정보가 저장되었습니다|Daten gespeichert
+Pás|Waist|허리|Taille
+Boky|Hips|엉덩이|Hüfte
+Hrudník|Chest|가슴|Brust
+Paža|Arm|팔|Oberarm
+Stehno|Thigh|허벅지|Oberschenkel
+Krk|Neck|목|Hals
+Telesný tuk|Body fat|체지방|Körperfett
+Cieľová hmotnosť|Target weight|목표 체중|Zielgewicht
+kg, nepovinné|kg, optional|kg, 선택 사항|kg, optional
+× zapísané|× logged|× 기록됨|× erfasst
+Zatiaľ nemáte zapísané žiadne miery. Zapíšte prvé meranie a uvidíte, ako sa vyvíjate.|You haven't logged any measurements yet. Log your first measurement and you'll see how you're progressing.|아직 기록된 신체 치수가 없습니다. 첫 측정을 기록하면 변화를 볼 수 있습니다.|Sie haben noch keine Maße erfasst. Erfassen Sie die erste Messung und Sie sehen, wie Sie vorankommen.
+Vyplňte aspoň jednu mieru.|Fill in at least one measurement.|최소 한 가지 치수를 입력하세요.|Füllen Sie mindestens ein Maß aus.
+Vyplňte len to, čo ste merali. Obvody merajte krajčírskym metrom, ráno nalačno, vždy na rovnakom mieste.|Fill in only what you measured. Measure girths with a tape measure, in the morning on an empty stomach, always at the same spot.|측정한 것만 입력하세요. 둘레는 줄자로 아침 공복에 항상 같은 위치에서 재세요.|Füllen Sie nur aus, was Sie gemessen haben. Messen Sie Umfänge mit einem Maßband, morgens nüchtern und immer an derselben Stelle.
+Skontrolujte meno, vek (1–110), výšku (80–250 cm) a hmotnosť (20–400 kg).|Check the name, age (1–110), height (80–250 cm) and weight (20–400 kg).|이름, 나이(1–110), 키(80–250 cm), 체중(20–400 kg)을 확인하세요.|Prüfen Sie Name, Alter (1–110), Größe (80–250 cm) und Gewicht (20–400 kg).
+Rýchle úpravy stravovania|Quick diet tweaks|빠른 식단 조정|Schnelle Ernährungsanpassungen
+Platia hneď, v jedálničku sa prejavia pri novom jedálničku.|They apply immediately and show up in the meal plan the next time you create one.|바로 적용되며 새 식단을 만들 때 반영됩니다.|Sie gelten sofort und zeigen sich beim nächsten Speiseplan.
+Zameranie|Focus|중점|Schwerpunkt
+Čas na varenie|Cooking time|조리 시간|Kochzeit
+Kuchyne (nič = všetky)|Cuisines (none = all)|요리 종류 (선택 없음 = 전체)|Küchen (nichts = alle)
+Čo nejete|What you don't eat|먹지 않는 것|Was Sie nicht essen
+Všetko krok za krokom (sprievodca)|Everything step by step (wizard)|모든 것을 단계별로 (마법사)|Alles Schritt für Schritt (Assistent)
+Nákup a rozpočet|Shopping and budget|장보기와 예산|Einkauf und Budget
+nákup raz týždenne|shopping once a week|장보기 주 1회|Einkauf einmal pro Woche
+nákup 2× týždenne|shopping twice a week|장보기 주 2회|Einkauf 2× pro Woche
+v norme|normal|정상|normal
+podváha|underweight|저체중|Untergewicht
+nadváha|overweight|과체중|Übergewicht
+obezita|obese|비만|Adipositas
+Aktuálna verzia:|Current version:|현재 버전:|Aktuelle Version:
+Pripravovaná|Upcoming|준비 중|In Vorbereitung
+Zoznam zmien|Change log|변경 내역|Änderungsprotokoll
+Pripojte tento profil k rodine: bude mať spoločný jedálniček, nákup a zásoby s ostatnými, každý si ale odškrtáva a sleduje svoje jedlá. Vlastný jedálniček tohto profilu sa po pripojení nezobrazí.|Join this profile to the family: it will share the meal plan, shopping and stock with the others, but everyone ticks off and tracks their own meals. This profile's own meal plan won't be shown once it is joined.|이 프로필을 가족에 연결하면 식단, 장보기, 재고를 다른 구성원과 공유하지만 각자 자신의 식사를 체크하고 기록합니다. 연결하면 이 프로필의 자체 식단은 표시되지 않습니다.|Verbinden Sie dieses Profil mit der Familie: Es teilt Speiseplan, Einkauf und Vorräte mit den anderen, aber jede Person hakt ihre Mahlzeiten selbst ab und verfolgt sie. Der eigene Speiseplan dieses Profils wird nach dem Verbinden nicht mehr angezeigt.
+Tento profil je pripojený k rodine|This profile is joined to the family|이 프로필은 다음 가족에 연결되어 있습니다:|Dieses Profil ist mit der Familie verbunden
+. Jedálniček, nákup, zásoby a ciele sú spoločné, denný tracker (čo ste zjedli) má každý svoj.|. The meal plan, shopping, stock and targets are shared; everyone has their own daily tracker (what you ate).|. 식단, 장보기, 재고, 목표는 공유되고 일일 트래커(먹은 것)는 각자 따로입니다.|. Speiseplan, Einkauf, Vorräte und Ziele sind gemeinsam, den Tages-Tracker (was Sie gegessen haben) hat jede Person für sich.
+Vybraný profil ešte nemá jedálniček, najprv ho vytvorte tam.|The selected profile doesn't have a meal plan yet, create one there first.|선택한 프로필에 아직 식단이 없습니다. 먼저 그곳에서 식단을 만드세요.|Das gewählte Profil hat noch keinen Speiseplan, erstellen Sie ihn zuerst dort.
+Profil je odpojený od rodiny|The profile has left the family|프로필이 가족에서 분리되었습니다|Das Profil wurde von der Familie getrennt
+Oznámenia sú povolené|Notifications are allowed|알림이 허용되었습니다|Benachrichtigungen sind erlaubt
+Oznámenia nie sú povolené|Notifications are not allowed|알림이 허용되지 않았습니다|Benachrichtigungen sind nicht erlaubt
+Tento prehliadač oznámenia nepodporuje.|This browser doesn't support notifications.|이 브라우저는 알림을 지원하지 않습니다.|Dieser Browser unterstützt keine Benachrichtigungen.
+Takto bude vyzerať pripomienka. Dobrú chuť!|This is what a reminder will look like. Enjoy your meal!|알림은 이렇게 표시됩니다. 맛있게 드세요!|So sieht eine Erinnerung aus. Guten Appetit!
+Napite sa vody|Drink some water|물을 마시세요|Trinken Sie etwas Wasser
+Dnes je deň meal prepu: navarte jedlá vopred.|Today is meal prep day: cook the meals ahead.|오늘은 밀프렙 날입니다. 식사를 미리 만들어 두세요.|Heute ist Meal-Prep-Tag: Kochen Sie die Mahlzeiten vor.
+Dnes je nákupný deň, pozrite si nákupný zoznam.|Today is shopping day, take a look at the shopping list.|오늘은 장보는 날입니다. 장보기 목록을 확인하세요.|Heute ist Einkaufstag, sehen Sie sich die Einkaufsliste an.
+Podľa nich sa počítajú kalórie a bielkoviny. Jedálniček sa nemení, len porcie.|Calories and protein are calculated from them. The meal plan doesn't change, only the portions.|이를 기준으로 칼로리와 단백질이 계산됩니다. 식단은 바뀌지 않고 1회 분량만 바뀝니다.|Danach werden Kalorien und Eiweiß berechnet. Der Speiseplan ändert sich nicht, nur die Portionen.
+Tento účet zmazať nemôžete.|You can't delete this account.|이 계정은 삭제할 수 없습니다.|Dieses Konto können Sie nicht löschen.
+Rola je zmenená.|The role has been changed.|역할이 변경되었습니다.|Die Rolle wurde geändert.
+Účet je zmazaný.|The account has been deleted.|계정이 삭제되었습니다.|Das Konto wurde gelöscht.
+Profil je zmazaný.|The profile has been deleted.|프로필이 삭제되었습니다.|Das Profil wurde gelöscht.
+Nepodarilo sa načítať.|Couldn't load.|불러오지 못했습니다.|Das Laden ist fehlgeschlagen.
+Týždeň je hotový|The week is ready|한 주 식단이 완성되었습니다|Die Woche ist fertig
+Dátum;Jedlo (čas);Recept;kcal;Bielkoviny g;Sacharidy g;Tuky g;Cena €|Date;Meal (time);Recipe;kcal;Protein g;Carbs g;Fat g;Price €|날짜;식사(시간);레시피;kcal;단백질 g;탄수화물 g;지방 g;가격 €|Datum;Mahlzeit (Zeit);Rezept;kcal;Eiweiß g;Kohlenhydrate g;Fett g;Preis €
+Nákupný zoznam je zoskupený podľa obchodov, každý obchod má medzisúčet a hore je prehľad „Nákup podľa obchodov“|The shopping list is grouped by store, each store has a subtotal and there is an overview "Shopping by store" at the top|장보기 목록이 매장별로 묶이고 매장마다 소계가 있으며 상단에 "매장별 장보기" 요약이 있습니다|Die Einkaufsliste ist nach Geschäften gruppiert, jedes Geschäft hat eine Zwischensumme und oben gibt es die Übersicht „Einkauf nach Geschäften“
+Zásoby z chladničky a špajze vidno aj v nákupe: koľko ušetríte zo zásob a čo sa z nich použije|Stock from the fridge and pantry also shows in shopping: how much you save from stock and what gets used|냉장고와 식료품 저장실의 재고가 장보기에도 표시됩니다: 재고로 얼마나 절약하고 무엇을 쓰는지 보여줍니다|Die Vorräte aus Kühlschrank und Vorratskammer sieht man auch im Einkauf: wie viel Sie durch die Vorräte sparen und was davon verbraucht wird
+Týždenný jedálniček jedným klikom podľa cieľov a rozpočtu (tlačidlo „Týždeň jedným klikom“)|A weekly meal plan in one click based on goals and budget ("One-click week" button)|목표와 예산에 맞춘 주간 식단을 한 번의 클릭으로 ("한 번에 한 주" 버튼)|Wochenspeiseplan mit einem Klick nach Zielen und Budget (Schaltfläche „Woche mit einem Klick“)
+Rodinný režim: profil sa dá pripojiť k rodine so spoločným jedálničkom, nákupom a zásobami, každý má svoj tracker (serverová časť je pripravená v kóde)|Family mode: a profile can join a family with a shared meal plan, shopping and stock, each person has their own tracker (the server part is prepared in the code)|가족 모드: 프로필을 가족에 연결해 식단, 장보기, 재고를 공유하고 각자 자신의 트래커를 쓸 수 있습니다 (서버 부분은 코드에 준비되어 있습니다)|Familienmodus: Ein Profil kann sich mit einer Familie verbinden und Speiseplan, Einkauf und Vorräte teilen, jede Person hat ihren eigenen Tracker (der Serverteil ist im Code vorbereitet)
+V profile je tlačidlo „Spustiť sprievodcu znova“ a tlačidlo Odhlásiť sa je vždy vľavo dole|The profile has a "Run the setup wizard again" button, and the Sign out button is always at the bottom left|프로필에 "마법사 다시 시작" 버튼이 있고 로그아웃 버튼은 항상 왼쪽 아래에 있습니다|Im Profil gibt es die Schaltfläche „Assistenten erneut starten“, und die Schaltfläche Abmelden ist immer links unten
+Tmavšia prihlasovacia stránka a tlačidlo „Vyskúšať ukážku bez registrácie“, ktoré hneď otvorí ukážkový profil|A darker sign-in page and a "Try the demo without signing up" button that opens a sample profile right away|더 어두운 로그인 페이지와 체험 프로필을 바로 여는 "가입 없이 체험하기" 버튼|Eine dunklere Anmeldeseite und die Schaltfläche „Demo ohne Registrierung ausprobieren“, die sofort ein Beispielprofil öffnet
+Pripomienky: čas jedla, pitný režim, deň meal prepu a nákupný deň (v Nastaveniach; hlásenie v aplikácii a oznámenie prehliadača, kým je stránka otvorená)|Reminders: meal time, drinking water, meal prep day and shopping day (in Settings; shown in the app and as a browser notification while the page is open)|알림: 식사 시간, 물 마시기, 밀프렙 날, 장보는 날 (설정에서; 페이지가 열려 있는 동안 앱과 브라우저 알림으로 표시)|Erinnerungen: Essenszeit, Trinken, Meal-Prep-Tag und Einkaufstag (in den Einstellungen; Hinweis in der App und als Browser-Benachrichtigung, solange die Seite geöffnet ist)
+Farebná téma a svetlý/tmavý režim sa ukladajú k účtu a po prihlásení sa vrátia také, aké ste naposledy nastavili|The colour theme and light/dark mode are saved to your account and come back as you last set them after signing in|색상 테마와 라이트/다크 모드가 계정에 저장되어 로그인하면 마지막 설정 그대로 돌아옵니다|Farbthema und heller/dunkler Modus werden im Konto gespeichert und kehren nach der Anmeldung so zurück, wie Sie sie zuletzt eingestellt haben
+Profil prerobený: karta pre každého člena s dennými cieľmi a telom a mierami vedľa seba, rýchle úpravy stravovania priamo v profile|Profile redesigned: a card for each member with daily targets and body and measurements side by side, quick diet tweaks right in the profile|프로필 개편: 구성원마다 일일 목표와 몸·신체 치수를 나란히 보여주는 카드, 프로필에서 바로 하는 빠른 식단 조정|Profil überarbeitet: eine Karte für jedes Mitglied mit Tageszielen sowie Körper und Maßen nebeneinander, schnelle Ernährungsanpassungen direkt im Profil
+Telesné miery v čase (hmotnosť, pás, boky, hrudník, paža, stehno, krk, tuk) s grafom a cieľovou hmotnosťou, odhadom času a odporúčaným pitným režimom|Body measurements over time (weight, waist, hips, chest, arm, thigh, neck, fat) with a chart and target weight, time estimate and recommended fluid intake|시간에 따른 신체 치수(체중, 허리, 엉덩이, 가슴, 팔, 허벅지, 목, 체지방)를 그래프, 목표 체중, 예상 기간, 권장 수분 섭취량과 함께 제공|Körpermaße im Zeitverlauf (Gewicht, Taille, Hüfte, Brust, Oberarm, Oberschenkel, Hals, Fett) mit Diagramm und Zielgewicht, Zeitschätzung und empfohlener Trinkmenge
+História a reporty za 7 dní, 30 dní alebo celé obdobie: kalórie, živiny, výdavky, grafy a export do CSV|History and reports for 7 days, 30 days or the whole period: calories, nutrients, spending, charts and CSV export|7일, 30일 또는 전체 기간의 기록과 리포트: 칼로리, 영양소, 지출, 차트, CSV 내보내기|Verlauf und Berichte für 7 Tage, 30 Tage oder den gesamten Zeitraum: Kalorien, Nährstoffe, Ausgaben, Diagramme und CSV-Export
+Meškanie jedla: časovače na Dashboarde aj v Dennom trackeri, odpočítavanie do najbližšieho jedla a možnosť jedlo vynechať bez odpisu zo zásob|Late meals: timers on the Dashboard and in the Daily tracker, a countdown to the next meal, and the option to skip a meal without taking it from stock|식사 지연: 대시보드와 일일 트래커의 타이머, 다음 식사까지 카운트다운, 재고 차감 없이 식사 건너뛰기|Verspätete Mahlzeiten: Timer im Dashboard und im Tages-Tracker, Countdown bis zur nächsten Mahlzeit und die Möglichkeit, eine Mahlzeit ohne Abzug von den Vorräten auszulassen
+Svetlé témy Micín, Žaby a Potkany majú výrazné obrysy kariet a polí a tmavšie pozadie, aby sa biele plochy nestrácali|The light themes Micín, Frogs and Rats have bold outlines on cards and fields and a darker background so white areas don't get lost|밝은 테마 Micín, 개구리, 쥐는 카드와 입력란의 윤곽이 뚜렷하고 배경이 더 어두워 흰 영역이 묻히지 않습니다|Die hellen Themen Micín, Frösche und Ratten haben deutliche Umrisse bei Karten und Feldern und einen dunkleren Hintergrund, damit weiße Flächen nicht untergehen
+V menu je poradie Ingrediencie a Recepty, tlačidlo Odhlásiť sa je stále na dohľad|In the menu the order is Ingredients and Recipes, and the Sign out button is always in view|메뉴 순서가 식재료, 레시피로 바뀌었고 로그아웃 버튼이 항상 보입니다|Im Menü steht die Reihenfolge Zutaten und Rezepte, die Schaltfläche Abmelden ist immer in Sicht
+Téma Micín je úplne bez zelenej: aj tmavnutie za oknami, oznámenia, chladnička a farba lišty prehliadača|The Micín theme has no green at all: also the darkening behind windows, notices, the fridge and the browser bar colour|Micín 테마에는 초록색이 전혀 없습니다: 창 뒤의 어두운 배경, 알림, 냉장고, 브라우저 막대 색까지|Das Thema Micín kommt völlig ohne Grün aus: auch das Abdunkeln hinter Fenstern, Hinweise, Kühlschrank und die Farbe der Browserleiste
+Profilová fotka: nahranie, zmena a zmazanie|Profile photo: upload, change and delete|프로필 사진: 업로드, 변경, 삭제|Profilfoto: hochladen, ändern und löschen
+Nová farebná téma Micín podľa kocúra Felixa a prekreslené tapety Žaby a Potkany (téma Potkany je sivá s ružovými prvkami)|A new Micín colour theme based on Felix the cat and redrawn Frogs and Rats wallpapers (the Rats theme is grey with pink elements)|고양이 펠릭스를 본뜬 새 색상 테마 Micín, 그리고 다시 그린 개구리와 쥐 배경화면 (쥐 테마는 회색에 분홍색 요소)|Ein neues Farbthema Micín nach dem Kater Felix und neu gezeichnete Hintergründe Frösche und Ratten (das Thema Ratten ist grau mit rosa Elementen)
+Zoznam zmien pod účtom správcu a číslo verzie s kódovým menom na prihlásení|The change log under the admin account and the version number with its code name on the sign-in page|관리자 계정 아래의 변경 내역과 로그인 화면의 코드명이 붙은 버전 번호|Änderungsprotokoll unter dem Administratorkonto und die Versionsnummer mit Codenamen auf der Anmeldeseite
+Správa pre administrátora: všetky účty a profily, zmena roly, reset hesla, zmazanie a otvorenie ako používateľ|Admin area: all accounts and profiles, role change, password reset, deletion and opening as a user|관리자 화면: 모든 계정과 프로필, 역할 변경, 비밀번호 재설정, 삭제, 사용자로 열기|Verwaltung für Administratoren: alle Konten und Profile, Rollenwechsel, Passwort zurücksetzen, Löschen und als Benutzer öffnen
+Sekcie receptov (Testovacie, Kulturistické, Na chudnutie, Kórejské, Moje recepty) a 20 kórejských receptov s novými surovinami|Recipe sections (Test, Bodybuilding, Weight loss, Korean, My recipes) and 20 Korean recipes with new ingredients|레시피 섹션(테스트, 보디빌딩, 다이어트, 한식, 내 레시피)과 새 식재료가 포함된 한식 레시피 20개|Rezeptbereiche (Test, Bodybuilding, Abnehmen, Koreanisch, Meine Rezepte) und 20 koreanische Rezepte mit neuen Zutaten
+Meal prep: každý deň, na dva dni, dvakrát týždenne, raz týždenne alebo len obedy vopred, s kartami pre deň varenia|Meal prep: every day, for two days, twice a week, once a week or just lunches ahead, with cards for the cooking day|밀프렙: 매일, 이틀 치, 주 2회, 주 1회 또는 점심만 미리, 요리하는 날용 카드 포함|Meal Prep: jeden Tag, für zwei Tage, zweimal pro Woche, einmal pro Woche oder nur Mittagessen vorab, mit Karten für den Kochtag
+Panel „Akcie a ceny“ v nákupe, ryby a morské plody v preferenciách zvlášť|An "Deals and prices" panel in shopping, and fish and seafood listed separately in preferences|장보기의 "할인 및 가격" 패널, 선호 설정에서 생선과 해산물을 따로 표시|Bereich „Angebote und Preise“ im Einkauf, Fisch und Meeresfrüchte getrennt in den Einstellungen
+Prvá pre-alpha verzia: nová prihlasovacia stránka s obrázkom, návodom krok za krokom, výberom jazyka (SK, EN, KO) a impressom|The first pre-alpha version: a new sign-in page with a picture, step-by-step guide, language choice (SK, EN, KO) and an imprint|첫 프리알파 버전: 그림, 단계별 안내, 언어 선택(SK, EN, KO), 저작권 표기가 있는 새 로그인 페이지|Erste Pre-Alpha-Version: neue Anmeldeseite mit Bild, Schritt-für-Schritt-Anleitung, Sprachauswahl (SK, EN, KO) und Impressum
+Hodiny a dátum v hlavičke, časy jedál počas dňa a odpočítavanie do najbližšieho jedla|Clock and date in the header, meal times during the day and a countdown to the next meal|상단의 시계와 날짜, 하루 중 식사 시간, 다음 식사까지의 카운트다운|Uhr und Datum in der Kopfzeile, Essenszeiten im Tagesverlauf und Countdown bis zur nächsten Mahlzeit
+Farebné témy S&B, Žaby a Potkany s tapetou|Colour themes S&B, Frogs and Rats with a wallpaper|배경화면이 있는 색상 테마 S&B, 개구리, 쥐|Farbthemen S&B, Frösche und Ratten mit Hintergrundbild
+Účet správcu z nastavení servera, minimálne heslo 5 znakov, testovacie prihlásenie v artifacte|The admin account from the server settings, a minimum password of 5 characters, a test sign-in in the artifact|서버 설정에서 만든 관리자 계정, 최소 비밀번호 5자, 아티팩트의 테스트 로그인|Administratorkonto aus den Servereinstellungen, Mindestpasswort 5 Zeichen, Testanmeldung im Artifact
+Nasadenie na GitHub Pages s ukážkou odkazu a skripty na inštaláciu a aktualizáciu servera|Deployment to GitHub Pages with a link preview and scripts for installing and updating the server|링크 미리보기가 있는 GitHub Pages 배포와 서버 설치 및 업데이트 스크립트|Bereitstellung auf GitHub Pages mit Link-Vorschau sowie Skripte zur Installation und Aktualisierung des Servers
+Základ aplikácie: recepty, jedálniček na mesiac, nákupný zoznam, chladnička, denník, profily, jazyky SK/EN/KO, prihlásenie a registrácia na hosting|App foundation: recipes, a month's meal plan, shopping list, fridge, diary, profiles, SK/EN/KO languages, sign-in and registration on hosting|앱 기본 틀: 레시피, 월간 식단, 장보기 목록, 냉장고, 일기장, 프로필, SK/EN/KO 언어, 호스팅 로그인과 회원가입|Grundlage der App: Rezepte, Speiseplan für einen Monat, Einkaufsliste, Kühlschrank, Tagebuch, Profile, Sprachen SK/EN/KO, Anmeldung und Registrierung auf dem Hosting
+splnené|reached|달성|erreicht
+Nemčina ako štvrtý jazyk (SK, EN, DE, KO): všetky texty, suroviny, recepty aj zoznam zmien|German as the fourth language (SK, EN, DE, KO): all texts, ingredients, recipes and the change log|독일어가 네 번째 언어로 추가되었습니다(SK, EN, DE, KO): 모든 텍스트, 식재료, 레시피, 변경 내역|Deutsch als vierte Sprache (SK, EN, DE, KO): alle Texte, Zutaten, Rezepte und das Änderungsprotokoll
+Doplnené chýbajúce preklady v angličtine a kórejčine: stav jedla (Nezjedené), Vynechať jedlo, História a reporty, Profil, Telo a miery, nákup podľa obchodov, upozornenia a ďalšie texty|Added missing English and Korean translations: meal status (Not eaten), Skip meal, History and reports, Profile, Body and measurements, shopping by store, notices and other texts|누락된 영어·한국어 번역 추가: 식사 상태(안 먹음), 식사 건너뛰기, 기록과 리포트, 프로필, 몸과 신체 치수, 매장별 장보기, 알림 등|Fehlende englische und koreanische Übersetzungen ergänzt: Mahlzeitenstatus (Nicht gegessen), Mahlzeit auslassen, Verlauf und Berichte, Profil, Körper und Maße, Einkauf nach Geschäften, Hinweise und weitere Texte
+Preložené sú aj oznámenia prehliadača a hlavička exportu CSV; v nemčine sa ceny píšu s desatinnou čiarkou|Browser notifications and the CSV export header are translated too; in German prices use a decimal comma|브라우저 알림과 CSV 내보내기 머리글도 번역되었으며, 독일어에서는 가격에 소수점 쉼표를 사용합니다|Auch Browser-Benachrichtigungen und die Kopfzeile des CSV-Exports sind übersetzt; im Deutschen werden Preise mit Dezimalkomma geschrieben
+Žaby|Frogs|개구리|Frösche
+Potkany|Rats|쥐|Ratten
+`);
+
+/* additional rules with numbers or names (v0.5.x), for en, ko and de */
+(()=>{const pl=(n,one,many)=>+String(n).replace(",",".")===1?one:many;const T=t=>trT(t);
+const BM=/^(podváha|v norme|nadváha|obezita) \(orientačne, nerozlišuje svaly a tuk\)$/;
+I18N.en.rules.push(
+ [/^(.+) kg (dole|hore)$/,(m,a,w)=>`${a} kg ${w==="dole"?"to lose":"to gain"}`],
+ [/^(.+): nezjedené, meškanie (.+)$/,(m,a,b)=>`${T(a)}: not eaten, ${b} late`],[/^(.+): nezjedené$/,(m,a)=>`${T(a)}: not eaten`],
+ [/^Profil (.+), otvoriť sekciu Profil$/,(m,a)=>`Profile ${T(a)}, open the Profile section`],
+ [/^(Chladnička|Špajza): (\d+)$/,(m,a,n)=>`${T(a)}: ${n}`],
+ [/^(\d+) (?:položka|položky|položiek)$/,(m,n)=>`${n} ${pl(n,"item","items")}`],
+ [/^Plán aj nákup s nimi počítajú, preto ich nekupujete znova\. Zo zásob sa použije (\d+) (?:surovina|surovín) ?, ušetríte asi$/,(m,n)=>`The plan and shopping count them, so you don't buy them again. From stock, ${n} ${pl(n,"ingredient","ingredients")} will be used, saving about`],
+ [/^Plán aj nákup s nimi počítajú, preto ich nekupujete znova\. Zo zásob sa použije (\d+) (?:surovina|surovín), ušetríte asi$/,(m,n)=>`The plan and shopping count them, so you don't buy them again. From stock, ${n} ${pl(n,"ingredient","ingredients")} will be used, saving about`],
+ [/^(\d+) (?:deň|dni|dní) so záznamom$/,(m,n)=>`${n} ${pl(n,"day","days")} with entries`],
+ [/^za deň, cieľ (.+)$/,"per day, goal $1"],[/^≈ (.+) za deň$/,"≈ $1 per day"],[/^cieľ (.+)$/,"goal $1"],
+ [/^(\d+) (?:rok|roky|rokov)$/,(m,n)=>`${n} ${pl(n,"year","years")}`],
+ [BM,(m,a)=>`${T(a)} (approximate, doesn't distinguish muscle from fat)`],
+ [/^Rozumné rozpätie hmotnosti pre vašu výšku: (.+) kg\. Odporúčaný pitný režim asi (.+) l denne\.$/,"A reasonable weight range for your height: $1 kg. Recommended fluid intake is about $2 l a day."],
+ [/^Pri dodržaní plánu približne (.+) týždňov \((.+) kg týždenne\)\.$/,"If you stick to the plan, in about $1 weeks ($2 kg per week)."],
+ [/^Vývoj hmotnosti \((.+)\)$/,"Weight trend ($1)"],
+ [/^Týždeň je hotový: nákup asi (.+) z rozpočtu (.+)$/,"The week is ready: shopping about $1 of a $2 budget"],
+ [/^(\d+) jedál · asi (\d+) min$/,(m,a,b)=>`${a} ${pl(a,"meal","meals")} · about ${b} min`],
+ [/^Deň varenia: (.+)$/,(m,a)=>"Cooking day: "+T(a)],
+ [/^V tento deň nakúpite a uvaríte (obedy|obedy a večere) na (\d+) (?:deň|dni|dní)\. Rozdeľte do krabičiek: čo sa nezje do 3 dní, patrí do mrazničky\.$/,(m,a,n)=>`On this day you shop and cook ${a==="obedy"?"lunches":"lunches and dinners"} for ${n} ${pl(n,"day","days")}. Portion them into boxes: whatever won't be eaten within 3 days goes in the freezer.`],
+ [/^(\d+) porcií do (chladničky|mrazničky)$/,(m,n,w)=>`${n} ${pl(n,"serving","servings")} for the ${w==="chladničky"?"fridge":"freezer"}`],
+ [/^od (.+) do (.+)$/,"from $1 to $2"],[/^\((\d+) akčných cien\)$/,"($1 deal prices)"],[/^(.+) o (\d{1,2}:\d{2})$/,"$1 at $2"],
+ [/^Verzia (.+)$/,"Version $1"],[/^· kódové meno „(.+)“$/,"· code name “$1”"],
+ [/^🔔 (.+)$/,(m,a)=>"🔔 "+T(a)],[/^Je čas: (.+)$/,(m,a)=>"Time for: "+T(a)],[/^Za (\d+) min: (.+)$/,(m,n,a)=>`In ${n} min: ${T(a)}`],
+ [/^Napite sa vody \(denne asi (.+) l\)$/,"Drink some water (about $1 l a day)"]);
+I18N.ko.rules.push(
+ [/^(.+) kg (dole|hore)$/,(m,a,w)=>`${a} kg ${w==="dole"?"감량 필요":"증량 필요"}`],
+ [/^(.+): nezjedené, meškanie (.+)$/,(m,a,b)=>`${T(a)}: 안 먹음, ${b} 지연`],[/^(.+): nezjedené$/,(m,a)=>`${T(a)}: 안 먹음`],
+ [/^Profil (.+), otvoriť sekciu Profil$/,(m,a)=>`프로필 ${T(a)}, 프로필 섹션 열기`],
+ [/^(Chladnička|Špajza): (\d+)$/,(m,a,n)=>`${T(a)}: ${n}`],
+ [/^(\d+) (?:položka|položky|položiek)$/,"$1개 항목"],
+ [/^Plán aj nákup s nimi počítajú, preto ich nekupujete znova\. Zo zásob sa použije (\d+) (?:surovina|surovín), ušetríte asi$/,"식단과 장보기에 이미 반영되어 다시 사지 않습니다. 재고에서 식재료 $1개를 사용하며 절약 금액은 약"],
+ [/^(\d+) (?:deň|dni|dní) so záznamom$/,"기록이 있는 날 $1일"],
+ [/^za deň, cieľ (.+)$/,"하루 기준, 목표 $1"],[/^≈ (.+) za deň$/,"≈ 하루 $1"],[/^cieľ (.+)$/,"목표 $1"],
+ [/^(\d+) (?:rok|roky|rokov)$/,"$1세"],
+ [BM,(m,a)=>`${T(a)} (대략적이며 근육과 지방을 구분하지 않음)`],
+ [/^Rozumné rozpätie hmotnosti pre vašu výšku: (.+) kg\. Odporúčaný pitný režim asi (.+) l denne\.$/,"키에 적절한 체중 범위: $1 kg. 권장 수분 섭취량은 하루 약 $2 l입니다."],
+ [/^Pri dodržaní plánu približne (.+) týždňov \((.+) kg týždenne\)\.$/,"계획을 지키면 약 $1주 ($2 kg/주)."],
+ [/^Vývoj hmotnosti \((.+)\)$/,"체중 변화 ($1)"],
+ [/^Týždeň je hotový: nákup asi (.+) z rozpočtu (.+)$/,"한 주 식단 완성: 장보기 약 $1 (예산 $2)"],
+ [/^(\d+) jedál · asi (\d+) min$/,"$1끼 · 약 $2분"],
+ [/^Deň varenia: (.+)$/,(m,a)=>"요리하는 날: "+T(a)],
+ [/^V tento deň nakúpite a uvaríte (obedy|obedy a večere) na (\d+) (?:deň|dni|dní)\. Rozdeľte do krabičiek: čo sa nezje do 3 dní, patrí do mrazničky\.$/,(m,a,n)=>`이 날 장을 보고 ${n}일 치 ${a==="obedy"?"점심":"점심과 저녁"}을 만듭니다. 용기에 나눠 담고 3일 안에 먹지 않을 것은 냉동하세요.`],
+ [/^(\d+) porcií do (chladničky|mrazničky)$/,(m,n,w)=>`${w==="chladničky"?"냉장":"냉동"} ${n}인분`],
+ [/^od (.+) do (.+)$/,"$1부터 $2까지"],[/^\((\d+) akčných cien\)$/,"(할인 가격 $1개)"],[/^(.+) o (\d{1,2}:\d{2})$/,"$1 $2"],
+ [/^Verzia (.+)$/,"버전 $1"],[/^· kódové meno „(.+)“$/,"· 코드명 “$1”"],
+ [/^🔔 (.+)$/,(m,a)=>"🔔 "+T(a)],[/^Je čas: (.+)$/,(m,a)=>"식사 시간: "+T(a)],[/^Za (\d+) min: (.+)$/,(m,n,a)=>`${n}분 후: ${T(a)}`],
+ [/^Napite sa vody \(denne asi (.+) l\)$/,"물을 마시세요 (하루 약 $1 l)"]);
+I18N.de.rules.push(
+ [/^(.+) kg (dole|hore)$/,(m,a,w)=>`${a} kg ${w==="dole"?"abzunehmen":"zuzunehmen"}`],
+ [/^(.+): nezjedené, meškanie (.+)$/,(m,a,b)=>`${T(a)}: nicht gegessen, ${b} Verspätung`],[/^(.+): nezjedené$/,(m,a)=>`${T(a)}: nicht gegessen`],
+ [/^Profil (.+), otvoriť sekciu Profil$/,(m,a)=>`Profil ${T(a)}, Bereich Profil öffnen`],
+ [/^(Chladnička|Špajza): (\d+)$/,(m,a,n)=>`${T(a)}: ${n}`],
+ [/^(\d+) (?:položka|položky|položiek)$/,(m,n)=>`${n} ${pl(n,"Position","Positionen")}`],
+ [/^Plán aj nákup s nimi počítajú, preto ich nekupujete znova\. Zo zásob sa použije (\d+) (?:surovina|surovín), ušetríte asi$/,(m,n)=>`Plan und Einkauf berücksichtigen sie, deshalb kaufen Sie sie nicht noch einmal. Aus den Vorräten ${pl(n,"wird","werden")} ${n} ${pl(n,"Zutat","Zutaten")} verwendet, Sie sparen etwa`],
+ [/^(\d+) (?:deň|dni|dní) so záznamom$/,(m,n)=>`${n} ${pl(n,"Tag","Tage")} mit Einträgen`],
+ [/^za deň, cieľ (.+)$/,"pro Tag, Ziel $1"],[/^≈ (.+) za deň$/,"≈ $1 pro Tag"],[/^cieľ (.+)$/,"Ziel $1"],
+ [/^(\d+) (?:rok|roky|rokov)$/,"$1 Jahre"],
+ [BM,(m,a)=>`${T(a)} (Richtwert, unterscheidet nicht zwischen Muskeln und Fett)`],
+ [/^Rozumné rozpätie hmotnosti pre vašu výšku: (.+) kg\. Odporúčaný pitný režim asi (.+) l denne\.$/,"Vernünftiger Gewichtsbereich für Ihre Größe: $1 kg. Empfohlene Trinkmenge etwa $2 l pro Tag."],
+ [/^Pri dodržaní plánu približne (.+) týždňov \((.+) kg týždenne\)\.$/,"Wenn Sie sich an den Plan halten, in etwa $1 Wochen ($2 kg pro Woche)."],
+ [/^Vývoj hmotnosti \((.+)\)$/,"Gewichtsverlauf ($1)"],
+ [/^Týždeň je hotový: nákup asi (.+) z rozpočtu (.+)$/,"Die Woche ist fertig: Einkauf etwa $1 bei einem Budget von $2"],
+ [/^(\d+) jedál · asi (\d+) min$/,(m,a,b)=>`${a} ${pl(a,"Mahlzeit","Mahlzeiten")} · etwa ${b} Min.`],
+ [/^Deň varenia: (.+)$/,(m,a)=>"Kochtag: "+T(a)],
+ [/^V tento deň nakúpite a uvaríte (obedy|obedy a večere) na (\d+) (?:deň|dni|dní)\. Rozdeľte do krabičiek: čo sa nezje do 3 dní, patrí do mrazničky\.$/,(m,a,n)=>`An diesem Tag kaufen Sie ein und kochen ${a==="obedy"?"Mittagessen":"Mittag- und Abendessen"} für ${n} ${pl(n,"Tag","Tage")}. Teilen Sie alles in Boxen auf: Was Sie nicht innerhalb von 3 Tagen essen, kommt ins Gefrierfach.`],
+ [/^(\d+) porcií do (chladničky|mrazničky)$/,(m,n,w)=>`${n} ${pl(n,"Portion","Portionen")} für ${w==="chladničky"?"den Kühlschrank":"das Gefrierfach"}`],
+ [/^od (.+) do (.+)$/,"von $1 bis $2"],[/^\((\d+) akčných cien\)$/,"($1 Angebotspreise)"],[/^(.+) o (\d{1,2}:\d{2})$/,"$1 um $2"],
+ [/^Verzia (.+)$/,"Version $1"],[/^· kódové meno „(.+)“$/,"· Codename „$1“"],
+ [/^🔔 (.+)$/,(m,a)=>"🔔 "+T(a)],[/^Je čas: (.+)$/,(m,a)=>"Zeit für: "+T(a)],[/^Za (\d+) min: (.+)$/,(m,n,a)=>`In ${n} Min.: ${T(a)}`],
+ [/^Napite sa vody \(denne asi (.+) l\)$/,"Trinken Sie etwas Wasser (etwa $1 l pro Tag)"]);
+for(const L of [I18N.en,I18N.ko,I18N.de])L.rules.push([/^(.+?)\. (Ciele sú výpočet podľa rovnice Mifflin-St Jeor a slúžia na orientáciu\. .*)$/,(m,a,b)=>T(a)+". "+T(b)]);
+})();
