@@ -411,7 +411,7 @@ const APP_VERSION="v0.5.0-pre-alpha",APP_CODENAME="Reďkovka";window.APP_VERSION
 /* change log, newest first; each version gets a vegetable code name */
 const RELEASED="0.4.0"; /* last version put on GitHub/server; small changes go into the top (upcoming) entry, a new number is issued only at the next sync */
 const CHANGELOG=[
-["0.5.0","Reďkovka","2026-12-18",["Nákupný zoznam je zoskupený podľa obchodov, každý obchod má medzisúčet a hore je prehľad „Nákup podľa obchodov“","Zásoby z chladničky a špajze vidno aj v nákupe: koľko ušetríte zo zásob a čo sa z nich použije","Týždenný jedálniček jedným klikom podľa cieľov a rozpočtu (tlačidlo „Týždeň jedným klikom“)","Tmavšia prihlasovacia stránka a tlačidlo „Vyskúšať ukážku bez registrácie“, ktoré hneď otvorí ukážkový profil","Pripomienky: čas jedla, pitný režim, deň meal prepu a nákupný deň (v Nastaveniach; hlásenie v aplikácii a oznámenie prehliadača, kým je stránka otvorená)"]],
+["0.5.0","Reďkovka","2026-12-18",["Nákupný zoznam je zoskupený podľa obchodov, každý obchod má medzisúčet a hore je prehľad „Nákup podľa obchodov“","Zásoby z chladničky a špajze vidno aj v nákupe: koľko ušetríte zo zásob a čo sa z nich použije","Týždenný jedálniček jedným klikom podľa cieľov a rozpočtu (tlačidlo „Týždeň jedným klikom“)","Rodinný režim: profil sa dá pripojiť k rodine so spoločným jedálničkom, nákupom a zásobami, každý má svoj tracker (serverová časť je pripravená v kóde)","V profile je tlačidlo „Spustiť sprievodcu znova“ a tlačidlo Odhlásiť sa je vždy vľavo dole","Tmavšia prihlasovacia stránka a tlačidlo „Vyskúšať ukážku bez registrácie“, ktoré hneď otvorí ukážkový profil","Pripomienky: čas jedla, pitný režim, deň meal prepu a nákupný deň (v Nastaveniach; hlásenie v aplikácii a oznámenie prehliadača, kým je stránka otvorená)"]],
 ["0.4.0","Tekvica","2026-12-18",["Farebná téma a svetlý/tmavý režim sa ukladajú k účtu a po prihlásení sa vrátia také, aké ste naposledy nastavili","Profil prerobený: karta pre každého člena s dennými cieľmi a telom a mierami vedľa seba, rýchle úpravy stravovania priamo v profile","Telesné miery v čase (hmotnosť, pás, boky, hrudník, paža, stehno, krk, tuk) s grafom a cieľovou hmotnosťou, odhadom času a odporúčaným pitným režimom","História a reporty za 7 dní, 30 dní alebo celé obdobie: kalórie, živiny, výdavky, grafy a export do CSV","Meškanie jedla: časovače na Dashboarde aj v Dennom trackeri, odpočítavanie do najbližšieho jedla a možnosť jedlo vynechať bez odpisu zo zásob","Svetlé témy Micín, Žaby a Potkany majú výrazné obrysy kariet a polí a tmavšie pozadie, aby sa biele plochy nestrácali","V menu je poradie Ingrediencie a Recepty, tlačidlo Odhlásiť sa je stále na dohľad","Téma Micín je úplne bez zelenej: aj tmavnutie za oknami, oznámenia, chladnička a farba lišty prehliadača"]],
 ["0.3.0","Paprika","2026-12-18",["Profilová fotka: nahranie, zmena a zmazanie","Nová farebná téma Micín podľa kocúra Felixa a prekreslené tapety Žaby a Potkany (téma Potkany je sivá s ružovými prvkami)","Zoznam zmien pod účtom správcu a číslo verzie s kódovým menom na prihlásení"]],
 ["0.2.0","Cuketa","2026-12-18",["Správa pre administrátora: všetky účty a profily, zmena roly, reset hesla, zmazanie a otvorenie ako používateľ","Sekcie receptov (Testovacie, Kulturistické, Na chudnutie, Kórejské, Moje recepty) a 20 kórejských receptov s novými surovinami","Meal prep: každý deň, na dva dni, dvakrát týždenne, raz týždenne alebo len obedy vopred, s kartami pre deň varenia","Panel „Akcie a ceny“ v nákupe, ryby a morské plody v preferenciách zvlášť"]],
@@ -672,13 +672,20 @@ const laySel=k=>`<div class="lays" role="group" aria-label="Zobrazenie">${[["gri
 const PR={list:{},active:null};
 let db=null,uid=null,PM="local",sample=null,ready=false,unsubs=[],LS={profiles:{},active:null,data:{},offers:{},lib:{ing:{},rec:{}}};
 function lsLoad(){try{Object.assign(LS,JSON.parse(localStorage.getItem("nakupy3"))||{})}catch(e){}}
-function lsSave(){if(PM==="db")return true;if(PR.active)LS.data[PR.active]={state:S.state,fridge:S.fridge,eaten:S.eaten,items:S.items};LS.profiles=PR.list;LS.active=PR.active;LS.lib=LIB;if(!db)LS.offers=S.offers;try{localStorage.setItem("nakupy3",JSON.stringify(LS));return true}catch(e){return false}}
+/* family mode: a profile can join a household (profile.family={host,person}); plan, profile data, checks, measures, stock and extra shopping items then live in the host profile, the tracker (eaten) stays personal */
+const FAM_SH=["profile","mealplan","checks","measures"],isSh=(c,id)=>c==="fridge"||c==="items"||(c==="state"&&FAM_SH.includes(id)),
+famOf=pid=>{const h=PR.list[pid]?.family?.host;return h&&h!==pid&&PR.list[h]&&!PR.list[h].family?h:null};
+function lsSave(){if(PM==="db")return true;if(PR.active){const fam=famOf(PR.active);
+  if(fam){const h=LS.data[fam]||(LS.data[fam]={state:{},fridge:{},eaten:{},items:{}});h.fridge=S.fridge;h.items=S.items;h.state=h.state||{};for(const k of FAM_SH){if(S.state[k]===undefined)delete h.state[k];else h.state[k]=S.state[k]}
+    LS.data[PR.active]={state:Object.fromEntries(Object.entries(S.state).filter(([k])=>!FAM_SH.includes(k))),fridge:{},eaten:S.eaten,items:{}}}
+  else LS.data[PR.active]={state:S.state,fridge:S.fridge,eaten:S.eaten,items:S.items}};LS.profiles=PR.list;LS.active=PR.active;LS.lib=LIB;if(!db)LS.offers=S.offers;try{localStorage.setItem("nakupy3",JSON.stringify(LS));return true}catch(e){return false}}
 function say(t){$("status").textContent=t;$("status").hidden=!t}
 const ubase=()=>"data/users/"+uid,pbase=pid=>ubase()+"/p_"+pid;
 async function put(col,id,val){const shared=col==="offers";if(!shared&&!PR.active)return;
   if(val===null)delete S[col][id];else S[col][id]=val;render();
+  if(col==="state"&&id==="profile"&&val&&!famOf(PR.active)){const nm=(val.people||[]).map(x=>x.name),pr=PR.list[PR.active];if(pr&&JSON.stringify(pr.ppl||[])!==JSON.stringify(nm))setProfileDoc(PR.active,{...pr,ppl:nm})}
   if(shared?!db:PM!=="db"){lsSave();return}
-  try{const ref=db.doc((shared?"offers":pbase(PR.active)+"/"+col)+"/"+id);val===null?await ref.delete():await ref.set(val)}
+  try{const fm=!shared&&famOf(PR.active),ref=db.doc((shared?"offers":pbase(fm&&isSh(col,id)?fm:PR.active)+"/"+col)+"/"+id);val===null?await ref.delete():await ref.set(val)}
   catch(e){say(shared?"Akciu sa nepodarilo uložiť.":"Zmenu sa nepodarilo uložiť. Skúste to znova.");console.warn(e)}}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const byCreated=(a,b)=>(PR.list[a].created||0)-(PR.list[b].created||0);
@@ -686,13 +693,19 @@ async function saveMeta(){if(PM!=="db")return lsSave();try{await db.doc(ubase()+
 async function setProfileDoc(pid,v){PR.list[pid]=v;render();if(PM!=="db")return lsSave();try{await db.doc(pbase(pid)).set(v)}catch(e){say("Profil sa nepodarilo uložiť.");console.warn(e)}}
 function attach(pid){
   unsubs.forEach(u=>u());unsubs=[];PR.active=pid||null;for(const c of PCOLS)S[c]={};UI.week=null;UI.period=0;UI.day=null;UI.person=0;
-  if(!pid||PM!=="db"){const d=pid&&LS.data[pid]||{};for(const c of PCOLS)S[c]=d[c]||{};ready=true;lsSave();render();return}
+  const fam=pid?famOf(pid):null;if(fam)UI.person=+PR.list[pid].family.person||0;
+  if(!pid||PM!=="db"){const d=pid&&LS.data[pid]||{};for(const c of PCOLS)S[c]=d[c]||{};
+    if(fam){const h=LS.data[fam]||(LS.data[fam]={state:{},fridge:{},eaten:{},items:{}});S.fridge=h.fridge||(h.fridge={});S.items=h.items||(h.items={});S.state={...S.state};for(const k of FAM_SH){if(h.state&&h.state[k]!==undefined)S.state[k]=h.state[k];else delete S.state[k]}}
+    ready=true;lsSave();render();return}
   ready=false;say("Načítavam profil…");render();
-  const seen=new Set,timer=setTimeout(()=>say("Údaje sa zatiaľ nedajú načítať. Skontrolujte pripojenie."),10000);
-  for(const c of PCOLS)unsubs.push(db.collection(pbase(pid)+"/"+c).onSnapshot(q=>{if(PR.active!==pid)return;
-    S[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));if(!q.metadata.fromCache)seen.add(c);
-    if(seen.size===PCOLS.length&&!ready){ready=true;clearTimeout(timer);say("")}if(ready)render()},
-    ()=>{clearTimeout(timer);say("Údaje profilu sa nepodarilo načítať.")}))}
+  const seen=new Set,timer=setTimeout(()=>say("Údaje sa zatiaľ nedajú načítať. Skontrolujte pripojenie."),10000),need=PCOLS.length+(fam?1:0),part={own:{},hst:{}};
+  const fail=()=>{clearTimeout(timer);say("Údaje profilu sa nepodarilo načítať.")},done=k=>{if(seen.size>=need&&!ready){ready=true;clearTimeout(timer);say("")}if(ready)render()};
+  for(const c of PCOLS){const hostC=fam&&(c==="fridge"||c==="items");
+    if(c==="state"&&fam){const sub=(base,kind)=>db.collection(base+"/state").onSnapshot(q=>{if(PR.active!==pid)return;
+        part[kind]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]).filter(([id])=>kind==="hst"?FAM_SH.includes(id):!FAM_SH.includes(id)));S.state={...part.own,...part.hst};if(!q.metadata.fromCache)seen.add("state_"+kind);done("state_"+kind)},fail);
+      unsubs.push(sub(pbase(pid),"own"),sub(pbase(fam),"hst"));continue}
+    unsubs.push(db.collection(pbase(hostC?fam:pid)+"/"+c).onSnapshot(q=>{if(PR.active!==pid)return;
+      S[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));if(!q.metadata.fromCache)seen.add(c);done(c)},fail))}}
 async function createProfile(name,sum,extra={}){const pid=newId();await setProfileDoc(pid,{name,sum,created:Date.now(),...extra});attach(pid);await saveMeta();return pid}
 const DEMO_FRIDGE=[["vaj",550],["mli",1000],["ryz",1000],["zem",2000],["cib",1000],["mas",250],["ces",500],["muk",1000],["jab",1000]];
 async function startDemo(){if(W.saving)return;const ex=Object.keys(PR.list).find(k=>PR.list[k].demo);if(ex){$("wiz").hidden=true;W.d=null;await switchProfile(ex);UI.view="plan";return render()}
@@ -1149,6 +1162,22 @@ function saveRec(){const g=id=>$(id).value.trim(),n=id=>Math.max(0,+String(g(id)
   if(sh.photo!==undefined)putPic(nid,sh.photo);
   putLib("rec",k,doc);openSheet({rid:nid});toast(r?"Recept je uložený":"Recept je pridaný")}
 function delRec(rid){const r=RX[rid];if(!r)return;putLib("rec",r.src,{...LIB.rec[r.src],deleted:true});closeSheet();toast("Recept je zmazaný")}
+const pplOf=h=>PR.list[h]?.ppl||LS.data?.[h]?.state?.profile?.people?.map(p=>p.name)||[];
+function famSection(){const id=PR.active;if(!id)return"";const fam=famOf(id),cands=Object.keys(PR.list).filter(k=>k!==id&&!PR.list[k].family).sort(byCreated);
+  if(fam){const n=pplOf(fam),pi=+PR.list[id].family.person||0;
+    return`<section class="card pad stack"><h2>Rodinný režim</h2><p style="margin:0">Tento profil je pripojený k rodine <b>${esc(PR.list[fam].name)}</b>${n[pi]?` ako <b>${esc(n[pi])}</b>`:""}. Jedálniček, nákup, zásoby a ciele sú spoločné, denný tracker (čo ste zjedli) má každý svoj.</p><div><button class="ghost" data-a="famleave">Odpojiť od rodiny</button></div></section>`}
+  if(!cands.length)return`<section class="card pad stack"><h2>Rodinný režim</h2><p class="muted" style="margin:0">Spoločný jedálniček, nákup a zásoby pre rodinu: každý člen má svoj profil a vlastný tracker. Najprv vytvorte ďalší profil (Profil, + Nový profil), potom ho tu pripojíte k rodine.</p></section>`;
+  const hs=UI.famHost&&cands.includes(UI.famHost)?UI.famHost:cands[0],n=pplOf(hs);
+  return`<section class="card pad stack"><h2>Rodinný režim</h2><p class="muted" style="margin:0">Pripojte tento profil k rodine: bude mať spoločný jedálniček, nákup a zásoby s ostatnými, každý si ale odškrtáva a sleduje svoje jedlá. Vlastný jedálniček tohto profilu sa po pripojení nezobrazí.</p>
+  <label class="lbl">Rodina (profil, ktorý drží spoločný plán)<select id="fam-host">${cands.map(k=>`<option value="${k}" ${k===hs?"selected":""}>${esc(PR.list[k].name)}</option>`).join("")}</select></label>
+  ${n.length?`<label class="lbl">Ja som<select id="fam-person">${n.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join("")}</select></label>`:`<small class="muted">Vybraný profil ešte nemá jedálniček, najprv ho vytvorte tam.</small>`}
+  <div class="row"><button class="btn" data-a="famjoin">Pripojiť k rodine</button>${S.state.profile?"":`<button class="ghost" data-a="wiz">Radšej nastaviť vlastný profil</button>`}</div></section>`}
+async function famJoin(){const id=PR.active,host=$("fam-host")?.value,person=+($("fam-person")?.value||0);if(!id||!host||!PR.list[host])return toast("Vyberte rodinu.");
+  const v={...PR.list[id],family:{host,person}};PR.list[id]=v;attach(id);UI.view="domov";render();
+  if(PM==="db")try{await db.doc(pbase(id)).set(v)}catch(e){say("Profil sa nepodarilo uložiť.");console.warn(e)}else lsSave();toast("Profil je pripojený k rodine")}
+async function famLeave(){const id=PR.active;if(!id)return;const v={...PR.list[id]};delete v.family;
+  if(PM!=="db")LS.data[id]={state:{...S.state},fridge:{...S.fridge},eaten:S.eaten,items:{...S.items}};
+  PR.list[id]=v;attach(id);render();if(PM==="db")try{await db.doc(pbase(id)).set(v)}catch(e){say("Profil sa nepodarilo uložiť.");console.warn(e)}else lsSave();toast("Profil je odpojený od rodiny")}
 function viewNastavenia(sim){const v=$("v-nastavenia"),pf=S.state.profile,plan=S.state.mealplan,tm=THEME||"system";
   const own=[Object.values(ING).filter(I=>I.custom&&!I.deleted).length,REC.filter(r=>r.custom).length];
   const ch=(k,val,l,on)=>`<button class="chip" data-setc="${k}" data-v="${val}" aria-pressed="${on}">${l}</button>`;
@@ -1157,6 +1186,7 @@ function viewNastavenia(sim){const v=$("v-nastavenia"),pf=S.state.profile,plan=S
   <div><label>Režim zobrazenia</label><div class="chips">${[["light","Svetlý"],["dark","Tmavý"],["system","Podľa zariadenia"]].map(([k,l])=>`<button class="chip" data-themeset="${k}" aria-pressed="${tm===k}">${l}</button>`).join("")}</div></div>
   <div><label>Farba stránky</label><div class="chips">${Object.entries(ACCENTS).map(([k,[n]])=>`<button class="chip colchip" data-setacc="${k}" aria-pressed="${ACC===k}">${sw(k)}<span>${n}</span></button>`).join("")}</div></div></section>
   <section class="card pad stack"><h2>Profily</h2>${profileCard().replace('class="card pad row" style="margin-bottom:14px;','class="row" style="')}<div><button class="ghost" data-a="demo">${Object.values(PR.list).some(p=>p.demo)?"Otvoriť ukážkový profil":"Pridať ukážkový profil"}</button></div></section>`;
+  h+=famSection();
   if(pf){h+=`<section class="card pad stack"><h2>Časy jedál</h2><p class="muted" style="margin:0">Na dashboarde uvidíte, kedy je najbližšie jedlo a koľko času zostáva.</p>
   ${SLOTS.filter(k=>k==="l"||k==="d"||(k==="b"&&pf.breakfast)||(k==="s"&&pf.snack)||(k==="o"&&olov(pf))).map(k=>`<label class="lbl">${SLN[k]}<input type="time" data-mt="${k}" value="${mtime(pf,k)}" required></label>`).join("")}</section>
   <section class="card pad stack"><h2>Pripomienky</h2><p class="muted" style="margin:0">Hlásenie sa ukáže v aplikácii a ako oznámenie prehliadača, kým je stránka otvorená.</p>
@@ -1218,7 +1248,7 @@ const phLinks=id=>`<button class="link" data-photo="pf_${id}">${photo("pf_"+id)?
 const initial=n=>(String(n||"?").trim()[0]||"?").toUpperCase();
 const nprof=n=>n+(n===1?" uložený profil":n>1&&n<5?" uložené profily":" uložených profilov");
 function profileCard(){const p=PR.list[PR.active]||{},n=Object.keys(PR.list).length;
-  return`<div class="card pad row" style="margin-bottom:14px;justify-content:space-between"><div class="row" style="flex-wrap:nowrap;min-width:0">${avat(PR.active,p.name)}<div style="min-width:0"><div class="eyebrow">Aktívny profil</div><b style="font-size:20px">${esc(p.name||"Môj profil")}</b><small>${nprof(n)} · ${PM==="db"?"vidíte ich len vy":"uložené v tomto prehliadači"}</small><div class="row" style="gap:4px 16px">${phLinks(PR.active)}</div></div></div><div class="row"><button class="ghost" data-a="profiles">Prepnúť alebo spravovať</button><button class="btn" data-a="newprof">+ Nový profil</button>${window.appLogout?`<button class="ghost" data-a="applogout">Odhlásiť sa</button>`:""}</div></div>`}
+  return`<div class="card pad row" style="margin-bottom:14px;justify-content:space-between"><div class="row" style="flex-wrap:nowrap;min-width:0">${avat(PR.active,p.name)}<div style="min-width:0"><div class="eyebrow">Aktívny profil</div><b style="font-size:20px">${esc(p.name||"Môj profil")}</b><small>${nprof(n)} · ${PM==="db"?"vidíte ich len vy":"uložené v tomto prehliadači"}</small><div class="row" style="gap:4px 16px">${phLinks(PR.active)}</div></div></div><div class="row"><button class="ghost" data-a="profiles">Prepnúť alebo spravovať</button><button class="btn" data-a="newprof">+ Nový profil</button><button class="ghost" data-a="wiz">Spustiť sprievodcu znova</button>${window.appLogout?`<button class="ghost" data-a="applogout">Odhlásiť sa</button>`:""}</div></div>`}
 function renderProfiles(){const ids=Object.keys(PR.list).sort(byCreated),sh=UI.sheet;
   let h=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="sh-t">Moje profily</h2><button class="ghost" data-a="close">Zavrieť</button></div>
   <p class="muted">${PM==="db"?"Profily sú uložené vo vašom účte a vidíte ich len vy.":"Profily sú uložené v tomto prehliadači."} Každý profil má vlastný jedálniček, nákup, chladničku a denný tracker.</p><div class="card"><div class="gbody">`;
@@ -1231,7 +1261,7 @@ function render(){
   nav();const pf=S.state.profile;$("demo").hidden=!(ready&&pf&&PR.list[PR.active]?.demo);
   for(const k of Object.keys(VIEWS))$("v-"+k).hidden=k!==UI.view||!ready;
   if(!ready)return;
-  if(!pf){if($("wiz").hidden&&!W.d&&!W.saving)openWiz(PR.active?"edit":"new");return}
+  if(!pf&&UI.view!=="nastavenia"){if($("wiz").hidden&&!W.d&&!W.saving)openWiz(PR.active?"edit":"new");return}
   if(S.state.mealplan?.days){const key=PR.active+"|"+(S.state.mealplan.created||S.state.mealplan.seed)+"|"+JSON.stringify(shares(pf));
     if(FILLED!==key){FILLED=key;const np=structuredClone(S.state.mealplan);if(fillSlots(np,pf))return put("state","mealplan",np)}}
   const plan=S.state.mealplan,sim=plan&&plan.days?simulate(plan,pf):null;
@@ -1404,6 +1434,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");
   if(t.dataset.pdel2)return deleteProfile(t.dataset.pdel2);
   if(!ready)return;
   if(a==="genweek")return makeWeekPlan();
+  if(a==="famjoin")return famJoin();if(a==="famleave")return famLeave();
   if(a==="gen")return makePlan(S.state.mealplan?.month&&S.state.mealplan.month>=ym(today())?S.state.mealplan.month:ym(today()));
   if(a==="gennext"){makePlan(nextMonth(S.state.mealplan.month));UI.view="plan";return render()}
   if(t.dataset.day!==undefined){if(t.dataset.day)UI.day=t.dataset.day;return render()}
@@ -1422,7 +1453,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");
 document.addEventListener("input",e=>{const t=e.target;
   if(t.dataset.wi&&W.d){const[k,i]=t.dataset.wi.split("-");if(k==="pname")W.name=t.value;else if(k==="budget"){W.d.budget=+t.value;$("bval").textContent=eur(+t.value)}else W.d.people[+i][k]=t.value}
   if(t.id==="fq"){UI.f.q=t.value;viewRecepty()}if(t.id==="igq"){UI.ig.q=t.value;viewIng()}if(t.id==="rf-q")rfSearch();if(t.classList.contains("rfg")||t.id==="rf-portions")rfSum();if(t.id==="ffq"){UI.fq=t.value;viewChladnicka()}});
-document.addEventListener("change",e=>{const t=e.target;
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="fam-host"){UI.famHost=t.value;return render()}
   if(t.id==="fsort"){UI.f.sort=t.value;viewRecepty()}if(t.id==="igsort"){UI.ig.sort=t.value;viewIng()}
   if(t.dataset.mt){const pf=S.state.profile;if(!pf)return;const k=t.dataset.mt,v=/^\d\d:\d\d$/.test(t.value)?t.value:MT_DEF[k];put("state","profile",{...pf,mealTimes:{...(pf.mealTimes||{}),[k]:v}});toast("Nastavenie je uložené");return}
   if(t.dataset.set){const pf=S.state.profile;if(!pf)return;let v=t.value;if(t.dataset.set==="budget"){v=Math.max(20,Math.min(2000,+v||pf.budget))}put("state","profile",{...pf,[t.dataset.set]:v});toast("Nastavenie je uložené")}

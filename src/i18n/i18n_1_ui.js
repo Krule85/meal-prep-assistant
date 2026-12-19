@@ -395,6 +395,14 @@ Vyskúšať pripomienku|Try a reminder|알림 시험
 Hlásenie sa ukáže v aplikácii a ako oznámenie prehliadača, kým je stránka otvorená.|Reminders appear in the app and as a browser notification while the page is open.|페이지가 열려 있는 동안 앱과 브라우저 알림으로 표시됩니다.
 Vyskúšať ukážku bez registrácie|Try the demo without signing up|가입 없이 체험하기
 Otvorí ukážkový profil s hotovým jedálničkom. Nič sa nezakladá, účet netreba.|Opens a sample profile with a ready meal plan. Nothing is created, no account needed.|완성된 식단이 있는 샘플 프로필을 엽니다. 계정이 필요 없습니다.
+Spustiť sprievodcu znova|Run the setup wizard again|설정 마법사 다시 실행
+Rodinný režim|Family mode|가족 모드
+Spoločný jedálniček, nákup a zásoby pre rodinu: každý člen má svoj profil a vlastný tracker. Najprv vytvorte ďalší profil (Profil, + Nový profil), potom ho tu pripojíte k rodine.|Shared meal plan, shopping and stock for the family: each member has their own profile and tracker. First create another profile (Profile, + New profile), then join it to the family here.|가족 공동 식단, 장보기, 재고: 구성원마다 자기 프로필과 트래커가 있습니다. 먼저 다른 프로필을 만든 다음 여기서 가족에 연결하세요.
+Rodina (profil, ktorý drží spoločný plán)|Family (the profile that holds the shared plan)|가족 (공동 계획을 가진 프로필)
+Ja som|I am|나는
+Pripojiť k rodine|Join the family|가족에 연결
+Odpojiť od rodiny|Leave the family|가족에서 나가기
+Radšej nastaviť vlastný profil|Set up my own profile instead|내 프로필을 직접 설정
 Zoznam zmien|Change log|변경 내역
 Autor|Author|제작자
 Časy jedál|Meal times|식사 시간
