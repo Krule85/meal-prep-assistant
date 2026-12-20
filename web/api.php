@@ -1,12 +1,13 @@
 <?php
 // Stravovanie: serverová časť (PHP 8 + MySQL/MariaDB). Nastavenia sú v config.php.
 declare(strict_types=1);
+ob_start(); // stray output (e.g. a BOM or blank line in config.php) must not spoil the JSON answer
 require __DIR__ . '/config.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
-function out($v, int $code = 200): never { http_response_code($code); echo json_encode($v, JSON_UNESCAPED_UNICODE); exit; }
+function out($v, int $code = 200): never { while (ob_get_level()) ob_end_clean(); http_response_code($code); echo json_encode($v, JSON_UNESCAPED_UNICODE); exit; }
 function fail(int $code, string $err, string $msg = ''): never { out(['error' => $err, 'message' => $msg], $code); }
 
 try {

@@ -4,7 +4,8 @@ const API="api.php",ESC=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<"
 async function call(a,body,opt={}){const get=!body||opt.get,url=API+"?a="+a+(get&&body?"&"+new URLSearchParams(body):"");let r,j=null;
   try{r=await fetch(url,{method:get?"GET":"POST",credentials:"same-origin",cache:"no-store",signal:opt.signal,headers:get?{}:{"Content-Type":"application/json","X-App":"1"},body:get?undefined:JSON.stringify(body)})}
   catch(e){throw{code:e.name==="AbortError"?"cancelled":"unavailable",message:"Server nie je dostupný. Skontrolujte pripojenie."}}
-  try{j=await r.json()}catch(e){}
+  try{j=JSON.parse((await r.text()).replace(/^\uFEFF/,"").trim())}catch(e){}
+  if(r.ok&&!j)throw{code:"bad_reply",message:"Server poslal neplatnú odpoveď. Skontrolujte, či je súbor config.php uložený ako UTF-8 bez BOM a bez prázdnych riadkov pred <?php."}
   if(!r.ok)throw{code:j?.error||"unavailable",status:r.status,message:j?.message||"Chyba servera ("+r.status+")."};
   return j}
 
