@@ -11,7 +11,7 @@ const DB_PASS = '';   // heslo k databáze
 // Správca (admin): meno a heslo (aspoň 5 znakov), ktoré si tu vymyslíte. Účet sa vytvorí sám pri prvom
 // otvorení stránky. Potom heslo odtiaľto zmažte (zmeníte ho v aplikácii v časti Účet).
 // Keď tu nič nevyplníte, správcom sa stane ten, kto sa na stránke zaregistruje ako prvý.
-const ADMIN_NAME = '';
+const ADMIN_NAME = 'admin';
 const ADMIN_PASSWORD = '';
 
 // Rodinný kód: vymyslite si ho a pošlite rodine. Bez neho sa nikto ďalší nezaregistruje.
