@@ -138,9 +138,14 @@ if ($a === 'register') {
 if ($a === 'login') {
   schema();
   if (limited('login:' . $IP, 10, 900)) fail(429, 'rate_limited', 'Priveľa neúspešných pokusov. Skúste to o 15 minút.');
-  $u = one('SELECT id,name,pass,admin FROM ln_users WHERE login=?', [mb_strtolower(trim($str('name')))]);
-  if (!$u || !password_verify($str('password'), $u['pass'])) { bump('login:' . $IP, 900); fail(401, 'auth', 'Nesprávne meno alebo heslo.'); }
-  if (password_needs_rehash($u['pass'], PASSWORD_DEFAULT)) run('UPDATE ln_users SET pass=? WHERE id=?', [password_hash($str('password'), PASSWORD_DEFAULT), $u['id']]);
+  $nm = trim($str('name')); $nm2 = trim(preg_replace('/\s+/u', ' ', $nm) ?? $nm);
+  $u = one('SELECT id,name,pass,admin FROM ln_users WHERE login=?', [mb_strtolower($nm2)]) ?: ($nm2 !== $nm ? one('SELECT id,name,pass,admin FROM ln_users WHERE login=?', [mb_strtolower($nm)]) : null);
+  // the password is tried as typed first (old accounts), then without surrounding spaces and with other Unicode forms of accents (phones write them differently)
+  $ok = false; $pw = $str('password'); $cands = [$pw, trim($pw)];
+  if (class_exists('Normalizer')) foreach ([$pw, trim($pw)] as $c) { foreach ([Normalizer::FORM_C, Normalizer::FORM_D] as $f) { $n = Normalizer::normalize($c, $f); if (is_string($n)) $cands[] = $n; } }
+  if ($u) foreach (array_unique($cands) as $c) if (password_verify($c, $u['pass'])) { $ok = true; $pw = $c; break; }
+  if (!$u || !$ok) { bump('login:' . $IP, 900); fail(401, 'auth', 'Nesprávne meno alebo heslo.'); }
+  if (password_needs_rehash($u['pass'], PASSWORD_DEFAULT)) run('UPDATE ln_users SET pass=? WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
   startSession((int)$u['id']); out(['user' => userOut($u)]);
 }
 if ($a === 'logout') {
