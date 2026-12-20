@@ -908,6 +908,17 @@ Správca sa po prihlásení dostane rovno na stránku Správa a úvodný sprievo
 Balík pre hosting je bez súboru config.php, takže pri aktualizácii na FTP sa vyplnené nastavenia neprepíšu|The hosting package comes without config.php, so a FTP update does not overwrite your filled-in settings|호스팅용 패키지에는 config.php가 없으므로 FTP로 업데이트해도 입력한 설정이 덮어쓰이지 않습니다|Das Hosting-Paket enthält keine config.php, daher werden beim FTP-Update die ausgefüllten Einstellungen nicht überschrieben
 Prihlásenie je tolerantnejšie na mobile: odstránia sa medzery navyše v mene aj v hesle a rozdielny zápis diakritiky, pole mena nepíše automaticky veľké písmeno|Sign-in is more forgiving on phones: extra spaces in the name and password and different ways of writing accents are ignored, and the name field no longer capitalises automatically|로그인이 휴대폰에서 더 관대해졌습니다. 이름과 비밀번호의 불필요한 공백과 악센트 표기 차이는 무시되고, 이름 입력란은 자동으로 대문자를 쓰지 않습니다|Die Anmeldung ist auf dem Handy nachsichtiger: überflüssige Leerzeichen in Name und Passwort sowie unterschiedliche Schreibweisen von Akzenten werden ignoriert, und das Namensfeld schreibt nicht mehr automatisch groß
 Server si poradí aj s neviditeľným znakom alebo prázdnym riadkom v config.php (chyba „Cannot read properties of null“) a pri neplatnej odpovedi ukáže zrozumiteľnú hlášku|The server also copes with an invisible character or a blank line in config.php (the "Cannot read properties of null" error) and shows a clear message on an invalid reply|서버는 config.php의 보이지 않는 문자나 빈 줄("Cannot read properties of null" 오류)도 처리하고, 잘못된 응답에는 알아보기 쉬운 메시지를 표시합니다|Der Server kommt auch mit einem unsichtbaren Zeichen oder einer Leerzeile in config.php zurecht (Fehler „Cannot read properties of null“) und zeigt bei einer ungültigen Antwort eine verständliche Meldung
+V sprievodcovi pri údajoch o ľuďoch sa zlé pole zvýrazní červeno a hláška povie presne, čo opraviť (napr. „Vek musí byť 14 až 100 rokov.“), pre každú osobu zvlášť|In the setup guide the wrong field in the people step is highlighted in red and the message says exactly what to fix (e.g. "Age must be 14 to 100 years."), for each person separately|설정 마법사의 인원 단계에서 잘못된 입력란이 빨갛게 표시되고, 무엇을 고쳐야 하는지(예: "나이는 14세에서 100세 사이여야 합니다.") 사람별로 정확히 안내합니다|Im Einrichtungsassistenten wird im Schritt Personen das falsche Feld rot markiert, und die Meldung nennt genau, was zu korrigieren ist (z. B. „Das Alter muss 14 bis 100 Jahre betragen.“), für jede Person einzeln
+Doplňte meno.|Enter a name.|이름을 입력하세요.|Bitte einen Namen eingeben.
+Vek musí byť 14 až 100 rokov.|Age must be 14 to 100 years.|나이는 14세에서 100세 사이여야 합니다.|Das Alter muss 14 bis 100 Jahre betragen.
+Výška musí byť 120 až 220 cm.|Height must be 120 to 220 cm.|키는 120cm에서 220cm 사이여야 합니다.|Die Größe muss 120 bis 220 cm betragen.
+Hmotnosť musí byť 35 až 250 kg.|Weight must be 35 to 250 kg.|몸무게는 35kg에서 250kg 사이여야 합니다.|Das Gewicht muss 35 bis 250 kg betragen.
+Osoba 1:|Person 1:|1번째 사람:|Person 1:
+Osoba 2:|Person 2:|2번째 사람:|Person 2:
+Osoba 3:|Person 3:|3번째 사람:|Person 3:
+Osoba 4:|Person 4:|4번째 사람:|Person 4:
+Osoba 5:|Person 5:|5번째 사람:|Person 5:
+Osoba 6:|Person 6:|6번째 사람:|Person 6:
 Žaby|Frogs|개구리|Frösche
 Potkany|Rats|쥐|Ratten
 `);

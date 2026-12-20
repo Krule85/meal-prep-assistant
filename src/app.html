@@ -122,6 +122,7 @@ ol.steps{padding-left:22px;margin:0}ol.steps li{margin-bottom:8px}
 
 /* wizard */
 #wiz{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto}
+#wiz input.bad{border-color:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.3)}
 #wiz .wrap{max-width:720px;padding-block:calc(env(safe-area-inset-top,0px) + 20px) 130px}
 .prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 22px}
 .prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
@@ -412,6 +413,7 @@ const APP_VERSION="v0.7.1-pre-alpha",APP_CODENAME="Petržlen";window.APP_VERSION
 /* change log, newest first; each version gets a vegetable code name */
 const RELEASED="0.7.1"; /* last version put on GitHub/server; small changes go into the top (upcoming) entry, a new number is issued only at the next sync */
 const CHANGELOG=[
+["0.8.0","Pastinák","2026-12-20",["V sprievodcovi pri údajoch o ľuďoch sa zlé pole zvýrazní červeno a hláška povie presne, čo opraviť (napr. „Vek musí byť 14 až 100 rokov.“), pre každú osobu zvlášť"]],
 ["0.7.1","Petržlen","2026-12-20",["Prihlásenie je tolerantnejšie na mobile: odstránia sa medzery navyše v mene aj v hesle a rozdielny zápis diakritiky, pole mena nepíše automaticky veľké písmeno","Server si poradí aj s neviditeľným znakom alebo prázdnym riadkom v config.php (chyba „Cannot read properties of null“) a pri neplatnej odpovedi ukáže zrozumiteľnú hlášku"]],
 ["0.7.0","Zeler","2026-12-20",["Správca sa po prihlásení dostane rovno na stránku Správa a úvodný sprievodca sa mu zbytočne nespúšťa","Balík pre hosting je bez súboru config.php, takže pri aktualizácii na FTP sa vyplnené nastavenia neprepíšu"]],
 ["0.6.0","Mrkva","2026-12-19",["Jednotná hlavička na každej stránke: dátum, čas, nadpis a nástroje rovnako ako na Dashboarde","Tmavá prihlasovacia stránka aj na serveri","Nemčina ako štvrtý jazyk (SK, EN, DE, KO): všetky texty, suroviny, recepty aj zoznam zmien","Doplnené chýbajúce preklady v angličtine a kórejčine: stav jedla (Nezjedené), Vynechať jedlo, História a reporty, Profil, Telo a miery, nákup podľa obchodov, upozornenia a ďalšie texty","Preložené sú aj oznámenia prehliadača a hlavička exportu CSV; v nemčine sa ceny píšu s desatinnou čiarkou"]],
@@ -1312,6 +1314,11 @@ const STEPS=["vitaj","ludia","ciel","strava","alergie","chute","nakup","suhrn"];
 const blankPerson=n=>({name:"Osoba "+n,sex:"z",age:"",h:"",w:"",act:1.375,goal:"keep"});
 function openWiz(mode="edit"){const pf=mode==="edit"?S.state.profile:null,n=Object.keys(PR.list).length;W.mode=mode;W.d=pf?structuredClone(pf):{people:[blankPerson(1)],diet:"all",highprot:false,lowcarb:false,allergens:[],dislikes:[],cuisines:[],spicy:true,maxTime:45,breakfast:true,snack:true,olovrant:true,leftovers:true,budget:150,stores:STORES.slice(),maxStores:2,shopEvery:7,month:"this"};
   if(!W.d.month)W.d.month="this";if(!W.d.cookMode)W.d.cookMode="daily";if(!W.d.cookStyle)W.d.cookStyle=W.d.cookMode==="batch"?"batch1":W.d.leftovers?"two":"daily";if(!W.d.batchEvery)W.d.batchEvery=7;if(!W.d.batchSlots)W.d.batchSlots="ld";if(typeof W.d.batchDishes!=="number")W.d.batchDishes=4;if(typeof W.d.cookDay!=="number")W.d.cookDay=0;if(typeof W.d.fitness!=="boolean")W.d.fitness=false;if(typeof W.d.olovrant!=="boolean")W.d.olovrant=olov(W.d);W.name=mode==="edit"&&PR.active?PR.list[PR.active]?.name||"Môj profil":n?"Profil "+(n+1):"Môj profil";W.step=mode==="new"&&!n?0:1;W.err="";$("wiz").hidden=false;renderWiz()}
+function personErrs(d){const out=[],bad=[],multi=d.people.length>1;d.people.forEach((p,i)=>{const pre=multi?`<span>Osoba ${i+1}:</span> `:"",add=(id,m)=>{out.push(`<span class="perr">${pre}<span>${m}</span></span>`);bad.push(id)};
+  if(!p.name.trim())add("w-name-"+i,"Doplňte meno.");
+  if(!(+p.age>=14&&+p.age<=100))add("w-age-"+i,"Vek musí byť 14 až 100 rokov.");
+  if(!(+p.h>=120&&+p.h<=220))add("w-h-"+i,"Výška musí byť 120 až 220 cm.");
+  if(!(+p.w>=35&&+p.w<=250))add("w-w-"+i,"Hmotnosť musí byť 35 až 250 kg.")});return{html:out.join("<br>"),bad}}
 function personOk(p){return p.name.trim()&&+p.age>=14&&+p.age<=100&&+p.h>=120&&+p.h<=220&&+p.w>=35&&+p.w<=250}
 function renderWiz(){
   const d=W.d,st=STEPS[W.step],ch=(g,v,l,on)=>`<button type="button" class="chip" data-w="${g}" data-v="${v}" aria-pressed="${!!on}">${l}</button>`,
@@ -1345,10 +1352,11 @@ function renderWiz(){
   const n=STEPS.length,last=W.step===n-1;
   $("wiz").innerHTML=`<div class="wrap"><div class="row" style="justify-content:space-between"><span class="eyebrow">${W.step?`Krok ${W.step} z ${n-1}`:"Sprievodca"}</span><span class="row" style="gap:8px">${tools()}${S.state.profile?`<button class="link" data-a="wclose">Zrušiť</button>`:""}</span></div><div class="prog"><i style="width:${W.step/(n-1)*100}%"></i></div>${st==="vitaj"?`<div class="lockup big">${logoMark(72)}${WM}</div>`:""}<h1 style="margin-bottom:14px">${title}</h1>${h}${W.err?`<p class="err" role="alert">${W.err}</p>`:""}</div>
   <div class="wfoot"><div class="row">${W.step?`<button class="ghost" data-a="wback">Späť</button>`:""}<button class="btn" data-a="${last?"wdone":"wnext"}">${W.step===0?"Začať":last?(W.mode==="new"?"Uložiť profil":"Uložiť zmeny"):"Ďalej"}</button></div></div>`;
+  if(W.bad?.length){W.bad.forEach(id=>{const e=$(id);if(e){e.classList.add("bad");e.setAttribute("aria-invalid","true")}});$(W.bad[0])?.focus({preventScroll:true})}
   $("wiz").scrollTop=0}
 function applyCookStyle(d){const s=d.cookStyle;d.cookMode=(s==="batch1"||s==="batch2"||s==="lunch")?"batch":"daily";d.leftovers=s==="two";d.batchEvery=s==="batch2"?3.5:7;d.batchSlots=s==="lunch"?"l":"ld";if(d.cookMode==="batch")d.shopEvery=7}
 function wizNext(){const st=STEPS[W.step],d=W.d;W.err="";
-  if(st==="ludia"&&!d.people.every(personOk))W.err="Doplňte meno, vek (14–100 rokov), výšku (120–220 cm) a hmotnosť (35–250 kg) pre každého.";
+  W.bad=[];if(st==="ludia"){const pe=personErrs(d);if(pe.bad.length){W.err=pe.html;W.bad=pe.bad}}
   if(st==="ludia"&&!W.name.trim())W.err="Zadajte názov profilu.";
   if(st==="nakup"&&!d.stores.length)W.err="Vyberte aspoň jeden obchod.";
   if(st==="alergie"&&!REC.some(r=>r.meal==="m"&&allowed(r,d)))W.err="S týmito obmedzeniami nezostal žiadny hlavný recept. Skúste niečo odobrať.";
