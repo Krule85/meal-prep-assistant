@@ -52,7 +52,7 @@ window.claude={use:async n=>{await gate;return n==="db"?db:n==="user"?user:n==="
 const st=document.createElement("style");
 st.textContent=`#login{position:fixed;inset:0;z-index:40;background:#0c1712;color:#e8f3ea;color-scheme:dark;overflow:auto;font:16px system-ui,sans-serif}
 #login :focus-visible{outline:3px solid #4fb583;outline-offset:2px}#login input:focus{border-color:#4fb583}
-#login .lwrap{display:flex;flex-wrap:wrap;min-height:100%}#login .hero{position:relative;flex:1 1 420px;min-height:340px;overflow:hidden;color:#fff;display:flex;align-items:flex-end}
+#login .lwrap{display:flex;flex-wrap:wrap;min-height:100%}@media(min-width:860px){#login .hero{position:sticky!important;top:0;height:100vh;align-self:flex-start}}#login .hero{position:relative;flex:1 1 420px;min-height:clamp(340px,72vw,640px);overflow:hidden;color:#fff;display:flex;align-items:flex-end}
 #login .cap{position:relative;padding:60px 32px 26px;background:linear-gradient(0deg,#0b3524f0 45%,#0b352400);width:100%;box-sizing:border-box}
 #login .side{flex:1 1 420px;display:flex;flex-direction:column;justify-content:space-between;padding:28px 24px;box-sizing:border-box;min-height:420px}
 #login .box{max-width:400px;width:100%;margin:auto;display:flex;flex-direction:column;gap:16px}#login form{display:flex;flex-direction:column;gap:14px}
