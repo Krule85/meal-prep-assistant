@@ -1,7 +1,16 @@
 /* Stravovanie on your own hosting: replaces Claude's storage, sign-in and AI search with api.php */
 (()=>{
 const API="api.php",ESC=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function call(a,body,opt={}){const get=!body||opt.get,url=API+"?a="+a+(get&&body?"&"+new URLSearchParams(body):"");let r,j=null;
+/* demo ("Hosť"): everything lives in memory of this browser tab, nothing is sent to the server or saved in the database */
+let DEMO=false;const MEM=new Map,pof=p=>p.slice(0,p.lastIndexOf("/"));
+async function demoCall(a,body){body=body||{};
+  if(a==="list"){const p=String(body.path||"");return{docs:[...MEM].filter(([k])=>pof(k)===p).sort((x,y)=>x[0]<y[0]?-1:1).map(([k,v])=>({id:k.slice(p.length+1),json:v}))}}
+  if(a==="set"){MEM.set(String(body.path),String(body.json));return{ok:true}}
+  if(a==="del"){MEM.delete(String(body.path));return{ok:true}}
+  if(a==="deltree"){const p=String(body.path);for(const k of [...MEM.keys()])if(k===p||k.startsWith(p+"/"))MEM.delete(k);return{ok:true}}
+  if(a==="logout")return{ok:true};
+  throw{code:"demo",message:"V ukážke to nie je možné. Vytvorte si účet."}}
+async function call(a,body,opt={}){if(DEMO)return demoCall(a,body);const get=!body||opt.get,url=API+"?a="+a+(get&&body?"&"+new URLSearchParams(body):"");let r,j=null;
   try{r=await fetch(url,{method:get?"GET":"POST",credentials:"same-origin",cache:"no-store",signal:opt.signal,headers:get?{}:{"Content-Type":"application/json","X-App":"1"},body:get?undefined:JSON.stringify(body)})}
   catch(e){throw{code:e.name==="AbortError"?"cancelled":"unavailable",message:"Server nie je dostupný. Skontrolujte pripojenie."}}
   try{j=JSON.parse((await r.text()).replace(/^\uFEFF/,"").trim())}catch(e){}
@@ -68,6 +77,7 @@ function showLogin(msg=""){let el=document.getElementById("login");if(!el){el=do
   if(INFO.first)mode="up";const up=mode==="up",V=window.APP_VERSION||"";
   el.innerHTML=`<div class="lwrap"><div class="hero">${LOGIN_HERO}<div class="cap"><div style="font-size:34px;font-weight:800;line-height:1.1">Meal Prep Assistant</div><div style="font-size:17px;opacity:.92;margin-top:6px">Jedálniček, nákup a zásoby pre celú rodinu</div></div></div>
   <div class="side"><div style="display:flex;justify-content:flex-end;--bg:#0c1712;--card:#16271e;--fg:#e8f3ea;--ink:#e8f3ea;--line:#2b4034;--acc:#4fb583;--accfg:#06210f;--soft:#1f3328;--mut:#a9bfb1">${typeof langSel==="function"?langSel():""}</div><div class="box"><div><h1 style="margin:0;font-size:30px;color:#e8f3ea">${LOGIN_T[INFO.first?"first":up?"up":"in"][0]}</h1><p style="margin:6px 0 0;color:#a9bfb1;font-size:17px">${LOGIN_T[INFO.first?"first":up?"up":"in"][1]}</p></div>
+  ${INFO.first?"":`<div style="display:flex;flex-direction:column;gap:8px"><button type="button" id="l-demo" style="padding:14px;border-radius:12px;border:2px dashed #4fb583;background:transparent;color:#4fb583;font:inherit;font-size:17px;font-weight:700;cursor:pointer">Vyskúšať ukážku bez registrácie</button><p style="margin:0;color:#a9bfb1;font-size:14px">Otvorí ukážkový profil s hotovým jedálničkom. Nič sa neukladá na server a účet netreba.</p></div>`}
   ${INFO.first?`<p class="info">Prvý účet bude správcom. Ďalší členovia rodiny sa pridajú s rodinným kódom.</p>`:INFO.registration?`<div class="tabs" role="group" aria-label="Prihlásenie"><button class="tab" type="button" data-lt="in" aria-pressed="${!up}">Prihlásiť sa</button><button class="tab" type="button" data-lt="up" aria-pressed="${up}">Nový účet</button></div>`:""}
   <form id="lf"><label>Meno<input id="l-name" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" required></label>
   <label>Heslo${up?" (aspoň 5 znakov)":""}<input id="l-pass" type="password" autocomplete="${up?"new-password":"current-password"}" ${up?'minlength="5"':""} required></label>
@@ -76,6 +86,8 @@ function showLogin(msg=""){let el=document.getElementById("login");if(!el){el=do
   ${dk(INFO.first||!INFO.registration?"":loginHelp(up,up&&!INFO.first))}${dk(INFO.first?loginHelp(true,false):"")}</div>
   <footer>Meal Prep Assistant <b>${ESC(V)}</b><br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
   el.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{mode=b.dataset.lt;showLogin()});
+  el.querySelector("#l-demo")?.addEventListener("click",()=>{DEMO=true;ME={id:"demo",name:"Hosť (ukážka)",admin:false,ai:false,demo:true};el.remove();chip();open();
+    let n=0;const t=setInterval(async()=>{n++;const w=document.getElementById("wiz");if((w&&!w.hidden&&window.startDemo)||n>60){clearInterval(t);try{await window.startDemo?.()}catch(e){window.render?.()}}},200)});
   const f=el.querySelector("#lf");if(!f)return;el.querySelector("#l-name").focus();
   f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector(".go");btn.disabled=true;
     try{const j=await call(up?"register":"login",{name:f.querySelector("#l-name").value,password:f.querySelector("#l-pass").value,code:f.querySelector("#l-code")?.value||""});
