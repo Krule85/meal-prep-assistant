@@ -84,7 +84,7 @@ function showLogin(msg=""){let el=document.getElementById("login");if(!el){el=do
   ${up&&!INFO.first?`<label>Rodinný kód<input id="l-code" autocomplete="off" required></label>`:""}
   <p class="err" id="l-err" role="alert">${ESC(msg)}</p><button class="go">${up?"Vytvoriť účet":"Prihlásiť sa"}</button></form>
   ${dk(INFO.first||!INFO.registration?"":loginHelp(up,up&&!INFO.first))}${dk(INFO.first?loginHelp(true,false):"")}</div>
-  <footer>Meal Prep Assistant <b>${ESC(V)}</b><br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
+  <footer>Meal Prep Assistant <b>${ESC(V)}</b>${window.APP_CODENAME?` „${ESC(window.APP_CODENAME)}“`:""}<br>© 2026 by Michal Dulovič · <a href="mailto:michal.dulovic@gmail.com">michal.dulovic@gmail.com</a><br>Všetky práva vyhradené</footer></div></div>`;
   el.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{mode=b.dataset.lt;showLogin()});
   el.querySelector("#l-demo")?.addEventListener("click",()=>{DEMO=true;ME={id:"demo",name:"Hosť (ukážka)",admin:false,ai:false,demo:true};el.remove();chip();open();
     let n=0;const t=setInterval(async()=>{n++;const w=document.getElementById("wiz");if((w&&!w.hidden&&window.startDemo)||n>60){clearInterval(t);try{await window.startDemo?.()}catch(e){window.render?.()}}},200)});
