@@ -1948,11 +1948,11 @@ Správca sa po prihlásení dostane rovno na stránku Správa a úvodný sprievo
 Balík pre hosting je bez súboru config.php, takže pri aktualizácii na FTP sa vyplnené nastavenia neprepíšu|The hosting package comes without config.php, so a FTP update does not overwrite your filled-in settings|호스팅용 패키지에는 config.php가 없으므로 FTP로 업데이트해도 입력한 설정이 덮어쓰이지 않습니다|Das Hosting-Paket enthält keine config.php, daher werden beim FTP-Update die ausgefüllten Einstellungen nicht überschrieben
 Prihlásenie je tolerantnejšie na mobile: odstránia sa medzery navyše v mene aj v hesle a rozdielny zápis diakritiky, pole mena nepíše automaticky veľké písmeno|Sign-in is more forgiving on phones: extra spaces in the name and password and different ways of writing accents are ignored, and the name field no longer capitalises automatically|로그인이 휴대폰에서 더 관대해졌습니다. 이름과 비밀번호의 불필요한 공백과 악센트 표기 차이는 무시되고, 이름 입력란은 자동으로 대문자를 쓰지 않습니다|Die Anmeldung ist auf dem Handy nachsichtiger: überflüssige Leerzeichen in Name und Passwort sowie unterschiedliche Schreibweisen von Akzenten werden ignoriert, und das Namensfeld schreibt nicht mehr automatisch groß
 Server si poradí aj s neviditeľným znakom alebo prázdnym riadkom v config.php (chyba „Cannot read properties of null“) a pri neplatnej odpovedi ukáže zrozumiteľnú hlášku|The server also copes with an invisible character or a blank line in config.php (the "Cannot read properties of null" error) and shows a clear message on an invalid reply|서버는 config.php의 보이지 않는 문자나 빈 줄("Cannot read properties of null" 오류)도 처리하고, 잘못된 응답에는 알아보기 쉬운 메시지를 표시합니다|Der Server kommt auch mit einem unsichtbaren Zeichen oder einer Leerzeile in config.php zurecht (Fehler „Cannot read properties of null“) und zeigt bei einer ungültigen Antwort eine verständliche Meldung
-V sprievodcovi pri údajoch o ľuďoch sa zlé pole zvýrazní červeno a hláška povie presne, čo opraviť (napr. „Vek musí byť 14 až 100 rokov.“), pre každú osobu zvlášť|In the setup guide the wrong field in the people step is highlighted in red and the message says exactly what to fix (e.g. "Age must be 14 to 100 years."), for each person separately|설정 마법사의 인원 단계에서 잘못된 입력란이 빨갛게 표시되고, 무엇을 고쳐야 하는지(예: "나이는 14세에서 100세 사이여야 합니다.") 사람별로 정확히 안내합니다|Im Einrichtungsassistenten wird im Schritt Personen das falsche Feld rot markiert, und die Meldung nennt genau, was zu korrigieren ist (z. B. „Das Alter muss 14 bis 100 Jahre betragen.“), für jede Person einzeln
+V sprievodcovi pri údajoch o ľuďoch sa zlé pole zvýrazní červeno a hláška povie presne, čo opraviť (napr. „Vek musí byť 1 až 120 rokov.“), pre každú osobu zvlášť; povolené hodnoty sú voľnejšie (vek 1–120, výška 40–250 cm, hmotnosť 3–400 kg) a pre deti a mladistvých sa energia počíta vhodnejším vzorcom|In the setup guide the wrong field in the people step is highlighted in red and the message says exactly what to fix (e.g. "Age must be 1 to 120 years."), for each person separately; the allowed values are wider (age 1–120, height 40–250 cm, weight 3–400 kg) and energy for children and teenagers is calculated with a more suitable formula|설정 마법사의 인원 단계에서 잘못된 입력란이 빨갛게 표시되고 무엇을 고쳐야 하는지(예: "나이는 1세에서 120세 사이여야 합니다.") 사람별로 정확히 안내합니다. 허용 범위가 넓어졌고(나이 1–120, 키 40–250cm, 몸무게 3–400kg) 어린이와 청소년의 에너지는 더 적합한 공식으로 계산합니다|Im Einrichtungsassistenten wird im Schritt Personen das falsche Feld rot markiert, und die Meldung nennt genau, was zu korrigieren ist (z. B. „Das Alter muss 1 bis 120 Jahre betragen.“), für jede Person einzeln; die erlaubten Werte sind weiter gefasst (Alter 1–120, Größe 40–250 cm, Gewicht 3–400 kg), und der Energiebedarf von Kindern und Jugendlichen wird mit einer geeigneteren Formel berechnet
 Doplňte meno.|Enter a name.|이름을 입력하세요.|Bitte einen Namen eingeben.
-Vek musí byť 14 až 100 rokov.|Age must be 14 to 100 years.|나이는 14세에서 100세 사이여야 합니다.|Das Alter muss 14 bis 100 Jahre betragen.
-Výška musí byť 120 až 220 cm.|Height must be 120 to 220 cm.|키는 120cm에서 220cm 사이여야 합니다.|Die Größe muss 120 bis 220 cm betragen.
-Hmotnosť musí byť 35 až 250 kg.|Weight must be 35 to 250 kg.|몸무게는 35kg에서 250kg 사이여야 합니다.|Das Gewicht muss 35 bis 250 kg betragen.
+Vek musí byť 1 až 120 rokov.|Age must be 1 to 120 years.|나이는 1세에서 120세 사이여야 합니다.|Das Alter muss 1 bis 120 Jahre betragen.
+Výška musí byť 40 až 250 cm.|Height must be 40 to 250 cm.|키는 40cm에서 250cm 사이여야 합니다.|Die Größe muss 40 bis 250 cm betragen.
+Hmotnosť musí byť 3 až 400 kg.|Weight must be 3 to 400 kg.|몸무게는 3kg에서 400kg 사이여야 합니다.|Das Gewicht muss 3 bis 400 kg betragen.
 Osoba 1:|Person 1:|1번째 사람:|Person 1:
 Osoba 2:|Person 2:|2번째 사람:|Person 2:
 Osoba 3:|Person 3:|3번째 사람:|Person 3:
@@ -3888,7 +3888,7 @@ const APP_VERSION="v0.7.1-pre-alpha",APP_CODENAME="Petržlen";window.APP_VERSION
 /* change log, newest first; each version gets a vegetable code name */
 const RELEASED="0.7.1"; /* last version put on GitHub/server; small changes go into the top (upcoming) entry, a new number is issued only at the next sync */
 const CHANGELOG=[
-["0.8.0","Pastinák","2026-12-20",["V sprievodcovi pri údajoch o ľuďoch sa zlé pole zvýrazní červeno a hláška povie presne, čo opraviť (napr. „Vek musí byť 14 až 100 rokov.“), pre každú osobu zvlášť"]],
+["0.8.0","Pastinák","2026-12-20",["V sprievodcovi pri údajoch o ľuďoch sa zlé pole zvýrazní červeno a hláška povie presne, čo opraviť (napr. „Vek musí byť 1 až 120 rokov.“), pre každú osobu zvlášť; povolené hodnoty sú voľnejšie (vek 1–120, výška 40–250 cm, hmotnosť 3–400 kg) a pre deti a mladistvých sa energia počíta vhodnejším vzorcom"]],
 ["0.7.1","Petržlen","2026-12-20",["Prihlásenie je tolerantnejšie na mobile: odstránia sa medzery navyše v mene aj v hesle a rozdielny zápis diakritiky, pole mena nepíše automaticky veľké písmeno","Server si poradí aj s neviditeľným znakom alebo prázdnym riadkom v config.php (chyba „Cannot read properties of null“) a pri neplatnej odpovedi ukáže zrozumiteľnú hlášku"]],
 ["0.7.0","Zeler","2026-12-20",["Správca sa po prihlásení dostane rovno na stránku Správa a úvodný sprievodca sa mu zbytočne nespúšťa","Balík pre hosting je bez súboru config.php, takže pri aktualizácii na FTP sa vyplnené nastavenia neprepíšu"]],
 ["0.6.0","Mrkva","2026-12-19",["Jednotná hlavička na každej stránke: dátum, čas, nadpis a nástroje rovnako ako na Dashboarde","Tmavá prihlasovacia stránka aj na serveri","Nemčina ako štvrtý jazyk (SK, EN, DE, KO): všetky texty, suroviny, recepty aj zoznam zmien","Doplnené chýbajúce preklady v angličtine a kórejčine: stav jedla (Nezjedené), Vynechať jedlo, História a reporty, Profil, Telo a miery, nákup podľa obchodov, upozornenia a ďalšie texty","Preložené sú aj oznámenia prehliadača a hlavička exportu CSV; v nemčine sa ceny píšu s desatinnou čiarkou"]],
@@ -4006,9 +4006,11 @@ function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^
 
 /* ---------- nutrition ---------- */
 function target(p,pf){
-  const w=+p.w,h=+p.h,a=+p.age,bmr=10*w+6.25*h-5*a+(p.sex==="m"?5:-161),tdee=bmr*(+p.act||1.375);
-  const adj={lose:-Math.min(500,tdee*.2),keep:0,muscle:250,gain:400}[p.goal]||0;
-  const kcal=Math.max(p.sex==="m"?1500:1200,Math.round((tdee+adj)/10)*10);
+  const w=+p.w,h=+p.h,a=+p.age,m=p.sex==="m",kid=a<18;
+  /* adults: Mifflin-St Jeor; children and teenagers: Schofield (WHO), because Mifflin gives nonsense for small bodies */
+  const bmr=kid?(m?(a<3?60.9*w-54:a<10?22.7*w+495:17.5*w+651):(a<3?61*w-51:a<10?22.5*w+499:12.2*w+746)):10*w+6.25*h-5*a+(m?5:-161),tdee=bmr*(+p.act||1.375);
+  const adj=kid&&p.goal==="lose"?0:({lose:-Math.min(500,tdee*.2),keep:0,muscle:250,gain:400}[p.goal]||0);
+  const kcal=Math.max(kid?(a<4?800:1000):m?1500:1200,Math.round((tdee+adj)/10)*10);
   let pg=w*({lose:1.4,keep:1.1,muscle:1.8,gain:1.3}[p.goal]||1.1)+(pf.highprot?.3*w:0);pg=Math.min(pg,kcal*.3/4);
   const fg=kcal*(pf.lowcarb?.4:.28)/9,cg=Math.max(0,(kcal-pg*4-fg*9)/4);
   return{name:p.name,kcal,p:Math.round(pg),c:Math.round(cg),f:Math.round(fg),bmr:Math.round(bmr),tdee:Math.round(tdee)}}
@@ -4791,10 +4793,10 @@ function openWiz(mode="edit"){const pf=mode==="edit"?S.state.profile:null,n=Obje
   if(!W.d.month)W.d.month="this";if(!W.d.cookMode)W.d.cookMode="daily";if(!W.d.cookStyle)W.d.cookStyle=W.d.cookMode==="batch"?"batch1":W.d.leftovers?"two":"daily";if(!W.d.batchEvery)W.d.batchEvery=7;if(!W.d.batchSlots)W.d.batchSlots="ld";if(typeof W.d.batchDishes!=="number")W.d.batchDishes=4;if(typeof W.d.cookDay!=="number")W.d.cookDay=0;if(typeof W.d.fitness!=="boolean")W.d.fitness=false;if(typeof W.d.olovrant!=="boolean")W.d.olovrant=olov(W.d);W.name=mode==="edit"&&PR.active?PR.list[PR.active]?.name||"Môj profil":n?"Profil "+(n+1):"Môj profil";W.step=mode==="new"&&!n?0:1;W.err="";$("wiz").hidden=false;renderWiz()}
 function personErrs(d){const out=[],bad=[],multi=d.people.length>1;d.people.forEach((p,i)=>{const pre=multi?`<span>Osoba ${i+1}:</span> `:"",add=(id,m)=>{out.push(`<span class="perr">${pre}<span>${m}</span></span>`);bad.push(id)};
   if(!p.name.trim())add("w-name-"+i,"Doplňte meno.");
-  if(!(+p.age>=14&&+p.age<=100))add("w-age-"+i,"Vek musí byť 14 až 100 rokov.");
-  if(!(+p.h>=120&&+p.h<=220))add("w-h-"+i,"Výška musí byť 120 až 220 cm.");
-  if(!(+p.w>=35&&+p.w<=250))add("w-w-"+i,"Hmotnosť musí byť 35 až 250 kg.")});return{html:out.join("<br>"),bad}}
-function personOk(p){return p.name.trim()&&+p.age>=14&&+p.age<=100&&+p.h>=120&&+p.h<=220&&+p.w>=35&&+p.w<=250}
+  if(!(+p.age>=1&&+p.age<=120))add("w-age-"+i,"Vek musí byť 1 až 120 rokov.");
+  if(!(+p.h>=40&&+p.h<=250))add("w-h-"+i,"Výška musí byť 40 až 250 cm.");
+  if(!(+p.w>=3&&+p.w<=400))add("w-w-"+i,"Hmotnosť musí byť 3 až 400 kg.")});return{html:out.join("<br>"),bad}}
+function personOk(p){return p.name.trim()&&+p.age>=1&&+p.age<=120&&+p.h>=40&&+p.h<=250&&+p.w>=3&&+p.w<=400}
 function renderWiz(){
   const d=W.d,st=STEPS[W.step],ch=(g,v,l,on)=>`<button type="button" class="chip" data-w="${g}" data-v="${v}" aria-pressed="${!!on}">${l}</button>`,
   tile=(g,v,t,s,on)=>`<button type="button" class="tile" data-w="${g}" data-v="${v}" aria-pressed="${!!on}"><b>${t}</b><span class="muted">${s}</span></button>`;
